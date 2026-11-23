@@ -77,3 +77,6 @@
 }
 
 .potluckArt > img { display: block; max-width: 256px; margin-inline: auto; }
+
+.giftArt > img { display: block; max-width: 350px; margin-inline: auto; mix-blend-mode: normal; }
+@media (max-width: 540px) { .giftArt > img { width: 80%; max-width: 270px; } }

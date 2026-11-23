@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, ArrowRight, Heart, Leaf, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Heart, Leaf, Sparkles, Gift } from 'lucide-react';
 import styles from './holidayVillage.module.css';
 
 export default function HolidayVillage() {
   return <div className={styles.page}>
-    <a className={styles.skip} href="#holiday-garden">Skip to the garden</a>
+    <a className={styles.skip} href="#holiday-garden">Skip to holiday activities</a>
     <header className={styles.header}>
       <Link href="/paca-village/#holiday-village"><ArrowLeft size={16} aria-hidden="true" /> Back to Paca Village</Link>
       <span className={styles.headerNote}><Heart size={14} aria-hidden="true" /> A cozy corner of the Pacaverse</span>
@@ -16,8 +16,8 @@ export default function HolidayVillage() {
           <p className={styles.eyebrow}><Sparkles size={15} aria-hidden="true" /> COME IN, IT’S COZY HERE</p>
           <h1 id="holiday-title">Paca’s <em>Holiday Village</em></h1>
           <p className={styles.tagline}>A little magic for every season.</p>
-          <p className={styles.description}>A place for small joys, warm wishes, and the lovely things we grow together. Plant a leaf in the gratitude garden or gather your friends for a holiday potluck.</p>
-          <a className={styles.explore} href="#holiday-garden">Explore the garden <ArrowDown size={15} aria-hidden="true" /></a>
+          <p className={styles.description}>A place for small joys, warm wishes, and the lovely things we grow together. Plant a gratitude leaf, gather your friends for a potluck, or find a gift they’ll want to steal.</p>
+          <a className={styles.explore} href="#holiday-garden">Explore the village <ArrowDown size={15} aria-hidden="true" /></a>
         </div>
         <img className={styles.house} src="/holiday/gingerbread-house.png" alt="A little gingerbread cottage with snowy icing, a sage-green door, and glowing windows" width="1254" height="1254" fetchPriority="high" />
       </section>
@@ -46,6 +46,20 @@ export default function HolidayVillage() {
             <h2 id="potluck-title">Paca Potluck</h2>
             <p id="potluck-description">Host a potluck or import one from Luma. Everyone picks an alpaca and adds their dish to the shared menu.</p>
             <span className={styles.enter}>Open Paca Potluck <ArrowRight size={16} aria-hidden="true" /></span>
+          </div>
+        </a>
+      </section>
+      <section id="paca-gift-shuffle" className={styles.garden} aria-labelledby="gift-shuffle-title">
+        <div className={styles.sectionLabel}><span /> A LITTLE SURPRISE, A LOT OF JOY <span /></div>
+        <a className={styles.gardenLink} href="https://paca-gift-shuffle.courtneythko.chatgpt.site/" aria-labelledby="gift-shuffle-title" aria-describedby="gift-shuffle-description">
+          <div className={`${styles.gardenArt} ${styles.giftArt}`}>
+            <img src="/holiday/panchita-elephant-gift.png" alt="Panchita and a sweet little white elephant sharing a berry-red gift" width="1254" height="1254" loading="lazy" />
+          </div>
+          <div className={styles.gardenCopy}>
+            <p className={styles.eyebrow}><Gift size={15} aria-hidden="true" /> WHITE ELEPHANT, WITH A LITTLE MAGIC</p>
+            <h2 id="gift-shuffle-title">Paca <em>Gift Shuffle</em></h2>
+            <p id="gift-shuffle-description">Tell Panchita the vibe, pick a budget, and unwrap a gift worth stealing. Shuffle through ideas and follow the little trail to the shop.</p>
+            <span className={styles.enter}>Find my gift <ArrowRight size={16} aria-hidden="true" /></span>
           </div>
         </a>
       </section>

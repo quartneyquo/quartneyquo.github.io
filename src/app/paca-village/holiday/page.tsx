@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import HolidayVillage from '@/components/holiday/HolidayVillage';
 export const metadata: Metadata = {
   title: 'Paca’s Holiday Village | Courtney Ko',
-  description: 'Step inside the gingerbread cottage and find a little magic for every season. Visit Paca’s Gratitude Garden and plant a little kindness.',
+  description: 'Step inside the gingerbread cottage and find a little magic for every season. Plant gratitude, plan a potluck, and find a white elephant gift with Paca Gift Shuffle.',
   alternates: { canonical: 'https://courtneyko.com/paca-village/holiday/' },
   openGraph: {
     title: 'Paca’s Holiday Village',
