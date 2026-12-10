@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Github, Instagram, Linkedin, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Cookie, Github, Instagram, Linkedin, Mail } from 'lucide-react';
 import { WatercolorSprite } from '@/components/WatercolorSprite';
 import styles from './page.module.css';
 
 const title = 'Courtney Ko | Links';
-const description = 'Find Courtney Ko on Twitter / X, LinkedIn, Instagram, and GitHub. Get in touch or explore her work.';
+const description = 'Find Courtney Ko on Twitter / X, LinkedIn, Instagram, and GitHub. Explore Bakes by Paca, get in touch, or discover her work.';
 
 export const metadata: Metadata = {
   title,
@@ -24,6 +24,7 @@ const socials = [
   { label: 'LinkedIn', handle: 'Courtney Ko', href: 'https://www.linkedin.com/in/courtney-ko-720b63103/', Icon: Linkedin },
   { label: 'Instagram', handle: '@courtneythko', href: 'https://instagram.com/courtneythko', Icon: Instagram },
   { label: 'GitHub', handle: '@quartneyquo', href: 'https://github.com/quartneyquo', Icon: Github },
+  { label: 'Bakes by Paca', handle: 'bakes.courtneyko.com', href: 'https://bakes.courtneyko.com', Icon: Cookie },
 ];
 
 export default function LinksPage() {
