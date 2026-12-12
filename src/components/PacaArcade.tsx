@@ -7,6 +7,14 @@ import './pacaArcade.css';
 
 const games = [
   {
+    id: 'opaca-math-trail', title: 'Opaca’s Math Trail', label: 'Quick math, tiny hooves',
+    description: 'Each correct answer moves Opaca closer to the flag. Race through 20 problems or see how many you can solve in 60 seconds.',
+    detail: 'Mental math · Keyboard, pen or touch · Opens in a new tab',
+    image: '/arcade/games/opaca-math-trail/cover.webp',
+    href: '/arcade/games/opaca-math-trail/',
+    launchInNewTab: true,
+  },
+  {
     id: 'mochis-kitchen', title: 'Mochi’s Kitchen', label: 'A little help from Chef Mochi',
     description: 'Whisk batter, flip pancakes, and draw a tiny ketchup face on an omelet. Cook four dishes with Mochi and earn up to three stars for each one.',
     detail: 'Cooking · Mouse or touch · Opens in a new tab',
