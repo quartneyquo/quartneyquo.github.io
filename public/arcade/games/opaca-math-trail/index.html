@@ -258,10 +258,14 @@ dialog::backdrop{background:#26322066;backdrop-filter:blur(4px)}
 #trackFill{transition-duration:.15s}
 #content .scoreEntry{display:flex;gap:13px;text-align:left;align-items:flex-end;margin:13px 0 16px}
 .scoreEntry label{width:32%;font-size:15px;font-weight:900;line-height:1.45}
-#initials,#boardFilter{font-family:inherit;border:1.6px solid #bcac86;background:white;color:var(--ink);border-radius:14px;outline-color:#6a9156;user-select:text;-webkit-user-select:text}
+#initials,.boardPicker{font-family:inherit;border:1.6px solid #bcac86;background:white;color:var(--ink);border-radius:14px;outline-color:#6a9156;user-select:text;-webkit-user-select:text}
 #initials{width:100%;height:49px;font-size:20px;font-weight:950;display:block;text-align:center;letter-spacing:.16em;text-transform:uppercase}
 #content .scoreEntry button{flex:1;font-size:17px;background:#ffdc7b;border-color:#be8b39;box-shadow:0 3px #b78531,inset 0 2px #ffefa4;color:#5a4019}
-#boardFilter{display:block;width:100%;font-size:15px;font-weight:850;padding:10px 8px;margin:12px auto}
+.boardPicker{display:flex;position:relative;align-items:center;justify-content:space-between;text-align:left;font-size:16px;font-weight:950;padding:7px 13px;margin:12px auto;gap:5px}
+.boardPicker small{display:block;color:#69654b;font-size:13px;font-weight:800}
+.boardPicker .icon{width:18px;height:18px;flex:none}
+.boardPicker:focus-within{outline:2px solid #6a9156;outline-offset:2px}
+#boardFilter{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
 .links{display:flex;align-items:center;justify-content:space-evenly;gap:10px;font-size:15px}
 .lb-head,.scoreRow{display:grid;align-items:center;grid-template-columns:12% 27% 32% 29%;text-align:center;font-variant-numeric:tabular-nums}
 .lb-head{padding:9px 0;background:#eff0d8;color:#6a6043;font-size:14px;font-weight:900;border-radius:11px}
@@ -1675,7 +1679,12 @@ function recordsUI(){
   const tabs='<div class="choices scope" role="group" aria-label="Leaderboard">'+
     '<button data-do="globalBoard" aria-pressed="'+global+'">All time</button>'+
     '<button data-do="deviceBoard" aria-pressed="'+!global+'">This device</button></div>';
-  const picker=categories.length>1?'<select id="boardFilter" aria-label="Leaderboard category">'+categories.map(k=>'<option value="'+k+'" '+(key===k?'selected':'')+'>'+name(category(k))+'</option>').join('')+'</select>':'<p class="trailTitle">'+name(active)+'</p>';
+  const picker=categories.length>1?
+    '<div class="boardPicker"><span aria-hidden="true">'+modes[active.mode].name+' · '+levels[active.level]+
+    '<small>'+operations[active.op]+(active.missing?' · Missing number':'')+'</small></span>'+makeIcon('down')+
+    '<select id="boardFilter" aria-label="Leaderboard category">'+categories.map(k=>
+      '<option value="'+k+'" '+(key===k?'selected':'')+'>'+name(category(k))+'</option>').join('')+
+    '</select></div>':'<p class="trailTitle">'+name(active)+'</p>';
   const local=scores[key]?.list||[];
   const list=global?board.rows:local.slice(0,limit);
   const latest=global?state.publicId:state.score?.id;
