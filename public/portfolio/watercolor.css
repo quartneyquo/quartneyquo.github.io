@@ -1,0 +1,95 @@
+/* A paper ground and painted spots from the same watercolor sheet. */
+:root{--paper:#fcf3ed;--blush:#efd3cf}
+body:after{content:"";position:fixed;pointer-events:none;inset:0;background:url(assets/paper.svg);mix-blend-mode:multiply;opacity:.33;z-index:5}
+.panchita,.landmark,.bakes-link:before,.pins button:nth-child(4):before{
+  display:block;background:url(assets/stop-4.webp) no-repeat;background-size:contain;aspect-ratio:1
+}
+.panchita{width:1.4em;background-image:url(assets/panchita.webp)}
+#postman .panchita{font-size:2.65em}
+.bakes-link{display:flex;align-items:center;gap:.32em}
+.bakes-link:before{content:'';width:1.7em;background-position:0 50%;transition:transform .25s}
+.bakes-link:hover:before{transform:rotate(-7deg)}
+nav{gap:clamp(12px,2.25vw,40px)}
+#journey{background:var(--paper) url(assets/paper.svg)}
+.track{grid-template-columns:repeat(7,minmax(0,1fr))}
+.track a{gap:5px}
+.track .landmark{width:51px;transition:transform .25s}
+.track a:is(:hover,:focus-visible,.targeted) .landmark{transform:translateY(-4px) rotate(-4deg)}
+.track a[aria-current] .landmark{filter:drop-shadow(0 2px 2px #97514555)}
+.hills{opacity:.78}
+#hiker{width:clamp(42px,4.1vw,60px)}
+.pins button:nth-child(4){left:64%;top:62%;border-color:#97394d;color:#97394d}
+.pins button:nth-child(4)[aria-pressed=true]{color:white}
+.pins button:nth-child(4):before{content:"";position:absolute;bottom:98%;left:50%;transform:translateX(-50%);width:1.95em;background-position:0 50%;pointer-events:none}
+.pins button:nth-child(5){left:87%;top:56%}
+.pins button:nth-child(6){left:10%;top:67%}
+#journey .track a[href="#bakes"]{color:#9b3046}
+.motion-buttons{left:51%;top:87%}
+.motion-buttons .outline{background:var(--paper)}
+.motion-buttons .outline:hover{background:var(--ink)}
+.comparison{background:radial-gradient(ellipse at 25% 32%,#dee7c6,transparent 61%),radial-gradient(ellipse at 76% 56%,#bfd5bd96,transparent 62%),#f6f3df}
+.pearle-stage,.product{background:radial-gradient(ellipse at 68% 44%,#dbc6e2,transparent 68%),radial-gradient(ellipse at 19% 72%,#d9d6ed,transparent 58%),#f8eeee}
+#bakes{
+  scroll-margin-top:var(--journey);border-top:1px solid var(--rule);padding:4.2% 2%;
+  display:grid;grid-template-columns:43% 52%;gap:5%;align-items:center;
+  background:radial-gradient(ellipse 39% 47% at 70% 47%,#fff4cf99,transparent),radial-gradient(ellipse 45% 50% at 77% 52%,#f1b7ac9c,transparent)
+}
+#bakes h2{font-size:clamp(44px,4.86vw,80px);margin:.32em 0}
+#bakes em{color:#97394d}
+#bakes .primary{margin:.25em .8em .25em 0}
+#bakes .link{font-size:.84em}
+.counter{text-align:center;position:relative;min-width:0}
+.baker-mark{position:absolute;top:0;right:0;width:28%;transform:rotate(7deg)}
+.baker-mark:hover{transform:rotate(-2deg)}
+.baker-mark img{width:100%;display:block}
+#next-bake{width:42%;display:block;margin:0 auto;transition:transform .3s}
+#next-bake:hover{transform:translateY(-4px) rotate(-3deg)}
+.pastry{display:block;aspect-ratio:1;width:100%;background:url(assets/watercolor-bakes.webp) no-repeat;background-size:300% 200%;mask-image:radial-gradient(ellipse,#000 62%,transparent 72%)}
+.pastry.apple{background-position:100% 100%}
+.pastry.caramel{background-image:url(assets/gochujang.webp);background-size:contain}
+.pastry.llama{background-image:url(assets/watercolor-shapes.webp)}
+.tasting{margin:-1% 0 0}
+#flavor{font-size:clamp(31px,2.8vw,47px);line-height:1.1}
+#taste{font-size:clamp(16px,1.2vw,20px);margin:.65em 0 1.2em}
+.bake-options{display:flex;gap:3%;justify-content:center}
+.bake-options button{width:15%;min-width:48px;border:1px solid #b9848e82;border-radius:50%;background:#fff8ef;overflow:hidden}
+.bake-options button[aria-pressed="true"]{outline:2px solid #a4424e;outline-offset:3px}
+.bake-options button:hover{transform:translateY(-4px)}
+#letter{background:linear-gradient(#fffaefc9,#fffaeff2),url(assets/travel-world.webp) center/cover}
+#about .copy:after{content:'';background:url(assets/travel-world.webp) center 33%/contain no-repeat;display:block;width:70%;aspect-ratio:2/1;margin:1em auto 0}
+#about .album{align-self:stretch}
+@media(max-width:1020px){
+  .track .landmark{width:41px}
+  #bakes{padding:5% 0;grid-template-columns:46% 50%;gap:4%}
+  .motion-buttons{left:49%}
+  #bakes .primary{font-size:16px}
+  #bakes .link{font-size:15px}
+  #taste{min-height:2.7em}
+}
+@media(max-width:810px){
+  nav{gap:12px}
+  .motion-buttons .outline{padding-inline:.6em}
+}
+@media(max-width:740px){
+  .motion-buttons{left:auto;right:3%;top:90%}
+  .scene{margin-bottom:20px}
+  #bakes{grid-template-columns:1fr;gap:21px;padding:34px 0 40px}
+  #bakes h2{font-size:clamp(41px,10.6vw,64px)}
+  .track .landmark{width:clamp(26px,7vw,38px);margin-left:12%}
+  .track a{letter-spacing:-.045em;font-size:clamp(11px,2.9vw,14px)}
+  #hiker{width:39px}
+  .track a.stamped:after{top:18%;left:63%}
+  .counter{max-width:490px;width:100%;margin:auto}
+  .baker-mark{width:31%}
+  .bake-options button{width:17%}
+  #taste{min-height:0}
+  #about .copy:after{width:85%}
+}
+@media(max-width:390px){
+  #book svg{width:27px}
+  .track a{font-size:10px}
+  #hiker{width:33px}
+  .motion-buttons{top:95%}
+  .scene{margin-bottom:29px}
+  .pins button:nth-child(4):before{width:1.5em}
+}

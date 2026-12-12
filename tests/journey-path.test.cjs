@@ -73,14 +73,17 @@ test('legacy case anchors select disclosures without hijacking other navigation'
   for(const id of ['#world','#work','#about','#toolkit','#contact','#unknown']) assert.equal(caseAnchor(id),undefined);
 });
 test('homepage retains destination anchors and links into the Paca product village', () => {
-  const home = fs.readFileSync(path.resolve(__dirname,'../src/components/PortfolioHomepage.tsx'),'utf8');
-  for(const id of ['world','work','case-studies','ai-valley','nvidia','pearle','about','toolkit','contact'])
+  const home = fs.readFileSync(path.resolve(__dirname,'../src/pages/index.tsx'),'utf8');
+  for(const id of ['top','work','ai-valley','nvidia','pearle','bakes','village','about','contact'])
     assert.equal((home.match(new RegExp(`id="${id}"`,'g'))||[]).length,1,id);
   for(const href of ['https://aivalley.io/events','/Courtney_Ko_Resume.pdf','/paca-village/']) assert.ok(home.includes(href),href);
   const products = fs.readFileSync(path.resolve(__dirname,'../src/data/pacaProducts.ts'),'utf8');
-  for(const href of ['https://paca-plate.vercel.app/','https://pacalife.app/','https://paca-money.vercel.app/','https://pacajob.courtneythko.chatgpt.site/','https://learn.courtneyko.com/']) assert.ok(products.includes(href),href);
-  assert.ok(!home.includes('<OpacaWorldHero'));
-  assert.ok(!home.includes('world-destinations'));
+  for(const href of ['https://paca-plate.vercel.app/','https://pacalife.app/','https://paca-money.vercel.app/','https://pacajob.courtneyko.com/','https://learn.courtneyko.com/']) assert.ok(products.includes(href),href);
+  const navigation = fs.readFileSync(path.resolve(__dirname,'../public/portfolio/app.js'),'utf8');
+  for (const [alias,id] of Object.entries({'world':'top','case-studies':'work','toolkit':'about','paca-village':'village'}))
+    assert.ok(navigation.includes("'#"+alias+"':'#"+id+"'"), alias);
+  assert.match(home, /<header>[\s\S]*?alt="Courtney Ko"[\s\S]*?<nav[\s\S]*?<\/header>/);
+  assert.ok(!home.includes('noindex'));
 });
 test('desktop arrivals bypass buildings before turning into the clearing', () => {
   const route=buildTrail(stations.map(p=>({...p,approachX:540})));

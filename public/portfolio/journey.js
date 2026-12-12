@@ -1,0 +1,378 @@
+// A trail made of ordinary section links also works without a pointing device.
+const links = [...document.querySelectorAll('.track a')];
+const sections = links.map(a=>$(a.hash));
+const hiker = $('#hiker');
+const pathBar = $('.track');
+const book = $('#book');
+const stampNotice=$('#stamp-note');
+let noticeTimer;
+const hints=['Change the event photo or open the hackathon story.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
+const collected = new Set();
+const stampKey='panchita-stamps-v2';
+try {
+  const stamps=sessionStorage.getItem(stampKey);
+  if(stamps){
+    for(const key of JSON.parse(stamps))if(stops.includes(key))collected.add(stops.indexOf(key));
+  }else{
+    // Keep stamps earned on the five-stop trail before the bakery opened.
+    for(const old of JSON.parse(sessionStorage.getItem('opaca-stamps-v1')||'[]')){
+      if(Number.isInteger(old)&&old>=0&&old<5)collected.add(old>=3?old+1:old);
+    }
+  }
+} catch {}
+links.forEach((a,i)=>{
+  const icon=document.createElement('span');
+  icon.className='landmark';
+  icon.style.backgroundImage='url(/portfolio/assets/stop-'+(i+1)+'.webp)';
+  icon.setAttribute('aria-hidden','true');
+  a.prepend(icon);
+});
+function showStamps(){
+  const count=collected.size;
+
+  $('#score').textContent=count+'/'+stops.length;
+  book.setAttribute('aria-label','Trail map, '+count+' of '+stops.length+' stamps collected');
+  $('#progress').textContent=count===stops.length?'All six stamps! Enjoy your San Francisco postcard.':count+' of '+stops.length+' stamps collected';
+  pins.forEach((pin,i)=>{
+    pin.classList.toggle('stamped',collected.has(i));
+    links[i].classList.toggle('stamped',collected.has(i));
+  });
+  if (count===stops.length && window.checkCollection) checkCollection();
+  $('#hint').textContent=collected.has(stopIndex)?'Stamp collected · '+pins[stopIndex].getAttribute('aria-label'):hints[stopIndex];
+}
+function collect(i){
+  if(collected.has(i))return;
+  collected.add(i);
+  if(i===0 && !trail.open)showHeart(hiker);
+  try{sessionStorage.setItem(stampKey,JSON.stringify([...collected].map(i=>stops[i])))}catch{}
+  showStamps();
+  clearTimeout(noticeTimer);
+  const complete=collected.size===stops.length;
+  stampNotice.textContent=complete?'All six stamps! View your postcard':'✓ '+pins[i].getAttribute('aria-label')+' stamp collected';
+  stampNotice.hidden=false;
+  noticeTimer=setTimeout(()=>stampNotice.hidden=true,complete?5500:1900);
+  if(!paused && book.animate)book.querySelector('svg').animate([{transform:'scale(1)'},{transform:'scale(1.16) rotate(-6deg)'},{transform:'scale(1)'}],{duration:510});
+}
+showStamps();
+function openBook(){
+  stampNotice.hidden=true;
+  choose(Math.min(currentStop,homeIndex));
+  showStamps();
+  trail.showModal();
+  trail.scrollTop=0;
+  travelTo(homeIndex,true);
+  travelTo(stopIndex);
+}
+function makeWalker(){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','-75 -148 155 158');
+  svg.setAttribute('aria-hidden','true');
+  const model=heroArt.querySelector('.walker').cloneNode(true);
+  model.removeAttribute('transform');
+  svg.append(model);
+  return svg;
+}
+hiker.append(makeWalker());
+// Keep the path clear behind Panchita, including when visitors double back.
+const trailTreats=links.slice(1,stops.length).map(link=>{
+  const treat=document.createElement('span');
+  treat.className='pastry trail-treat';
+  treat.setAttribute('aria-hidden','true');
+  link.append(treat);
+  return treat;
+});
+let currentStop=0,drag=null,lastX=-1,walkTimer,queued=false;
+function setPos(x){
+  if(Math.abs(lastX-x)<.0001)return;
+  if(lastX>=0&&!paused){
+    hiker.classList.toggle('leftward',x<lastX);
+    hiker.classList.add('walking');
+    clearTimeout(walkTimer);
+    walkTimer=setTimeout(()=>hiker.classList.remove('walking'),170);
+  }
+  hiker.style.left=(x*100)+'%';
+  let pickedUp=false;
+  trailTreats.forEach((t,i)=>{
+    const passed=x*links.length>=i+1.04;
+    if(passed && !t.hidden)pickedUp=true;
+    t.hidden=passed;
+  });
+  if(lastX>=0 && pickedUp && !trail.open)showHeart(hiker);
+  lastX=x;
+}
+function locate(value,points){
+  for(let i=1;i<points.length;i++){
+    if(value<points[i])return i-1+Math.max(0,(value-points[i-1])/Math.max(1,points[i]-points[i-1]));
+  }
+  return points.length-1;
+}
+function syncTrack(){
+  queued=false;
+  if(drag)return;
+  const remaining=document.documentElement.scrollHeight-innerHeight-scrollY;
+  const height=$('header').offsetHeight+$('#journey').offsetHeight;
+  const bounds=sections.map(section=>section.getBoundingClientRect());
+  // Exclude the sticky trail and count tall mobile sections as soon as
+  // they fill a third of the space below it.
+  if(!trail.open && innerHeight>height){
+    for(let i=0;i<stops.length;i++){
+      if(collected.has(i))continue;
+      const rect=bounds[i];
+      const visible=Math.min(innerHeight,rect.bottom)-Math.max(height,rect.top);
+      if(visible>0 && visible>=Math.min(rect.height,innerHeight-height)/3)collect(i);
+    }
+  }
+  const points=bounds.map((rect,i)=>Math.min(remaining-(links.length-1-i)*Math.min(115,innerHeight*.16),rect.top-height));
+  const progress=locate(0,points);
+  const stop=Math.round(progress);
+  currentStop=stop;
+  document.getElementById('journey').style.setProperty('--distance',(progress/(links.length-1)*100)+'%');
+  links.forEach((a,i)=>i===stop?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  setPos(((paused?stop:progress)+.21)/links.length);
+}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(syncTrack)}}
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',schedule);
+window.addEventListener('load',schedule);
+new ResizeObserver(schedule).observe(document.body);
+pauseButton.addEventListener('click',schedule);
+syncTrack();
+book.onclick=openBook;
+stampNotice.onclick=openBook;
+trail.addEventListener("close",schedule);
+$('#postman').onclick=openBook;
+hiker.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+    e.preventDefault();
+    const i=e.key==='Home'?0:e.key==='End'?links.length-1:currentStop+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);
+    links[Math.min(links.length-1,Math.max(0,i))].click();
+  }
+};
+hiker.onclick=e=>{if(e.detail===0)openBook()};
+hiker.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  hiker.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,moved:false};
+};
+hiker.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return;
+  if(Math.abs(e.clientX-drag.x)>5)drag.moved=true;
+  if(drag.moved){
+    const rect=pathBar.getBoundingClientRect();
+    const x=Math.min(.96,Math.max(.04,(e.clientX-rect.left)/rect.width));
+    setPos(x);
+    drag.stop=Math.min(links.length-1,Math.floor(x*links.length));
+    links.forEach((a,i)=>a.classList.toggle('targeted',i===drag.stop));
+  }
+};
+function release(){
+  drag=null;
+  links.forEach(a=>a.classList.remove('targeted'));
+  schedule();
+}
+hiker.onpointercancel=release;
+hiker.onpointerup=()=>{
+  if(!drag)return;
+  const chosen=drag;
+  release();
+  if(chosen.moved)links[chosen.stop].click();
+  else openBook();
+};
+
+// AI Valley. Support tapping and swiping without capturing vertical scrolling.
+const captions=['Build What You Love','Builder conversations','Technical workshop','Builder lounge','In the audience'];
+const photoTap=$('#photo-next');
+let startTouch=null;
+photoTap.onclick=()=>$('.gallery [data-step="1"]').click();
+photoTap.ontouchstart=e=>{startTouch=e.touches[0]};
+photoTap.addEventListener('touchend',e=>{
+  if(!startTouch)return;
+  const dx=e.changedTouches[0].clientX-startTouch.clientX;
+  const dy=e.changedTouches[0].clientY-startTouch.clientY;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){
+    e.preventDefault();
+    $('.gallery [data-step="'+(dx<0?1:-1)+'"]').click();
+  }
+  startTouch=null;
+},{passive:false});
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
+  $('#photo-next span').textContent=captions[current];
+  collect(0);
+}));
+$('[data-open="hackathon"]').addEventListener('click',()=>collect(0));
+
+// Show the same batch size on both sides of the comparison.
+$('#requests').addEventListener('input',e=>{
+  const n=Number(e.target.value);
+  $('#manual').textContent=n*2+' hours';
+  $('#automatic').textContent=n===1?'30 minutes':n===2?'1 hour':n/2+' hours';
+  e.target.setAttribute('aria-valuetext',n+' requests, '+n*1.5+' hours saved');
+  collect(1);
+});
+
+// A local, editable example of the planning flow.
+const days=[
+  [
+    ['Gwangjang Market pancakes','Mandu in Insadong','Tea in Ikseon-dong','Barbecue in Jongno'],
+    ['National Museum of Modern and Contemporary Art','Gallery walk in Samcheong-dong','Crafts in Insadong','Dongdaemun Design Plaza'],
+    ['Walk the Seoul City Wall','Stroll along Cheonggyecheon','Explore Seoul Forest','Sunset at Namsan']
+  ],[
+    ['Ferry Building pastries','Dim sum in Chinatown','Picnic at Washington Square','Pasta in North Beach'],
+    ['SFMOMA','Yerba Buena Gardens','Asian Art Museum','Mission District murals'],
+    ['Coastal Trail at Lands End','Baker Beach','Presidio Tunnel Tops','Sunset at Crissy Field']
+  ]
+];
+let theme=0,alternate=false;
+const themes=[...document.querySelectorAll('#themes button')];
+function renderDay(){
+  const day=days[$('#city').selectedIndex][theme];
+  themes.forEach((b,i)=>b.setAttribute('aria-pressed',i===theme));
+  $('#plan').replaceChildren(...[0,alternate?2:1,3].map((i,k)=>{
+    const li=document.createElement('li'),time=document.createElement('b');
+    time.textContent=['9 am','2 pm','6 pm'][k];
+    li.append(time,day[i]);
+    return li;
+  }));
+}
+$('#try-trip').onclick=()=>{
+  $('.product').hidden=true;$('#sample').hidden=false;
+  renderDay();$('#city').focus({preventScroll:true});collect(2);
+};
+$('#back-product').onclick=()=>{
+  $('#sample').hidden=true;$('.product').hidden=false;$('#try-trip').focus({preventScroll:true});
+};
+$('#city').onchange=()=>{alternate=false;renderDay()};
+themes.forEach((b,i)=>b.onclick=()=>{theme=i;alternate=false;renderDay()});
+$('#swap').onclick=()=>{alternate=!alternate;renderDay()};
+
+// Browse the illustrated bakery counter. Actual quotes stay on the bakery site.
+const treats=[...document.querySelectorAll('.bake-options button')];
+const notes=[
+  'A classic cookie dotted with chocolate chips.',
+  'Sweet caramel with a little heat from gochujang.',
+  'A sugar cookie in one of my custom shapes.',
+  'Thin slices of apple layered in a tender cake.'
+];
+let selectedBake=0;
+function taste(index){
+  selectedBake=index;
+  treats.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===index));
+  $('#next-bake span').className=treats[index].firstElementChild.className;
+  $('#flavor').textContent=treats[index].getAttribute('aria-label');
+  $('#taste').textContent=notes[index];
+  collect(3);
+}
+treats.forEach((btn,i)=>btn.onclick=()=>taste(i));
+$('#next-bake').onclick=()=>taste((selectedBake+1)%treats.length);
+
+// The houses reveal each destination before the visitor leaves the portfolio.
+const houses=[...document.querySelectorAll('.houses a')];
+const descriptions=['Plan what to cook with PacaChef.','Play a game in the village arcade.','Follow Panchita through my travel journal.'];
+const localGuide=makeWalker();
+localGuide.classList.add('local-guide');
+$('.houses').append(localGuide);
+let visitTimer;
+houses.forEach((a,i)=>{
+  const btn=document.createElement('button');
+  btn.innerHTML=a.innerHTML;
+  btn.querySelector('span').classList.remove('out');
+  btn.setAttribute('aria-pressed',false);
+  a.replaceWith(btn);
+  btn.onclick=()=>{
+    document.querySelectorAll('.houses button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+    localGuide.classList.toggle('leftward',i<Number(localGuide.dataset.stop||0));
+    localGuide.dataset.stop=i;
+    localGuide.style.left=(i*100/3+6)+'%';
+    if(!paused){
+      localGuide.classList.add('walking');
+      clearTimeout(visitTimer);
+      visitTimer=setTimeout(()=>{
+        localGuide.classList.remove('walking');
+        showHeart(localGuide);
+      },650);
+    }
+    $('#visit span').textContent=descriptions[i];
+    const go=$('#visit a');
+    go.hidden=false;go.href=a.href;go.textContent='Visit '+a.textContent.trim();
+    collect(4);
+  };
+});
+
+// Turn the photo collage into a browsable album.
+const album=[...document.querySelectorAll('.album img')];
+let page=0;
+function printPhoto(i){
+  page=(i+album.length)%album.length;
+  $('#memory-title').textContent=['Courtney Ko','Machu Picchu, Peru','Seoul, South Korea'][page];
+  $('#print').src=album[page].src;
+  $('#print').alt=album[page].alt;
+  $('#memory .stops span').textContent=(page+1)+' of '+album.length;
+}
+album.forEach((img,i)=>{
+  const btn=document.createElement('button');
+  btn.setAttribute('aria-label','View '+img.alt);
+  img.replaceWith(btn);btn.append(img);
+  btn.onclick=()=>{printPhoto(i);$('#memory').showModal();collect(5)};
+});
+$('#memory .stops button:first-child').onclick=()=>printPhoto(page-1);
+$('#memory .stops button:last-child').onclick=()=>printPhoto(page+1);
+$('#memory').onkeydown=e=>{
+  if(e.key==='ArrowLeft')printPhoto(page-1);
+  if(e.key==='ArrowRight')printPhoto(page+1);
+};
+
+// Draft only. Nothing is transmitted.
+const drafts=['Hi Courtney, I’d love to explore a partnership around ','Hi Courtney, I’m planning a hackathon and would love to talk about ','Hi Courtney, I found your portfolio and '];
+const topics=[...document.querySelectorAll('#topics button')];
+let subject=2;
+const note=$('#draft');
+note.value=drafts[subject];
+function pickTopic(i){
+  drafts[subject]=note.value;
+  subject=i;note.value=drafts[i];
+  topics.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('#feedback').textContent='';
+}
+topics.forEach((b,i)=>b.onclick=()=>{pickTopic(i);note.focus()});
+pickTopic(2);
+note.oninput=()=>$('#feedback').textContent='';
+$('#copy-note').onclick=async()=>{
+  if(!note.value.trim())return note.focus();
+  try{await navigator.clipboard.writeText(note.value);$('#feedback').textContent='Draft copied.'}
+  catch{note.focus();note.select();$('#feedback').textContent='Select Copy to copy your draft.'}
+};
+window.refreshStamps=showStamps;
+
+$('#favorite').onclick=()=>{taste(1);$('#next-bake').focus({preventScroll:true});$('#next-bake').scrollIntoView({block:'nearest'})};
+$('#try-from-story').onclick=()=>{
+  $('#planning').close();
+  $('#try-trip').click();
+  $('#sample').scrollIntoView({block:'center'});
+};
+const programs=[
+ ['gmi','fix-my-agent-an-ai-agent-clinic'],
+ ['workato','move-it-forward-workato-ai-valley'],
+ ['tavily','the-ai-commerce-gallery-hackathon-walt-disney-family-museum'],
+ ['arcade','ai-valley-x-pet-zen-dog-a-thon'],
+ ['emergent','ai-valley-x-pet-zen-dog-a-thon']
+];
+for(const [logo,slug] of programs){
+  const img=$('.partners img[src$="/'+logo+'.svg"]');
+  const link=document.createElement('a');
+  link.href='https://www.aivalley.io/events/'+slug;
+  link.className='partner-event';
+  link.target='_blank';link.rel='noopener';
+  link.title='View the '+img.alt+' event';
+  link.setAttribute('aria-label',link.title);
+  img.replaceWith(link);
+  link.append(img);
+}
+
+// Only hand the draft to the visitor's email app when they choose to open it.
+const emailNote=$('#email-note');
+const recipient=emailNote.href;
+function syncEmailDraft(){
+  const topic=topics[subject].textContent;
+  emailNote.href=recipient+'?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(note.value);
+}
+emailNote.addEventListener('click',syncEmailDraft);

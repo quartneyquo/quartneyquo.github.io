@@ -1,0 +1,137 @@
+/* The illustration and the headline share a single baseline. */
+:root{--paper:#fcf5ee;--red:#a83927;--rule:#bd9092}
+body{font-size:clamp(17px,1.45vw,23px);line-height:1.42}
+:root{--masthead:clamp(82px,6.45vw,106px);scroll-padding-top:var(--masthead)}
+header{position:sticky;top:0;height:var(--masthead);background:var(--paper);z-index:4}
+.brand{width:clamp(242px,19.6vw,312px);gap:3%}
+.brand:before{content:"";width:20%;aspect-ratio:470/724;background:url(assets/courtney-ko.webp) left center/auto 100% no-repeat}
+.brand img{width:77%;transform:translateY(7%)}
+nav{font-size:clamp(16px,1.22vw,20px);gap:clamp(20px,2.8vw,46px)}
+.primary{padding:.62em 1.18em;border-radius:2em}
+.hero{min-height:min(33.8vw,556px);padding:3.3% .45%}
+.hero h1{font-size:min(5.28vw,86px);letter-spacing:-.043em;line-height:.94;margin:.27em 0 .34em}
+.hero .eyebrow{font-size:clamp(12px,.98vw,16px);color:#824433;letter-spacing:.17em}
+.hero p{max-width:min(36vw,579px);text-wrap:pretty}
+.hero p b{font-weight:600}
+.hero a{font-size:.94em}
+.hero .hero-about{margin-left:1.3em;color:#754456}
+.hero .hero-about:hover{text-decoration:underline}
+.hero .scene{width:61%;right:-3%}
+.scene .motion-buttons{left:54%;top:86.5%;gap:.5em}
+.scene .outline{font-size:clamp(14px,1.22vw,20px);border-radius:2em;font-weight:500;border-width:1.5px;padding:.48em .9em}
+.guide{left:12%;top:52%;width:20%;height:38%}
+.place{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);height:44px;width:44px;z-index:1;border-radius:50%}
+.place:before{content:'';width:10px;height:10px;border-radius:50%;background:#8d2b3b;border:3px solid var(--paper);box-shadow:0 0 0 4px #fef1ddb3,0 2px 10px #48221480;transition:transform .25s}
+.place:hover:before,.place:focus-visible:before{transform:scale(1.22)}
+.place span{font-size:14px;font-weight:500;position:absolute;bottom:95%;white-space:nowrap;background:#fff8ed;color:var(--ink);opacity:0;padding:.35em .75em;border-radius:16px;box-shadow:0 1px 10px #592e1c36;transform:translateY(4px);transition:opacity .25s,transform .25s;pointer-events:none}
+.place:is(:hover,:focus-visible) span{opacity:1;transform:none}
+.hall{left:51%;top:50%}
+.shop{left:89%;top:67%}
+.shore{left:75%;top:38%}
+.pins button:nth-child(1){left:51%;top:46%}
+.pins button:nth-child(2){left:25%;top:27%}
+.pins button:nth-child(3){left:75%;top:34%}
+.pins button:nth-child(4){left:92%;top:66%}
+.pins button:nth-child(4):before{display:none}
+.pins button:nth-child(5){left:65%;top:63%}
+.pins button:nth-child(6){left:9%;top:66%}
+#journey{box-shadow:none;top:var(--masthead)}
+.track a{font-size:clamp(14px,1.13vw,18px)}
+#journey:after{content:"";position:absolute;height:2px;bottom:-1px;width:var(--distance,0%);background:#b3473b;pointer-events:none}
+.track a[href="#bakes"] .landmark{background-position:center bottom}
+article{padding:3.75% 0;gap:4%;grid-template-columns:55% 1fr}
+article.reverse{grid-template-columns:1fr 55%}
+h2{font-size:clamp(46px,4.8vw,78px)}
+.copy .eyebrow{line-height:1.45;font-size:clamp(12px,1vw,16px);letter-spacing:.15em}
+.copy p{max-width:37ch}
+.stats{gap:9%;margin:1em 0 1.3em;font-size:.88em}
+.stats strong{font-size:clamp(40px,4.12vw,68px);margin-bottom:.14em;white-space:nowrap}
+.gallery,.comparison,.pearle-stage{border-radius:8px}
+.partner-event{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px}
+.partners img,.partners .partner-event{width:11%}
+.partner-event img{width:100%;transition:filter .2s,transform .2s}
+.partner-event:is(:focus-visible,:hover) img{filter:none;transform:translateY(-3px);opacity:1}
+#favorite{border-bottom:1px dashed currentColor;color:var(--red)}
+#bakes h2{line-height:1.02}
+#bakes .pastry{mask-image:radial-gradient(ellipse,#000 58%,transparent 72%)}
+#visit{min-height:2.4em}
+#contact .primary{font-size:1em}
+#contact div{flex-wrap:wrap}
+#contact p{max-width:55ch;margin-inline:auto}
+#contact h2{font-size:clamp(42px,5.3vw,84px)}
+#about .copy:after{display:none}
+#about p{font-size:.96em}
+#souvenir{text-align:center;padding-top:1em;margin:1em auto 0;border-top:1px solid var(--rule)}
+#souvenir img{width:min(100%,520px);margin:0 auto 1em;box-shadow:0 4px 15px #4d25361a}
+#souvenir .primary{font-size:.9em}
+#book.complete svg{transform:rotate(-8deg);filter:drop-shadow(0 2px 4px #d4a240)}
+#book.complete b{color:#8e2637}
+dialog{border:1px solid #cfae9f;box-shadow:0 20px 80px #27081e54}
+dialog h2{line-height:1.03}
+dialog p{line-height:1.48}
+dialog .close{background:#fffaf5}
+#letter{background:linear-gradient(#fffaf0bd,#fffaf0e8),url(assets/travel-world.webp) center/cover}
+#draft{background:#fffaf5eb}
+body:has(dialog[open]) .hero *{animation-play-state:paused}
+@media(max-width:1070px) and (min-width:741px){
+  nav{gap:18px}
+  .hero p{font-size:clamp(15px,1.7vw,18px);max-width:37vw}
+  article,article.reverse{grid-template-columns:50% 1fr;gap:3%}
+  .hero .motion-buttons{left:auto;right:3%;top:88%}
+  .stats{font-size:15px}
+  #pearle .stats strong{font-size:3.5vw}
+  .product img{width:67%;left:6%}
+  .product img+img{width:23%;left:69%;top:17%}
+  .copy p{font-size:16px}
+  #bakes .primary{font-size:16px}
+}
+@media(max-width:740px){
+  :root{--masthead:clamp(74px,20vw,86px)}
+  .brand{width:min(66vw,245px)}
+  nav{gap:12px}
+  .hero{padding:30px 0 20px}
+  .hero h1{font-size:min(12.2vw,72px);margin:.32em 0 .4em}
+  .hero p{font-size:clamp(17px,4.4vw,20px);max-width:38ch;text-wrap:pretty}
+  .hero a{font-size:17px}
+  .hero .scene{width:106%;right:auto;margin:16px -3% 27px}
+  .scene .motion-buttons{left:auto;right:2%;top:90%}
+  .scene .outline{font-size:clamp(14px,3.7vw,18px);padding:.5em .8em}
+  .place:before{width:8px;height:8px;border-width:2px;box-shadow:0 0 0 3px #fff9f0b0}
+  .place.shop span{right:0}
+  :root{--journey:78px}
+  #journey{margin-inline:-4.5vw}
+  .track a{font-size:clamp(11px,2.8vw,14px);line-height:1.1;padding-bottom:9px;gap:9px}
+  #hiker{bottom:34%}
+  #book{min-width:37px}
+  .partners .partner-event{width:100%}
+  .partner-event img{width:88%}
+  .partners{gap:10px 16px}
+  article{gap:20px;padding:25px 0 31px}
+  .copy p{max-width:unset}
+  .stats{font-size:clamp(14px,3.9vw,17px)}
+  .stats strong,#pearle .stats strong{font-size:clamp(34px,9.7vw,52px)}
+  #about p{font-size:17px}
+  #contact div{gap:1.2em}
+  #contact div .primary{font-size:16px}
+  #contact div a,#contact div button{font-size:15px}
+  .pins button{width:34px;height:34px}
+  #trail{padding:18px}
+  #trail .map{margin:1.2em 0}
+}
+@media(max-width:380px){
+ .track a{font-size:10px}
+ .track .landmark{width:25px}
+ #book{min-width:32px}
+ .hero .scene{margin-bottom:36px}
+ .scene .motion-buttons{top:96%}
+}
+.gallery img[src$="aivalley-founder-talk.jpg"]{object-position:65% 30%}
+@media(max-width:740px){
+ #photo-next span{font-size:13px;max-width:46%}
+ .track a{font-size:clamp(10px,2.78vw,14px)}
+}
+#stamp-note{
+  position:fixed;z-index:4;bottom:max(20px,env(safe-area-inset-bottom));right:clamp(16px,4.1vw,72px);
+  background:var(--ink);color:#fff9f1;padding:12px 20px;border-radius:30px;
+  font-size:15px;font-weight:500;box-shadow:0 4px 18px #3a172320
+}
