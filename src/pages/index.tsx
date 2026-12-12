@@ -353,9 +353,9 @@ export default function Portfolio() {
           <div className="copy">
             <div className="eyebrow">06 &nbsp; / &nbsp; About me</div>
             <h2>A little about me</h2>
-            <p>Before AI Valley, I launched Women in Product (WIP). In the first week, 150+ women joined to find mentors, review each other’s résumés and practice interviews.</p>
-            <p>I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. That background shapes how I design events, especially for people who walk in alone and need to find a team.</p>
-            <p>When I travel, the first thing I look for is a neighborhood bakery.</p>
+            <p>At my first hackathon in San Diego, I rebuilt Pearle, my group travel app, and took third place. Three months later, I was helping organize one. Today, I’m COO of AI Valley, where I’ve secured $50K+ in sponsorships.</p>
+            <p>I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. I’m still fascinated by how strangers become teammates and friends.</p>
+            <p>I started a Discord support group for Women in Product (WIP) members to practice interviews and review each other’s résumés. More than 150 women joined in the first week. A month later, three of us were walking through the flower fields in Carlsbad.</p>
             <div className="journal-link">
               <a className="link out" href="https://travel.courtneyko.com/" target="_blank">My travel journal</a>
               <Opaca place="About" />

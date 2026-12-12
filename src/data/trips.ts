@@ -101,16 +101,16 @@ export const trips: Trip[] = [
           },
           {
             id: 'wip-community',
-            title: 'Women in Product (WIP)',
+            title: 'Women in Product (WIP) Support Group',
             locationLabel: 'Global (Remote)',
             tag: 'Community',
             timeLabel: 'Mar 2025 – Present',
-            blurb: 'Launched and scaled a global support community for women Product Managers — 150+ members in one week.',
+            blurb: 'I started a Discord support group for Women in Product members. More than 150 women joined in the first week.',
             content: [
               {
                 type: 'text',
                 title: 'What It Is',
-                text: 'Women in Product (WIP) is a global network where women in product management mentor each other, share resources and talk candidly about their careers.',
+                text: 'After talking with other Women in Product (WIP) members about the job search, I started a Discord group where we could find mock interview partners, review each other’s résumés and work through product case studies together.',
               },
               {
                 type: 'metrics',
