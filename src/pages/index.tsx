@@ -353,9 +353,9 @@ export default function Portfolio() {
           <div className="copy">
             <div className="eyebrow">06 &nbsp; / &nbsp; About me</div>
             <h2>A little about me</h2>
-            <p>I’m the friend who gets the trip out of the group chat. I took that job a little too seriously and built an entire app for it.</p>
-            <p>That app, Pearle, took third place at my first hackathon in San Diego. Three months later, I was helping organize one. Now I’m COO of AI Valley, where 15,000+ builders have joined our community and we’ve hosted 70+ events.</p>
-            <p>One of my favorite trips started with mock interviews, of all things. I set up a Discord support group for Women in Product (WIP) members to practice together. More than 150 women joined in a week. A month later, three of us were wandering through the flower fields in Carlsbad.</p>
+            <p>I’m the friend who gets the trip out of the group chat. I took that job a little too seriously and built a travel app called Pearle.</p>
+            <p>Pearle took third place at my first hackathon in San Diego. Three months later, I was helping organize one.</p>
+            <p>Today I’m COO of AI Valley. So far, 15,000+ builders have joined our community and we’ve hosted 70+ events, from founder brunches to a hackathon for animal rescues.</p>
             <div className="journal-link">
               <a className="link out" href="https://travel.courtneyko.com/" target="_blank">My travel journal</a>
               <Opaca place="About" />
