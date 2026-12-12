@@ -202,10 +202,9 @@
 #contact h2 { font-size:clamp(40px,4.25vw,70px); letter-spacing:-.045em; margin:.78em 0 .25em }
 #contact p { max-width:43ch; margin:0; line-height:1.52; font-size:.95em }
 .signature {
-  display:block; color:#874536; font:400 clamp(48px,4.35vw,68px)/1.2 var(--hand);
-  margin:.05em 0 .32em; width:fit-content; transform:rotate(-4deg);
+  display:block; width:clamp(194px,18.25vw,264px); max-width:100%; height:auto;
+  margin:.8em 0 1em;
 }
-.signature span { display:inline-block; font:400 .62em/1 Georgia,serif; transform:rotate(9deg); color:#b74235 }
 #contact .reply-actions { display:flex; justify-content:flex-start; flex-wrap:wrap; gap:.45em 1.3em; margin:0; font-size:.96em }
 #contact .reply-actions .link { font-size:.94em; line-height:1.4; padding-block:.4em }
 #contact .address { margin-top:.63em; padding-block:7px; color:#724339; font-size:clamp(15px,1.12vw,18px) }
@@ -231,7 +230,7 @@ footer { border-top:0; padding-top:0 }
   .postmark { width:clamp(72px,24%,126px); top:15px; right:15px }
   #contact h2 { font-size:clamp(32px,8.9vw,52px); margin:.47em 0 .3em }
   #contact p { font-size:clamp(15px,4vw,18px); text-wrap:pretty; margin:auto }
-  .signature { margin:0 auto .23em }
+  .signature { width:clamp(166px,48vw,210px); margin:.8em auto .9em }
   #contact .reply-actions { justify-content:center; gap:.34em 1.35em; font-size:16px }
   #contact .reply-actions .primary { width:auto; margin:0 20%; min-width:140px }
   #contact .reply-actions .link, #contact .address { min-height:42px }

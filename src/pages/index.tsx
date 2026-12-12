@@ -379,7 +379,7 @@ export default function Portfolio() {
             <span className="eyebrow">From San Francisco</span>
             <h2 id="postcard-title">Let’s keep <em>in touch.</em></h2>
             <p>I’m open to community and partnerships roles in AI. If you’re bringing builders together, I’d love to hear what you’re planning.</p>
-            <span className="signature">Courtney <span>♡</span></span>
+            <img className="signature" src={wordmark} width="2930" height="746" alt="Courtney Ko" />
             <div className="reply-actions">
               <a className="primary out" href="mailto:courtneythko@gmail.com">Email me</a>
               <button className="link" data-open="letter">Write a postcard</button>
