@@ -11,7 +11,7 @@ const games = [
     description: 'Take Yoshi for a spin through five worlds. Drift past candy canes, climb a snowy pass, and race five rivals under the stars.',
     detail: '3D racing · Keyboard or touch · Opens in a new tab',
     image: '/arcade/games/island-rally/cover.jpg',
-    href: '/arcade/games/island-rally/index.html',
+    href: '/arcade/games/island-rally/',
     launchInNewTab: true,
   },
   {
