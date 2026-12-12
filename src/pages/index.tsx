@@ -220,7 +220,9 @@ export default function Portfolio() {
               <path fill="none" stroke="#fff9e9" strokeWidth="9" d="M0 62Q146 70 280 61T596 61T883 61T1200 61"/>
               <path fill="none" stroke="#bd5337" strokeWidth="2" strokeDasharray="6 6" d="M0 62Q146 70 280 61T596 61T883 61T1200 61"/>
             </svg>
-            <a href="#ai-valley">AI Valley</a><a href="#nvidia">NVIDIA</a><a href="#pearle">Pearle</a><a href="#bakes" aria-label="Bakes by Paca">Bakes</a><a href="#village">Village</a><a href="#about">About</a><a href="#contact">Contact</a>
+            <a href="#ai-valley">AI Valley</a><a href="#nvidia">NVIDIA</a><a href="#pearle">Pearle</a><a href="#bakes" aria-label="Bakes by Paca">Bakes</a>
+            <a href="/paca-village/" data-section="#village" aria-label="Paca Village">Village</a>
+            <a href="#about">About</a><a href="#contact">Contact</a>
             <button id="hiker" aria-label="Panchita. Drag along the trail, use arrow keys, or press to open the map." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="Drag me or tap for the map"></button>
           </div>
           <button id="book" data-open="trail" aria-haspopup="dialog" aria-label="Open trail map and stamp book" title="Open stamp book">
@@ -328,17 +330,17 @@ export default function Portfolio() {
         </section>
         <section id="village">
           <div className="eyebrow">05 &nbsp; / &nbsp; Side projects</div>
-          <h2>Paca Village</h2>
+          <h2><a href="/paca-village/">Paca Village</a></h2>
           <p>Find a recipe, play a game, or take a trip with Panchita.</p>
           <div className="houses">
-            <a href="https://cook.courtneyko.com/" target="_blank"><img loading="lazy" src="/portfolio/photos/pacachef-house.webp" alt="" /><span className="out">PacaChef</span></a>
-            <a href="/paca-village/arcade/" target="_blank"><img loading="lazy" src="/portfolio/photos/arcade-house.webp" alt="" /><span className="out">The Arcade</span></a>
-            <a href="https://travel.courtneyko.com/" target="_blank"><img loading="lazy" src="/portfolio/photos/panchita-airport.webp" alt="" /><span className="out">Panchita Airport</span></a>
+            <a href="https://cook.courtneyko.com/"><img loading="lazy" src="/portfolio/photos/pacachef-house.webp" alt="" /><span className="out">PacaChef</span></a>
+            <a href="/paca-village/arcade/" target="_blank" data-preview="Play a game in the village arcade."><img loading="lazy" src="/portfolio/photos/arcade-house.webp" alt="" /><span className="out">The Arcade</span></a>
+            <a href="https://travel.courtneyko.com/" target="_blank" data-preview="Follow Panchita through my travel journal."><img loading="lazy" src="/portfolio/photos/panchita-airport.webp" alt="" /><span className="out">Panchita Airport</span></a>
           </div>
           <div id="visit" aria-live="polite"><span>Pick a building to take Panchita inside.</span> <a hidden target="_blank" rel="noopener" className="link"></a></div>
           <div className="garden-entry">
             <Opaca place="Paca Village" />
-            <a className="outline out" href="/paca-village/" target="_blank">Visit the whole village</a>
+            <a className="outline out" href="/paca-village/">Visit the whole village</a>
           </div>
         </section>
         <article className="reverse" id="about">

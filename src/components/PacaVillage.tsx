@@ -83,7 +83,7 @@ export default function PacaVillage() {
     <motion.div className="reading-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
     <a className="village-skip" href="#pacachef">Skip to the village stops</a>
     <header className="village-header">
-      <Link href="/#paca-village" className="village-back"><ArrowLeft size={16} /> Courtney’s portfolio</Link>
+      <a href="/#village" className="village-back"><ArrowLeft size={16} /> Courtney’s portfolio</a>
       <Link href="/trips/projects">All projects <ArrowRight size={15} /></Link>
     </header>
 
@@ -100,9 +100,17 @@ export default function PacaVillage() {
         <nav className="village-map" aria-label="Jump to a village stop">
           <span className="village-map-label">Around the village</span>
           <ol>
-            {villageStops.map((product, index) => <li key={product === 'arcade' ? product : product.id}>
-              <a href={`#${product === 'arcade' ? product : product.id}`}><span className="village-map-number">0{index + 1}</span>{product === 'arcade' ? 'Paca Arcade' : product.title}<ArrowDown size={12} /></a>
-            </li>)}
+            {villageStops.map((product, index) => {
+              const id = product === 'arcade' ? product : product.id;
+              const direct = product !== 'arcade' && product.directEntry;
+              return <li key={id}>
+                <a href={direct ? product.href : `#${id}`}>
+                  <span className="village-map-number">0{index + 1}</span>
+                  {product === 'arcade' ? 'Paca Arcade' : product.title}
+                  {direct ? <ExternalLink size={12} /> : <ArrowDown size={12} />}
+                </a>
+              </li>;
+            })}
             <li><a href="#airport"><span className="village-map-number">08</span>Panchita Airport<ArrowDown size={12} /></a></li>
             <li><a href="#holiday-village"><span className="village-map-number">09</span>Paca’s Holiday Village<ArrowDown size={12} /></a></li>
           </ol>
@@ -125,13 +133,18 @@ export default function PacaVillage() {
           art={<HouseArt product={product} />}
           doorPosition={product.doorPosition}
           destination={product.href}
-          preview={<ProjectPreview product={product} />}
+          visitOnEnter={product.directEntry ? 'immediate' : false}
+          preview={product.directEntry ? undefined : <ProjectPreview product={product} />}
         >
           <p className="editorial-eyebrow">0{index + 1} / {product.house}</p>
-          <h2>{product.title}</h2>
+          <h2>{product.directEntry ? <a href={product.href}>{product.title}</a> : product.title}</h2>
           <p className="village-category">{product.category}</p>
           <p className="village-summary">{product.summary}</p>
-          <p className="project-links"><button type="button" className="editorial-link village-preview-trigger" data-journey-preview-trigger aria-haspopup="dialog">Peek inside {product.title} <ArrowRight size={14} aria-hidden="true" /></button></p>
+          <p className="project-links">
+            {product.directEntry
+              ? <a className="editorial-link" href={product.href}>Open {product.title} <ArrowRight size={14} aria-hidden="true" /></a>
+              : <button type="button" className="editorial-link village-preview-trigger" data-journey-preview-trigger={product.id} aria-haspopup="dialog">Peek inside {product.title} <ArrowRight size={14} aria-hidden="true" /></button>}
+          </p>
         </JourneyStop>)}
         <AirportStop village />
         <JourneyStop
@@ -155,10 +168,10 @@ export default function PacaVillage() {
       <div className="village-homeward">
         <Sprout size={20} aria-hidden="true" />
         <p>A little curiosity. A lot of heart.</p>
-        <Link className="editorial-link" href="/#paca-village"><ArrowLeft size={15} /> Back to the main trail</Link>
+        <a className="editorial-link" href="/#village"><ArrowLeft size={15} /> Back to the main trail</a>
       </div>
     </main>
 
-    <footer className="village-footer"><Link href="/">Courtney Ko</Link><span>Made to make the everyday a little brighter.</span></footer>
+    <footer className="village-footer"><a href="/">Courtney Ko</a><span>Made to make the everyday a little brighter.</span></footer>
   </div>;
 }

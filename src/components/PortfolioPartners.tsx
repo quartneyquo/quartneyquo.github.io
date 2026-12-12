@@ -16,7 +16,6 @@ const marks: [string, string, (keyof typeof events)?][] = [
   ['replit', 'Replit', 'hackathon'],
   ['elevenlabs', 'ElevenLabs', 'dumb'],
   ['posthog', 'PostHog', 'clinic'],
-  ['morgan-stanley', 'Morgan Stanley', 'dogathon'],
   ['gmi', 'GMI Cloud', 'clinic'],
   ['workato', 'Workato', 'forward'],
   ['tavily', 'Tavily', 'berlin'],

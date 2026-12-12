@@ -1,6 +1,5 @@
-// A trail made of ordinary section links also works without a pointing device.
-const links = [...document.querySelectorAll('.track a')];
-const sections = links.map(a=>$(a.hash));
+// A stop can open its own page while still tracking a chapter on this page.
+const sections = links.map(a=>$(a.dataset.section || a.hash));
 // Only the painted details animate. Navigation and content are ready immediately.
 if ('IntersectionObserver' in window) {
   const arrivals = new IntersectionObserver(entries => {
@@ -34,7 +33,7 @@ const jumpPrompt=new Option('Jump to…','');
 jumpPrompt.disabled=true;
 destinationSelect.add(jumpPrompt);
 for(const link of links){
-  destinationSelect.add(new Option(link.getAttribute('aria-label') || link.textContent,link.hash));
+  destinationSelect.add(new Option(link.getAttribute('aria-label') || link.textContent,link.getAttribute('href')));
 }
 destinationSelect.onchange=()=>links[destinationSelect.selectedIndex-1]?.click();
 picker.append(destinationSelect);
@@ -74,13 +73,13 @@ links.forEach((a,i)=>{
   icon.setAttribute('aria-hidden','true');
   a.prepend(icon);
 });
-// Link each impression to its section. Visiting the section earns the stamp.
+// The stamp book and the trail share the same destinations.
 const impressions=pins.map((pin,i)=>{
   const link=document.createElement('a');
   const illustration=document.createElement('img');
   illustration.src='/portfolio/assets/'+stopArt(i);
   illustration.alt='';
-  link.href='#'+stops[i];
+  link.href=links[i].getAttribute('href');
   link.append(illustration,links[i].textContent);
   link.onclick=()=>trail.close();
   $('#collection').append(link);
@@ -123,6 +122,12 @@ function collect(i){
   },complete?5500:1900);
   if(!paused && book.animate)book.querySelector('svg').animate([{transform:'scale(1)'},{transform:'scale(1.16) rotate(-6deg)'},{transform:'scale(1)'}],{duration:510});
 }
+// Save the stamp before leaving, even if the visitor skipped the chapter.
+const villageIndex=stops.indexOf('village');
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a');
+  if(link && (link.href===links[villageIndex].href || link.closest('#village')))collect(villageIndex);
+});
 showStamps();
 function openBook(){
   stampNotice.hidden=true;
@@ -201,7 +206,8 @@ function syncTrack(){
   const stop=compactTrail.matches
     ? Math.floor(locate(labelOffset,points))
     : Math.round(progress);
-  const selected=bounds[0].top>height+labelOffset ? 0 : stop+1;
+  // Keep a separate page selectable even when its chapter is already visible.
+  const selected=bounds[0].top>height+labelOffset || !links[stop].hash ? 0 : stop+1;
   if(destinationSelect.selectedIndex!==selected)destinationSelect.selectedIndex=selected;
   currentStop=stop;
   document.getElementById('journey').style.setProperty('--distance',(progress/(links.length-1)*100)+'%');
@@ -220,11 +226,12 @@ book.onclick=openBook;
 stampNotice.onclick=openBook;
 trail.addEventListener("close",schedule);
 $('#postman').onclick=openBook;
+// Arrow keys and dragging move along the portfolio without leaving the page.
 hiker.onkeydown=e=>{
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
     e.preventDefault();
     const i=e.key==='Home'?0:e.key==='End'?links.length-1:currentStop+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);
-    links[Math.min(links.length-1,Math.max(0,i))].click();
+    location.hash=sections[Math.min(links.length-1,Math.max(0,i))].id;
   }
 };
 hiker.onclick=e=>{if(e.detail===0)openBook()};
@@ -254,7 +261,7 @@ hiker.onpointerup=()=>{
   if(!drag)return;
   const chosen=drag;
   release();
-  if(chosen.moved)links[chosen.stop].click();
+  if(chosen.moved)location.hash=sections[chosen.stop].id;
   else openBook();
 };
 
@@ -394,14 +401,14 @@ function taste(index){
 treats.forEach((btn,i)=>btn.onclick=()=>taste(i));
 $('#next-bake').onclick=()=>taste((selectedBake+1)%treats.length);
 
-// The houses reveal each destination before the visitor leaves the portfolio.
+// Only houses with a preview need a second step. PacaChef stays a native link.
 const houses=[...document.querySelectorAll('.houses a')];
-const descriptions=['Plan what to cook with PacaChef.','Play a game in the village arcade.','Follow Panchita through my travel journal.'];
 const localGuide=makeWalker();
 localGuide.classList.add('local-guide');
 $('.houses').append(localGuide);
 let visitTimer;
 houses.forEach((a,i)=>{
+  if(!a.dataset.preview)return;
   const btn=document.createElement('button');
   btn.innerHTML=a.innerHTML;
   btn.querySelector('span').classList.remove('out');
@@ -420,10 +427,10 @@ houses.forEach((a,i)=>{
         showHeart(localGuide);
       },650);
     }
-    $('#visit span').textContent=descriptions[i];
+    $('#visit span').textContent=a.dataset.preview;
     const go=$('#visit a');
     go.hidden=false;go.href=a.href;go.textContent='Visit '+a.textContent.trim();
-    collect(4);
+    collect(villageIndex);
   };
 });
 

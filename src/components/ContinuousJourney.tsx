@@ -50,14 +50,15 @@ export function JourneyScene({ tile, title, art, doorPosition = 50, destination,
 }
 
 export function JourneyStop({ id, tile, title, children, className = '', placement, art, doorPosition, destination, visitOnEnter = false, preview }: {
-  id: string; tile: number; title: string; children: ReactNode; className?: string; placement?: string; art?: ReactNode; doorPosition?: number; destination?: string; visitOnEnter?: boolean; preview?: ReactNode;
+  id: string; tile: number; title: string; children: ReactNode; className?: string; placement?: string; art?: ReactNode; doorPosition?: number; destination?: string; visitOnEnter?: boolean | 'immediate'; preview?: ReactNode;
 }) {
   const dialog = useContext(StopDialogContext);
   const content = useRef<HTMLDivElement>(null);
   const height = useRef(0);
   const active = dialog.id === id && dialog.target;
   useLayoutEffect(() => { if (!active && content.current) height.current = content.current.getBoundingClientRect().height; });
-  return <section id={id} className={`journey-stop ${className}`} data-journey-stop={id} data-journey-href={visitOnEnter ? destination : undefined} data-journey-preview={preview ? true : undefined} data-placement={placement ?? id} aria-label={title}>
+  return <section id={id} className={`journey-stop ${className}`} data-journey-stop={id} data-journey-href={visitOnEnter ? destination : undefined}
+    data-journey-direct={visitOnEnter === 'immediate' || undefined} data-journey-preview={preview ? true : undefined} data-placement={placement ?? id} aria-label={title}>
     <JourneyScene tile={tile} title={title} art={art} doorPosition={doorPosition} destination={destination} hasPreview={Boolean(preview)} />
     <div ref={content} className="journey-content" style={active && !preview ? { height: height.current } : undefined}>{active && !preview ? createPortal(<div className={className}><div className="journey-content">{children}</div></div>, active) : children}</div>
     {active && preview ? createPortal(preview, active) : null}
@@ -423,7 +424,7 @@ export function ContinuousJourney({ children }: { children: ReactNode }) {
         const section = link.closest<HTMLElement>('[data-journey-stop]');
         const index = stations.findIndex(station => station.id === section?.id);
         const href = link.getAttribute('href');
-        if (index < 0 || !href || !section) return;
+        if (index < 0 || !href || !section || section.dataset.journeyDirect) return;
         event.preventDefault();
         releaseKeyboard();
         cancelEntry();

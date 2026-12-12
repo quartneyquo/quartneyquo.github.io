@@ -8,6 +8,7 @@ export type PacaProduct = {
   image?: string;
   summary: string;
   href: string;
+  directEntry?: boolean;
   features: string[];
   preview: { src: string; animatedSrc: string; alt: string; caption: string };
 };
@@ -54,6 +55,7 @@ export const pacaProducts: PacaProduct[] = [
     image: '/pacachef-house.png',
     summary: 'A cozy personal cookbook for saving recipes, creating new dishes with AI, and cooking step by step with Panchita.',
     href: 'https://cook.courtneyko.com/',
+    directEntry: true,
     features: ['Save recipes from links, photos, or pasted text.', 'Dream up new dishes with AI and organize your cookbook.', 'Cook step by step with timers, serving adjustments, and Panchita by your side.'],
   },
 ];
