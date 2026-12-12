@@ -1,8 +1,13 @@
 // All artwork is same-origin. The souvenir is drawn locally, without tracking.
 function paintPostcard(ctx, images, guest) {
   const [city,panchita,mascot,lettering,...stamps]=images;
-  ctx.fillStyle='#fff8ed';
+  ctx.fillStyle='#fdf8f0';
   ctx.fillRect(0,0,1500,1000);
+  ctx.save();
+  ctx.globalCompositeOperation='multiply';
+  ctx.drawImage(city,220,121,1020,680);
+  ctx.restore();
+  ctx.drawImage(panchita,496,518,180,180);
   ctx.lineWidth=3;ctx.strokeStyle='#c68976';
   ctx.strokeRect(25,25,1450,950);
   ctx.fillStyle='#471a32';
@@ -10,8 +15,6 @@ function paintPostcard(ctx, images, guest) {
   ctx.fillText(guest ? guest + ', greetings from' : 'Greetings from',81,110,1040);
   ctx.font='84px Georgia, serif';
   ctx.fillText('San Francisco',76,191);
-  ctx.drawImage(city,95,213,1310,595);
-  ctx.drawImage(panchita,253,544,222,222);
   ctx.drawImage(mascot,0,0,470,724,80,824,74,114);
   ctx.drawImage(lettering,165,855,283,60.6);
   ctx.save();
@@ -32,7 +35,7 @@ function paintPostcard(ctx, images, guest) {
 }
 let keepsakeReady;
 async function makeKeepsake(){
-  const items=['san-francisco.webp','panchita.webp','courtney-ko.webp','courtney-lettering.svg',
+  const items=['sketchbook-bay.webp','panchita.webp','courtney-ko.webp','courtney-lettering.svg',
     ...stops.map((_,i)=>stopArt(i))];
   const images=await Promise.all(items.map(async item=>{
     const image=new Image();image.src='/portfolio/assets/'+item;await image.decode();return image;

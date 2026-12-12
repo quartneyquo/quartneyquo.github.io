@@ -14,7 +14,7 @@ header,footer,.partners,.labels,.stops{justify-content:space-between}
 header{height:clamp(80px,6.7vw,110px);border-bottom:1px solid var(--rule);position:relative;z-index:3}
 .brand{width:clamp(216px,18vw,294px);flex:none}
 .brand img{display:block;width:100%;height:auto}
-.art{display:block;background-image:url(assets/san-francisco.webp);background-repeat:no-repeat}
+.art{display:block;background-image:url(assets/sketchbook-bay.webp);background-repeat:no-repeat}
 nav{gap:3.2vw;font-size:clamp(16px,1.32vw,22px);font-weight:500}
 #toggle{display:none}
 .out:after{content:'↗';margin-left:.22em;font-family:DM,sans-serif}
@@ -35,7 +35,7 @@ p{margin:0 0 1em;text-wrap:pretty}
 .link{line-height:1.22;border-bottom:1.5px solid;display:inline-block}
 .link span{margin-left:.17em}
 .scene{width:68%;position:absolute;right:-4%;top:50%;transform:translateY(-50%)}
-.art{width:100%;aspect-ratio:960/450;background-size:100% 100%;background-position:center}
+.art{width:100%;aspect-ratio:3/2;background-size:100% 100%;background-position:center}
 article,.partners,#village,#contact,footer{border-top:1px solid var(--rule)}
 article{display:grid;grid-template-columns:61% 1fr;gap:3.2%;padding:2.12% 0;align-items:stretch}
 .reverse{grid-template-columns:1fr 58%}
@@ -181,7 +181,7 @@ dialog .eyebrow{font-size:.69em}
 
 @media(max-width:900px){
  #toggle{display:block;padding:7px 14px;border:1px solid;border-radius:12px}
- nav{display:none;position:absolute;top:100%;background:var(--paper);width:100%;padding:18px 0 24px;border-block:1px solid var(--rule);box-shadow:0 15px 16px -16px #40132745;flex-wrap:wrap;justify-content:space-around;gap:14px}
+ nav{display:none;position:absolute;top:100%;left:0;background:var(--paper);width:100%;padding:18px 0 24px;border-block:1px solid var(--rule);box-shadow:0 15px 16px -16px #40132745;flex-wrap:wrap;justify-content:space-around;gap:14px}
  nav a{padding:6px}
  #toggle[aria-expanded=true]+nav{display:flex}
 }

@@ -39,7 +39,7 @@ export default function Portfolio() {
     <div id="top">
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#fcf5ee" />
+        <meta name="theme-color" content="#fdf8f0" />
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href="https://courtneyko.com/" />
@@ -48,14 +48,13 @@ export default function Portfolio() {
         <meta property="og:description" content={description} />
         <meta property="og:url" content="https://courtneyko.com/" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://courtneyko.com/portfolio/courtney-world.jpg" />
+        <meta property="og:image" content="https://courtneyko.com/portfolio/courtney-sketchbook.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Courtney Ko, AI partnerships and community. Panchita explores a watercolor San Francisco beneath floating gardens." />
+        <meta property="og:image:alt" content="Courtney Ko, AI partnerships and community. Panchita in a watercolor of San Francisco Bay, the Golden Gate Bridge and a little pink bakery." />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="preload" as="image" href="/portfolio/assets/courtney-lettering.svg" />
-        <link rel="preload" as="image" media="(min-width: 741px)" href="/portfolio/assets/golden-gate.webp" />
-        <link rel="preload" as="image" media="(max-width: 740px)" href="/portfolio/assets/golden-gate-portrait.webp" />
+        <link rel="preload" as="image" href="/portfolio/assets/sketchbook-bay.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-normal.woff2" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-italic.woff2" />
@@ -102,15 +101,20 @@ export default function Portfolio() {
             </div>
           </div>
           <div className="scene">
-            <picture className="panorama">
-              <source media="(max-width:740px)" srcSet="/portfolio/assets/golden-gate-portrait.webp" />
-              <img src="/portfolio/assets/golden-gate.webp" fetchPriority="high" width="1962" height="801"
-                alt="Panchita’s San Francisco. A glass garden floats above the Golden Gate Bridge, and a trail through the poppies winds up to a little bakery." />
-            </picture>
-            <picture className="panorama evening" aria-hidden="true">
-              <source media="(max-width:740px)" srcSet="/portfolio/assets/night-portrait.webp" />
-              <img src="/portfolio/assets/night.webp" fetchPriority="low" width="1962" height="801" alt="" />
-            </picture>
+            <img className="panorama" src="/portfolio/assets/sketchbook-bay.webp" fetchPriority="high"
+              width="1536" height="1024" alt="A sailboat crosses San Francisco Bay. Panchita stands among California poppies beside a path to a pink bakery." />
+            <img className="panorama evening" src="/portfolio/assets/sketchbook-dusk.webp" fetchPriority="low"
+              width="1536" height="1024" alt="" />
+            <svg className="pencil-note" viewBox="0 0 210 80" fill="none" stroke="currentColor" strokeWidth="2.2"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <g transform="translate(7 38) rotate(-5 65 16)">
+                <path d="M15 5Q12 17 6 33M1 13C0 1 30-6 28 5C27 12 17 17 9 17" />
+                <path d="M37 17C31 11 19 29 24 30C28 31 35 20 38 16C33 29 35 35 46 19L50 14L44 30Q64 5 59 20C53 35 61 30 68 20" />
+                <path d="M76 20C81 9 68 15 66 25C65 36 82 25 88 12C97-7 92-7 87 4Q83 11 79 30Q95 9 92 20C87 37 96 29 102 17C96 33 102 33 112 19" />
+                <path d="M104 10l1-1M119 5C114 14 108 33 114 31Q118 30 125 20M106 16Q118 13 128 13M137 18C132 10 119 28 124 30C128 32 135 22 138 16C134 30 136 34 148 23" />
+              </g>
+              <path strokeWidth="1.85" d="M165 50Q193 48 197 7M186 17L197 6L203 20" />
+            </svg>
             <button className="guide" data-open="trail" aria-label="Follow Panchita on the trail"></button>
             <a className="place hall" href="#ai-valley" aria-label="Explore AI Valley"><span>AI Valley</span></a>
             <a className="place shop" href="#bakes" aria-label="Explore Bakes by Paca"><span>Bakes by Paca</span></a>

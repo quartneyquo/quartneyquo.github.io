@@ -1,15 +1,19 @@
-// The map uses the same 960 × 450 coordinate system as the painted landscape.
+// One painting and one coordinate system for the cover, the map and the trail.
 const meadow = `
-<svg class="living" viewBox="0 0 960 450" aria-hidden="true">
-  <g class="ripples" fill="none" stroke="#fff9db" stroke-width="1.7" stroke-linecap="round">
-    <path d="M634 166h12m18 -16h8m30 -16h6"/><path d="M654 172h9m19 -7h9m17 -15h12"/><path d="M730 137h8m14 11h14m-69 10h6"/>
+<svg class="living" viewBox="0 0 960 640" aria-hidden="true">
+  <g class="ripples" fill="none" stroke="#fffbef" stroke-width="2.7" stroke-linecap="round">
+    <path d="M110 316h21m29 -18h14m142 -6h33"/><path d="M248 330h11m38 -12h22m114 -36h16"/>
+    <path d="M362 310h19m46 -14h15M134 346h29"/>
   </g>
-  <g transform="translate(-300 8)"><g class="gulls" fill="none" stroke="#604132" stroke-width="1.7" stroke-linecap="round">
-    <path d="M450 26q6 -2 10 4q1 -6 9 -8"/><path d="M479 19q4 -1 7 3q1 -4 6 -5"/><path d="M487 36q5 -2 9 2q1 -5 7 -6"/>
+  <g class="petals" fill="#dc827e">
+    <ellipse cx="838" cy="250" rx="6" ry="3.2"/><ellipse cx="903" cy="271" rx="5" ry="2.8"/>
+    <ellipse cx="864" cy="237" rx="4" ry="2.5"/><ellipse cx="941" cy="266" rx="5.2" ry="2.5"/>
   </g>
-  </g><g class="petals" fill="#f89291">
-    <ellipse cx="883" cy="227" rx="4" ry="2"/><ellipse cx="910" cy="247" rx="3.5" ry="2"/><ellipse cx="925" cy="218" rx="4" ry="2.4"/><ellipse cx="871" cy="249" rx="3.2" ry="1.8"/>
+  <g class="moon-specks" fill="#fff8db">
+    <circle cx="205" cy="79" r="2.6"/><circle cx="455" cy="94" r="2.3"/>
+    <circle cx="251" cy="51" r="2.2"/><circle cx="386" cy="74" r="2.6"/>
   </g>
+  <g transform="translate(70 124)">
   <g class="butterfly">
     <g stroke="#743016" stroke-width="1.3" fill="#ed701e">
       <path d="M0 0C-23 -27 -20 3 -11 1C-14 11 -4 10 0 0Z"/>
@@ -17,7 +21,9 @@ const meadow = `
       <path d="M1 4L-1 -5L-4 -9M-1 -5L1 -10" fill="none"/>
     </g>
   </g>
+  </g>
   <g class="walker">
+    <ellipse cx="0" cy="0" rx="49" ry="6" fill="#80674a" opacity=".19"/>
     <g class="facing">
       <g class="painted-pet">
         <image class="resting" x="-77" y="-149" width="154" height="154" href="/portfolio/assets/panchita.webp"/>
@@ -39,16 +45,17 @@ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const pauseButton=document.querySelector('#pause');
 let paused=motionPreference.matches;
 const trail=document.querySelector('#trail');
-const coords=[[403,316,.61],[387,151,.45],[596,314,.58],[824,359,.69],[704,361,.64],[191,397,1]];
+// Each stop sits along the meadow or the winding path below its landmark.
+const coords=[[549,424,.63],[413,440,.65],[246,472,.81],[739,423,.7],[579,475,.82],[345,536,1.14]];
 const homeIndex=coords.length-1;
 const home=coords[homeIndex];
 const routes=[
-  'M191 397 C245 395 375 366 403 316',
-  'M403 316 Q244 277 352 242 C438 199 197 213 387 151',
-  'M387 151 C197 213 438 199 352 242 Q244 277 403 316 Q501 308 596 314',
-  'M596 314 Q720 374 824 359',
-  'M824 359 Q768 363 704 361',
-  'M704 361 C586 364 563 289 403 316 Q370 378 191 397'
+  'M345 536 Q528 531 581 471 Q597 440 549 424',
+  'M549 424 Q487 444 413 440',
+  'M413 440 Q313 416 246 472',
+  'M246 472 Q398 434 579 475 Q615 427 739 423',
+  'M739 423 Q612 429 579 475',
+  'M579 475 Q472 517 345 536'
 ];
 function position(svg,[x,y,scale],dir=1){
   const walker=svg.querySelector('.walker');
