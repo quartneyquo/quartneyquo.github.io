@@ -44,10 +44,13 @@ try {
     }
   }
 } catch {}
+function stopArt(i){
+  return links[i].hash==='#bakes'?'bakes-mark.webp':'stop-'+(i+1)+'.webp';
+}
 links.forEach((a,i)=>{
   const icon=document.createElement('span');
   icon.className='landmark';
-  icon.style.backgroundImage='url(/portfolio/assets/stop-'+(i+1)+'.webp)';
+  icon.style.backgroundImage='url(/portfolio/assets/'+stopArt(i)+')';
   icon.setAttribute('aria-hidden','true');
   a.prepend(icon);
 });
@@ -55,7 +58,7 @@ links.forEach((a,i)=>{
 const impressions=pins.map((pin,i)=>{
   const link=document.createElement('a');
   const illustration=document.createElement('img');
-  illustration.src='/portfolio/assets/stop-'+(i+1)+'.webp';
+  illustration.src='/portfolio/assets/'+stopArt(i);
   illustration.alt='';
   link.href='#'+stops[i];
   link.append(illustration,links[i].textContent);
@@ -420,25 +423,6 @@ $('#try-from-story').onclick=()=>{
   $('#try-trip').click();
   $('#sample').scrollIntoView({block:'center'});
 };
-const programs=[
- ['gmi','fix-my-agent-an-ai-agent-clinic'],
- ['workato','move-it-forward-workato-ai-valley'],
- ['tavily','the-ai-commerce-gallery-hackathon-walt-disney-family-museum'],
- ['arcade','ai-valley-x-pet-zen-dog-a-thon'],
- ['emergent','ai-valley-x-pet-zen-dog-a-thon']
-];
-for(const [logo,slug] of programs){
-  const img=$('.partners img[src$="/'+logo+'.svg"]');
-  const link=document.createElement('a');
-  link.href='https://www.aivalley.io/events/'+slug;
-  link.className='partner-event';
-  link.target='_blank';link.rel='noopener';
-  link.title='View the '+img.alt+' event';
-  link.setAttribute('aria-label',link.title);
-  img.replaceWith(link);
-  link.append(img);
-}
-
 // Only hand the draft to the visitor's email app when they choose to open it.
 const address=$('#copy-address');
 let addressTimer;

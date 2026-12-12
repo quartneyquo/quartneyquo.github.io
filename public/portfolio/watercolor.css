@@ -1,14 +1,14 @@
 /* A paper ground and painted spots from the same watercolor sheet. */
 :root{--paper:#fcf3ed;--blush:#efd3cf}
 body:after{content:"";position:fixed;pointer-events:none;inset:0;background:url(assets/paper.svg);mix-blend-mode:multiply;opacity:.33;z-index:5}
-.panchita,.landmark,.bakes-link:before,.pins button:nth-child(4):before{
-  display:block;background:url(assets/stop-4.webp) no-repeat;background-size:contain;aspect-ratio:1
+.panchita,.landmark,.pins button:nth-child(4):before{
+  display:block;background:url(assets/bakes-mark.webp) no-repeat;background-size:contain;aspect-ratio:1
 }
 .panchita{width:1.4em;background-image:url(assets/panchita.webp)}
 #postman .panchita{font-size:2.65em}
 .bakes-link{display:flex;align-items:center;gap:.32em}
-.bakes-link:before{content:'';width:1.7em;background-position:0 50%;transition:transform .25s}
-.bakes-link:hover:before{transform:rotate(-7deg)}
+.bakes-link img{width:2.25em;height:auto;transition:transform .25s}
+.bakes-link:hover img{transform:rotate(-7deg)}
 nav{gap:clamp(12px,2.25vw,40px)}
 #journey{background:var(--paper) url(assets/paper.svg)}
 .track{grid-template-columns:repeat(7,minmax(0,1fr))}

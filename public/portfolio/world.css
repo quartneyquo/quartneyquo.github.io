@@ -1,0 +1,208 @@
+/* Give the cover the full width of the window. Keep the fixed iOS inset and
+   the article margins, including when the painting scrolls under the nav. */
+html { overflow-x:clip }
+.hero {
+  isolation:isolate; width:100vw; margin-inline:calc(50% - 50vw);
+  padding:3vw 0 7.1vw 6.25vw; min-height:44.5vw; overflow:hidden;
+  background:#fff1dc;
+}
+@media(min-width:741px) and (min-height:501px), (min-width:961px) {
+  header, #journey {
+    width:100vw; margin-inline:calc(50% - 50vw);
+    padding-inline:max(4.1vw,calc(50vw - 750px)); background-color:var(--paper);
+  }
+  #journey:after { left:0 }
+}
+.hero .scene {
+  width:100%; height:100%; position:absolute; inset:0; transform:none; margin:0;
+}
+.panorama, .panorama img, .weather {
+  display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+.panorama::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 38% 55% at 20% 45%,#ffefdaca 0%,#fff1df88 60%,transparent);
+}
+.panorama.evening { opacity:0; transition:opacity .8s ease }
+.evening::after { background:radial-gradient(ellipse 42% 53% at 18% 45%,#05153877 0%,#08194566 55%,transparent) }
+.night .evening { opacity:1 }
+.hero .welcome-copy { width:39vw; transition:color .65s; pointer-events:none }
+.hero .intro { display:flex; width:fit-content; gap:.78em; font-size:clamp(16px,1.19vw,24px) }
+.hero .intro img { width:clamp(44px,3.62vw,68px) }
+.hero h1 {
+  font-size:7.25vw; margin:.29em 0 .16em -.028em; line-height:.95;
+  letter-spacing:-.061em; font-weight:400;
+}
+.hero h1 em { letter-spacing:-.046em }
+.hero .love { width:.58em; margin-left:.12em; vertical-align:.095em; color:#ba442c }
+.hero p { font-size:clamp(16px,1.36vw,28px); line-height:1.48; max-width:32.4vw; margin:0 0 1.22em }
+.hero .actions { gap:1.55vw }
+.actions .explore { background:var(--ink); color:#fff8ea; font-size:clamp(15px,1.22vw,23px); padding:.86em 1.24em; box-shadow:0 3px 10px #60102c20 }
+.actions .explore:hover { background:#8e2b3e; transform:translateY(-2px) }
+.work-link { display:inline-flex; align-items:center; min-height:44px; gap:.47em; font-size:clamp(15px,1.18vw,23px); font-weight:600 }
+.work-link span { transition:transform .25s }
+.work-link:hover span { transform:translateY(3px) }
+.night .welcome-copy, .night .intro .eyebrow, .night .work-link, .night .welcome-copy a { color:#fff9eb }
+.night h1 em, .night .love, .night .intro:hover, .night .work-link:hover { color:#ffcb9a }
+.night .welcome-copy p a { text-decoration-color:#ffcb9a }
+.night .explore, .night .explore:hover { background:#ffdfb4; color:#311936 }
+.night .explore:hover { background:#fff3df }
+.night .welcome-copy p { text-shadow:0 1px 4px #09102a }
+.hero .intro .eyebrow, .hero h1 em, .hero .love, .hero .actions>* { transition:color .45s, background-color .45s, transform .25s }
+.hero .scene .motion-buttons { inset:auto 3.4vw 1.7vw auto; display:flex; gap:8px; z-index:1 }
+.motion-buttons :is(#dusk,#pause) {
+  border-radius:2em; height:44px; background:#fff9eefa;
+  color:var(--ink); box-shadow:0 2px 9px #2c162334;
+  border:1px solid #fff7e3; font-size:15px; font-weight:500;
+}
+.motion-buttons #pause { width:44px }
+#dusk { display:flex; align-items:center; gap:.42em; padding-inline:14px }
+#dusk svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; width:20px; height:20px }
+#dusk .sun, .night #dusk .moon { display:none }
+.night #dusk .sun { display:block }
+.motion-buttons :is(#dusk,#pause):hover { background:#fff; transform:translateY(-2px) }
+#dusk[aria-busy="true"] { cursor:progress }
+.scene .guide {
+  height:144px; width:144px; top:0; left:0; transform-origin:top left; transition:none;
+}
+/* Keep Panchita visible in her starting spot while the trail scripts load. */
+.scene:not(.painted) .living { visibility:hidden }
+.scene:not(.painted) .guide {
+  left:55.7%; top:85.4%; transform:translate(-50%,-97%);
+  width:11.1vw; height:auto; aspect-ratio:1;
+  background:url(assets/panchita.webp) center/contain no-repeat;
+}
+.scene .walker { filter:drop-shadow(0 2px 2px #52282030) }
+.night .scene .walker { filter:drop-shadow(0 0 7px #ffce7785) }
+.scene .hall { left:56.7%; top:11% }
+.scene .shop { left:92.7%; top:55% }
+.scene .shore { left:71.7%; top:7% }
+.scene .place:before {
+  width:11px; height:11px; background:#853449; border:3px solid #fff8e8;
+  box-shadow:0 1px 6px #48172ba6,0 0 0 4px #ffefcd8f;
+}
+.scene .place:after {
+  content:''; position:absolute; border-radius:100%; border:1.5px solid #fff7dc;
+  width:22px; height:22px;
+}
+.place.hall span, .place.shore span { top:91%; bottom:auto }
+.place.shop span { right:0 }
+.place:hover, .place:focus-visible { z-index:2 }
+.scene .place span { text-align:center; font-size:15px }
+.scene .place:focus-visible { outline:2px solid #fff; outline-offset:0 }
+.scene .place:hover:before { background:var(--red) }
+.weather .fall { stroke-dasharray:3 10 8 17; opacity:.85 }
+.weather .blossom, .weather .firefly { opacity:0 }
+.weather .starlight { opacity:0; transition:opacity 1s }
+.night .weather .starlight { opacity:1 }
+.night .weather .gulls { stroke:#ffe4ba; opacity:.68 }
+.weather .firefly { filter:drop-shadow(0 0 5px #ffd35c) }
+@keyframes fall-water { to { stroke-dashoffset:-38 } }
+@keyframes blossom {
+  0% { opacity:0; transform:rotate(0) }
+  15%,75% { opacity:1 }
+  45% { transform:translate(-73px,91px) rotate(150deg) }
+  100% { opacity:0; transform:translate(-50px,277px) rotate(357deg) }
+}
+@keyframes flash {
+  0%,100% { opacity:.04; transform:scale(.3) }
+  38% { opacity:1; transform:scale(1.4) }
+}
+@keyframes glow {
+  0% { opacity:0 }
+  30%,65% { opacity:.95 }
+  85%,100% { opacity:0; transform:translate(23px,-77px) }
+}
+@keyframes signal {
+  0% { opacity:1; transform:scale(.75) }
+  65%,100% { opacity:0; transform:scale(1.85) }
+}
+body:not(.still) .weather .fall { animation:fall-water 1s linear infinite }
+body:not(.still) .weather .blossom { animation:blossom 8s ease-in-out infinite }
+body:not(.still) .night .weather .twinkle { animation:flash 4s ease-in-out infinite; transform-box:fill-box; transform-origin:center }
+body:not(.still) .weather .firefly { animation:glow 5.1s ease-in-out infinite }
+body:not(.still) .scene .place:after { animation:signal 3.2s ease-out infinite }
+body:not(.still) .scene .place.shop:after { animation-delay:-1.8s }
+body:not(.still) .scene .place.shore:after { animation-delay:-.8s }
+body.still .weather *, body.still .scene .place:after { animation:none!important }
+body.still .scene .place:after { opacity:.52 }
+@media (prefers-reduced-motion:reduce) {
+  .scene .place:after { display:none }
+}
+@media(max-width:1100px) and (min-width:741px) {
+  .hero { min-height:51vw; padding:3.5vw 0 7.7vw 4.8vw }
+  .hero .welcome-copy { width:43vw }
+  .hero .intro { font-size:15px }
+  .hero p { max-width:38vw; font-size:clamp(15px,1.65vw,17px) }
+  .hero .actions { gap:1.65vw }
+  .actions .explore, .hero .work-link { font-size:clamp(14px,1.55vw,16px) }
+  .actions .explore { padding:.66em .95em }
+  .hero h1 { font-size:7.65vw }
+  .panorama::after { background:radial-gradient(ellipse 47% 60% at 18% 45%,#ffefdafa 0%,#fff1dfb0 55%,transparent) }
+  .evening::after { background:radial-gradient(ellipse 49% 68% at 16% 45%,#071a3ae0 0%,#08194596 55%,transparent) }
+  .scene .shore { top:8.5% }
+}
+@media(max-width:740px) {
+  .hero { display:block; text-align:center; min-height:0; padding:0; background:#fff3df }
+  .hero .welcome-copy {
+    position:relative; padding:clamp(21px,5.8vw,34px) 4vw 0; width:100%;
+    margin:0 auto clamp(272px,92vw,534px);
+  }
+  .hero .intro { margin:auto; text-align:left; font-size:clamp(15px,3.9vw,18px) }
+  .hero .intro img { width:clamp(42px,11vw,52px) }
+  .hero .intro .eyebrow { font-size:10px }
+  .hero h1 { font-size:clamp(50px,15.2vw,84px); line-height:.94; margin:.32em 0 .25em; letter-spacing:-.057em }
+  .hero .love { width:.55em; position:absolute; margin-left:.15em; margin-top:.12em }
+  .hero p { font-size:clamp(16px,4.18vw,20px); margin:0 auto 1em; line-height:1.4; max-width:35ch; text-wrap:balance }
+  .hero .actions { gap:clamp(14px,5vw,29px); width:100%; justify-content:center }
+  .actions .explore, .hero .work-link { font-size:clamp(14px,3.8vw,17px); min-height:44px; white-space:nowrap }
+  .actions .explore { padding:.8em 1em }
+  .panorama::after { display:none }
+  .scene:not(.painted) .guide { left:36.3%; top:89.9%; width:24vw }
+  .scene .hall { left:25%; top:54% }
+  .scene .shop { left:89%; top:75% }
+  .scene .shore { left:74.3%; top:51% }
+  .scene .place:before { height:8px; width:8px; border-width:2px }
+  .scene .place:after { width:18px; height:18px }
+  .hero .scene .motion-buttons { bottom:12px; right:14px; gap:7px }
+  .motion-buttons :is(#dusk,#pause) { height:42px; font-size:13px }
+  .motion-buttons #pause { width:42px }
+  #dusk { padding-inline:11px }
+  #dusk svg { width:17px }
+  #nav a.bakes-link { gap:.5em; padding-block:4px }
+  #nav .bakes-link img { width:40px }
+}
+@media(max-width:369px) {
+  .hero .actions { gap:12px }
+  .hero .explore, .hero .work-link { font-size:13.5px }
+  .hero .explore { padding-inline:.85em }
+  .hero p { font-size:15px }
+  .hero .welcome-copy { margin-bottom:95vw }
+}
+
+/* A stable grid, with the links rendered before JavaScript loads. */
+.partners { display:block; text-align:center; padding:3% 0 2.5% }
+.partners .eyebrow { font-size:clamp(11px,.9vw,16px); letter-spacing:.16em; color:var(--red) }
+.partner-logos {
+  display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(10px,1.4vw,24px) 4%;
+  margin:2% auto; align-items:center;
+}
+.partners .partner-event { width:100%; height:clamp(48px,4vw,68px); min-width:0 }
+.partners .partner-event img { width:96%; height:clamp(22px,2.25vw,37px); opacity:.81; filter:brightness(0) }
+.partners .partner-event:hover img, .partners .partner-event:focus-visible img { filter:none; opacity:1 }
+.partners details { font-size:.88em; max-width:1000px; margin-inline:auto }
+.partners summary { width:fit-content; margin:auto; padding:.58em 0; cursor:pointer; list-style:none; font-weight:500 }
+.partners summary::-webkit-details-marker { display:none }
+.partners summary:hover { color:var(--red) }
+.partners summary:after { content:'+'; display:inline-block; font-size:1.18em; margin-left:.6em }
+.partners details[open] summary:after { content:'−' }
+.partner-story { display:grid; align-items:center; grid-template-columns:39% 1fr auto; gap:1.2em; padding:1.15em 0; text-align:left; border-top:1px solid var(--rule) }
+.partner-story strong { margin:0; font:500 1.08em DM,sans-serif; letter-spacing:-.02em }
+.partners details[open] summary { margin-bottom:1.2em }
+@media(max-width:740px) {
+  .partners { padding:25px 0 20px }
+  .partner-logos { grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px auto 7px; gap:2px 6% }
+  .partners .partner-event img { height:clamp(19px,5vw,25px) }
+  .partner-story { grid-template-columns:1fr auto; gap:5px; padding:.92em .2em }
+  .partner-story span:last-child { grid-area:1/2/3/3 }
+}

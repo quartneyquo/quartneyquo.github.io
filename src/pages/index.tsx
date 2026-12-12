@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { useEffect } from 'react';
+import PortfolioPartners from '@/components/PortfolioPartners';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
 
@@ -47,17 +48,18 @@ export default function Portfolio() {
         <meta property="og:description" content={description} />
         <meta property="og:url" content="https://courtneyko.com/" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://courtneyko.com/portfolio/courtney-ko.png" />
+        <meta property="og:image" content="https://courtneyko.com/portfolio/courtney-world.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Courtney Ko, AI partnerships and community. Panchita follows a watercolor trail through San Francisco." />
+        <meta property="og:image:alt" content="Courtney Ko, AI partnerships and community. Panchita explores a watercolor San Francisco beneath floating gardens." />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="preload" as="image" href="/portfolio/assets/courtney-lettering.svg" />
-        <link rel="preload" as="image" href="/portfolio/assets/san-francisco.webp" />
+        <link rel="preload" as="image" media="(min-width: 741px)" href="/portfolio/assets/golden-gate.webp" />
+        <link rel="preload" as="image" media="(max-width: 740px)" href="/portfolio/assets/golden-gate-portrait.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-normal.woff2" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-italic.woff2" />
-        {['style', 'journey', 'watercolor', 'finish', 'panchita', 'edition'].map(name => (
+        {['style', 'journey', 'watercolor', 'finish', 'panchita', 'edition', 'world'].map(name => (
           <link key={name} rel="stylesheet" href={portfolioAsset(name + '.css')} />
         ))}
       </Head>
@@ -66,43 +68,65 @@ export default function Portfolio() {
         <a className="brand" href="#top" aria-label="Courtney Ko, back to top"><img src="/portfolio/assets/courtney-lettering.svg" width="1400" height="300" alt="Courtney Ko" /></a>
         <button id="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
         <nav id="nav" aria-label="Main">
-          <a href="#work">Work</a><a href="#about">About</a><a className="bakes-link" href="#bakes">Bakes by Paca</a>
+          <a href="#work">Work</a><a href="#about">About</a><a className="bakes-link" href="#bakes">
+            <img src="/portfolio/assets/bakes-mark.webp" alt="" width="38" height="38" />
+            Bakes by Paca
+          </a>
           <a href="/Courtney_Ko_Resume.pdf" target="_blank" className="out">Résumé</a>
           <a href="#contact" className="primary">Contact</a>
         </nav>
       </header>
       <main id="main">
-        <section className="hero">
-          <div>
+        <section className="hero" aria-labelledby="welcome">
+          <div className="welcome-copy">
             <a className="intro" href="#about" aria-label="Hi, I’m Courtney. More about me">
               <img src="/portfolio/photos/profile.webp" width="56" height="56" alt="" />
               <span>Hi, I’m Courtney<span className="eyebrow">San Francisco, CA</span></span>
             </a>
-            <h1>I bring AI builders<br />and partners<br /><em>together.</em>
+            <h1 id="welcome">Welcome to<br /><em>my world.</em>
               <svg className="love" aria-hidden="true" viewBox="0 0 80 72" fill="none" stroke="currentColor" strokeLinecap="round">
                 <path d="M28 63C26 50 1 22 13 12C22 4 31 17 34 34C44 10 70 1 69 22C68 40 40 49 27 63" strokeWidth="4"/>
                 <path d="M28 67C41 50 70 39 71 23M29 60C22 44 3 27 11 15" strokeWidth="1.5"/>
               </svg>
             </h1>
-            <p>At <a href="#ai-valley">AI Valley</a>, I lead community and partnerships. We’ve hosted <b>70+ events</b> for <b>15,000+ builders.</b></p>
+            <p>I lead community and partnerships at <a href="#ai-valley">AI Valley</a>. We’ve hosted <b>70+ events</b> for <b>15,000+ builders.</b></p>
             <div className="actions">
-              <a className="primary" href="#work">See my work <span aria-hidden="true">↓</span></a>
-              <button className="explore" data-open="trail">
+              <button className="explore primary" data-open="trail">
                 <svg viewBox="0 0 28 26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
                   <path d="m2 6 8-3 8 3 8-3v17l-8 3-8-3-8 3ZM10 3v17m8-14v17"/>
-                  <path d="M5 17C12 3 15 25 23 8" strokeDasharray="2.4 2" stroke="var(--red)"/>
+                  <path d="M5 17C12 3 15 25 23 8" strokeDasharray="2.4 2" stroke="currentColor"/>
                 </svg>
                 Explore with Panchita
               </button>
+              <a className="work-link" href="#work">See my work <span aria-hidden="true">↓</span></a>
             </div>
           </div>
           <div className="scene">
-            <div className="art" role="img" aria-label="Panchita, a cream alpaca with a sage scarf and a satchel, by a poppy-lined path overlooking the Painted Ladies and Golden Gate Bridge"></div>
+            <picture className="panorama">
+              <source media="(max-width:740px)" srcSet="/portfolio/assets/golden-gate-portrait.webp" />
+              <img src="/portfolio/assets/golden-gate.webp" fetchPriority="high" width="1962" height="801"
+                alt="Panchita’s San Francisco. A glass garden floats above the Golden Gate Bridge, and a trail through the poppies winds up to a little bakery." />
+            </picture>
+            <picture className="panorama evening" aria-hidden="true">
+              <source media="(max-width:740px)" srcSet="/portfolio/assets/night-portrait.webp" />
+              <img src="/portfolio/assets/night.webp" fetchPriority="low" width="1962" height="801" alt="" />
+            </picture>
             <button className="guide" data-open="trail" aria-label="Follow Panchita on the trail"></button>
             <a className="place hall" href="#ai-valley" aria-label="Explore AI Valley"><span>AI Valley</span></a>
             <a className="place shop" href="#bakes" aria-label="Explore Bakes by Paca"><span>Bakes by Paca</span></a>
             <a className="place shore" href="#pearle" aria-label="Explore Pearle"><span>Pearle</span></a>
             <div className="motion-buttons">
+              <button id="dusk" aria-label="See the landscape at night">
+                <svg className="moon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.7 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11 11.1Z" />
+                  <path fill="currentColor" stroke="none" d="m17 2 .9 3.1L21 6l-3.1.9L17 10l-.9-3.1L13 6l3.1-.9Z"/>
+                </svg>
+                <svg className="sun" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.4" />
+                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                </svg>
+                <span>Nightfall</span>
+              </button>
               <button id="pause" aria-label="Pause landscape animation"></button>
             </div>
           </div>
@@ -143,10 +167,7 @@ export default function Portfolio() {
               <button className="link out" data-open="hackathon">How I ran the hackathon</button>
             </div>
           </article>
-          <div className="partners">
-            <div className="eyebrow">Event partners</div>
-            <img src="/companies/gmi.svg" alt="GMI Cloud" /><img src="/companies/workato.svg" alt="Workato" /><img src="/companies/tavily.svg" alt="Tavily" /><img src="/companies/arcade.svg" alt="Arcade.dev" /><img src="/companies/convex.svg" alt="Convex" /><img src="/companies/emergent.svg" alt="Emergent" />
-          </div>
+          <PortfolioPartners />
           <article id="nvidia" className="reverse">
             <div className="copy">
               <div className="eyebrow">02 &nbsp; / &nbsp; Business analyst</div>
