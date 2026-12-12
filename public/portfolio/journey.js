@@ -4,6 +4,13 @@ const sections = links.map(a=>$(a.hash));
 const hiker = $('#hiker');
 const pathBar = $('.track');
 const book = $('#book');
+const compactTrail=matchMedia('(max-width:740px)');
+function placeBook(){
+  if(compactTrail.matches)toggle.before(book);
+  else pathBar.after(book);
+}
+placeBook();
+compactTrail.addEventListener('change',()=>{placeBook();schedule()});
 const stampNotice=$('#stamp-note');
 let noticeTimer;
 const hints=['Change the event photo or open the hackathon story.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
@@ -93,7 +100,7 @@ function setPos(x){
   hiker.style.left=(x*100)+'%';
   let pickedUp=false;
   trailTreats.forEach((t,i)=>{
-    const passed=x*links.length>=i+1.04;
+    const passed=x*links.length>=i+(compactTrail.matches?1.32:1.04);
     if(passed && !t.hidden)pickedUp=true;
     t.hidden=passed;
   });
@@ -128,7 +135,8 @@ function syncTrack(){
   currentStop=stop;
   document.getElementById('journey').style.setProperty('--distance',(progress/(links.length-1)*100)+'%');
   links.forEach((a,i)=>i===stop?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
-  setPos(((paused?stop:progress)+.21)/links.length);
+  // Center Panchita above the active label when the phone trail has no buildings.
+  setPos(((paused?stop:progress)+(compactTrail.matches ? .5 : .21))/links.length);
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(syncTrack)}}
 window.addEventListener('scroll',schedule,{passive:true});

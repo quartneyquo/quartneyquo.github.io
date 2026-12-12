@@ -1,8 +1,15 @@
 /* The illustration and the headline share a single baseline. */
 :root{--paper:#fcf5ee;--red:#a83927;--rule:#bd9092}
 body{font-size:clamp(17px,1.45vw,23px);line-height:1.42}
-:root{--masthead:clamp(82px,6.45vw,106px);scroll-padding-top:var(--masthead)}
-header{position:sticky;top:0;height:var(--masthead);background:var(--paper);z-index:4}
+:root{
+  --safe-top:env(safe-area-inset-top,0px);
+  --bar:clamp(82px,6.45vw,106px);
+  --masthead:calc(var(--bar) + var(--safe-top));
+  scroll-padding-top:var(--masthead)
+}
+header{position:sticky;top:0;height:var(--masthead);padding-top:var(--safe-top);background:var(--paper);z-index:4}
+/* Keep the paper opaque behind the status bar when Safari extends the scroll area. */
+header::before{content:"";position:absolute;inset:-100px 0 0;z-index:-1;background:var(--paper);pointer-events:none}
 .brand{width:clamp(242px,19.6vw,312px);gap:3%}
 .brand:before{content:"";width:20%;aspect-ratio:470/724;background:url(assets/courtney-ko.webp) left center/auto 100% no-repeat}
 .brand img{width:77%;transform:translateY(7%)}
@@ -86,9 +93,20 @@ body:has(dialog[open]) .hero *{animation-play-state:paused}
   #bakes .primary{font-size:16px}
 }
 @media(max-width:740px){
-  :root{--masthead:clamp(74px,20vw,86px)}
-  .brand{width:min(66vw,245px)}
-  nav{gap:12px}
+  :root{--bar:56px;--journey:56px}
+  header{margin-inline:-5vw;padding-inline:5vw;border:0}
+  .brand{width:clamp(136px,39vw,166px);height:44px}
+  .brand:before{display:none}
+  .brand img{width:100%}
+  header #book{margin-left:auto;display:flex;align-items:center;gap:5px;height:44px;padding:0 15px 0 8px;font-size:14px;letter-spacing:.01em}
+  header #book svg{width:24px;margin:0}
+  #toggle{display:grid;place-content:center;gap:5px;border:0;border-radius:0;width:44px;height:44px;padding:0;margin-right:-10px;font-size:0;line-height:0}
+  #toggle:before,#toggle:after{content:"";width:22px;height:1.6px;background:currentColor;border-radius:2px}
+  #toggle[aria-expanded=true]:before{transform:translateY(5.8px) rotate(45deg)}
+  #toggle[aria-expanded=true]:after{transform:translateY(-5.8px) rotate(-45deg)}
+  nav{left:0;gap:0;padding:8px 5vw 16px;max-height:calc(100dvh - var(--masthead));overflow:auto;border-color:#471a3226}
+  nav a,nav .primary{width:100%;padding:12px 0;font-size:17px}
+  nav .primary{text-align:center;margin-top:6px}
   .hero{padding:30px 0 20px}
   .hero h1{font-size:min(12.2vw,72px);margin:.32em 0 .4em}
   .hero p{font-size:clamp(17px,4.4vw,20px);max-width:38ch;text-wrap:pretty}
@@ -98,11 +116,15 @@ body:has(dialog[open]) .hero *{animation-play-state:paused}
   .scene .outline{font-size:clamp(14px,3.7vw,18px);padding:.5em .8em}
   .place:before{width:8px;height:8px;border-width:2px;box-shadow:0 0 0 3px #fff9f0b0}
   .place.shop span{right:0}
-  :root{--journey:78px}
-  #journey{margin-inline:-4.5vw}
-  .track a{font-size:clamp(11px,2.8vw,14px);line-height:1.1;padding-bottom:9px;gap:9px}
-  #hiker{bottom:34%}
-  #book{min-width:37px}
+  #journey{margin-inline:-5vw;border-top:0;border-bottom:1px solid #471a3224;background:var(--paper)}
+  #journey:after,.track .landmark,.track a.stamped:after{display:none}
+  .track a{font-size:clamp(10px,3vw,14px);line-height:1.1;padding-bottom:6px;letter-spacing:-.025em}
+  .track a[aria-current]:before{content:"";position:absolute;bottom:0;height:2px;width:64%;background:currentColor}
+  #journey .track a[href="#bakes"]:not([aria-current]){color:inherit}
+  .track .hills{height:58%;opacity:.7}
+  #journey .track .trail-treat{width:18px;bottom:43%;left:50%}
+  #hiker{bottom:39%;width:44px}
+  #hiker>svg{width:33px}
   .partners .partner-event{width:100%}
   .partner-event img{width:88%}
   .partners{gap:10px 16px}
@@ -119,16 +141,12 @@ body:has(dialog[open]) .hero *{animation-play-state:paused}
   #trail .map{margin:1.2em 0}
 }
 @media(max-width:380px){
- .track a{font-size:10px}
- .track .landmark{width:25px}
- #book{min-width:32px}
  .hero .scene{margin-bottom:36px}
  .scene .motion-buttons{top:96%}
 }
 .gallery img[src$="aivalley-founder-talk.jpg"]{object-position:65% 30%}
 @media(max-width:740px){
  #photo-next span{font-size:13px;max-width:46%}
- .track a{font-size:clamp(10px,2.78vw,14px)}
 }
 #stamp-note{
   position:fixed;z-index:4;bottom:max(20px,env(safe-area-inset-bottom));right:clamp(16px,4.1vw,72px);

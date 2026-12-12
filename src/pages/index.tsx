@@ -32,6 +32,8 @@ export default function Portfolio() {
   return (
     <div id="top">
       <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#fcf5ee" />
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href="https://courtneyko.com/" />
