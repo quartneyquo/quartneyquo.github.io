@@ -458,7 +458,7 @@ export default function Portfolio() {
       </dialog>
       <dialog id="events" aria-labelledby="events-title">
         <div className="story-bar">
-          <div className="eyebrow">Selected events &nbsp; / &nbsp; 2026</div>
+          <div className="eyebrow">Favorite events &nbsp; / &nbsp; 2026</div>
           <button className="close" aria-label="Close events">×</button>
         </div>
         <h2 id="events-title">Inside AI Valley</h2>
