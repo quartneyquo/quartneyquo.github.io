@@ -49,7 +49,7 @@ placeBook();
 compactTrail.addEventListener('change',()=>{placeBook();schedule()});
 const stampNotice=$('#stamp-note');
 let noticeTimer;
-const hints=['Change the event photo or open the hackathon story.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
+const hints=['Browse the photos or explore four AI Valley events.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
 const collected = new Set();
 const stampKey='panchita-stamps-v2';
 try {
@@ -266,7 +266,6 @@ hiker.onpointerup=()=>{
 };
 
 // Keep the print, caption and filmstrip in sync for touch, mouse and keyboard.
-const captions=['Build What You Love','Builder conversations','Technical workshop','Builder lounge','In the audience'];
 const photoTap=$('#photo-next');
 const filmstrip=document.createElement('div');
 filmstrip.className='filmstrip';
@@ -289,7 +288,6 @@ const frames=photos.map(([file,description],i)=>{
 $('.gallery').append(filmstrip);
 function markPrint(){
   frames.forEach((button,i)=>button.setAttribute('aria-pressed',i===current));
-  photoTap.querySelector('span').textContent=captions[current];
   collect(0);
 }
 document.querySelectorAll('.gallery [data-step]').forEach(button=>button.addEventListener('click',markPrint));
@@ -318,7 +316,7 @@ function swipePhoto(surface,move){
   },{passive:false});
 }
 swipePhoto(photoTap,step=>{selectEventPhoto(current+step);markPrint()});
-$('[data-open="hackathon"]')?.addEventListener('click',()=>collect(0));
+$('[data-open="events"]').addEventListener('click',()=>collect(0));
 
 // Show the same batch size on both sides of the comparison.
 $('#requests').addEventListener('input',e=>{

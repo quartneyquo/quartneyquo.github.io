@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import PortfolioPartners from '@/components/PortfolioPartners';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
+import { eventStories } from '@/data/aiValley';
 import { socialProfiles } from '@/data/socialProfiles';
 
 const title = 'Courtney Ko | AI Partnerships & Community';
@@ -12,7 +13,7 @@ const assetVersion = process.env.NEXT_PUBLIC_PORTFOLIO_VERSION;
 function portfolioAsset(file: string) {
   return '/portfolio/' + file + (assetVersion ? '?v=' + assetVersion : '');
 }
-const description = 'Courtney Ko leads AI Valley’s community and partnerships in San Francisco. Explore her events, work at NVIDIA, travel startup Pearle, and bake shop.';
+const description = 'Courtney Ko is COO of AI Valley, a community of 15,000+ builders. Explore her events in San Francisco and Berlin, work at NVIDIA, travel startup Pearle and bake shop.';
 
 // Start with the first paint, then retire the clouds for the rest of this visit.
 function CloudReveal() {
@@ -155,7 +156,7 @@ export default function Portfolio() {
                 <path d="M28 67C41 50 70 39 71 23M29 60C22 44 3 27 11 15" strokeWidth="1.5"/>
               </svg>
             </h1>
-            <p>At <a href="#ai-valley">AI Valley</a>, I lead partnerships and a community of <b>15,000+ builders</b>. I also bake a mean <a className="cookie-link" href="#bakes">gochujang caramel cookie</a>.</p>
+            <p>As COO of <a href="#ai-valley">AI Valley</a>, I’ve helped grow our community to <b>15,000+ builders</b>. I also bake a mean <a className="cookie-link" href="#bakes">gochujang caramel cookie</a>.</p>
             <a className="primary work-link" href="#work">
               See my work
               <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor"
@@ -235,8 +236,8 @@ export default function Portfolio() {
           <article id="ai-valley">
             <div className="gallery">
               <Opaca place="AI Valley" />
-              <img id="event" src="/portfolio/photos/aivalley-founder-talk.webp" alt="Courtney speaking at Build What You Love in San Francisco" />
-              <button id="photo-next" aria-label="Show next event photo"><span>Build What You Love</span></button>
+              <img id="event" src="/portfolio/photos/aivalley-founder-brunch.webp" alt="Two hosts raising a toast at AI Valley’s Female Founder Brunch" />
+              <button id="photo-next" aria-label="Show next event photo"><span>Female Founder Brunch</span></button>
               <div className="controls">
                 <button aria-label="Previous event photo" data-step="-1">←</button>
                 <small aria-live="polite" id="count">1 / 5</small>
@@ -246,9 +247,14 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">01 &nbsp; / &nbsp; Chief operating officer</div>
               <h2>AI Valley</h2>
-              <p>We’ve hosted 70+ events for AI builders. On Valentine’s Day, I ran Build What You Love, a hackathon for women and nonbinary builders. I designed the program and coordinated partners including Replit and Vercel.</p>
-              <div className="stats"><div><strong>150+</strong>participants</div><div><strong>40+</strong>projects in one day</div></div>
-              <button className="link out" data-open="hackathon">How I ran the hackathon</button>
+              <p>I lead partnerships, technical programs and community growth. In San Francisco, I co-hosted Dogathon, where 200 builders created 30 projects for animal rescues. In Berlin, I brought filmmakers and developers together to make and screen AI shorts during GTC.</p>
+              <div className="stats"><div><strong>15K+</strong>members</div><div><strong>70+</strong>events</div><div><strong>20+</strong>hackathons</div></div>
+              <button className="event-index" data-open="events" aria-haspopup="dialog">
+                <span className="posters" aria-hidden="true">
+                  {eventStories.map(({ poster }) => <img key={poster} src={poster} width="48" height="48" loading="lazy" alt="" />)}
+                </span>
+                <span className="link out">Explore four events</span>
+              </button>
             </div>
           </article>
           <PortfolioPartners />
@@ -299,9 +305,9 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">03 &nbsp; / &nbsp; Founder &amp; product lead</div>
               <h2>Pearle</h2>
-              <p>Remember that restaurant someone sent to the group chat three weeks ago? I built Pearle to pull places from saved posts into a trip plan everyone could edit.</p>
+              <p>In 2025, I built Pearle to turn saved social media posts into group travel itineraries. I used natural language processing (NLP) to pull places and activities from captions and organize them into a day-by-day plan friends could edit together.</p>
               <div className="stats"><div><strong>10 weeks</strong>to launch</div><div><strong>3,900+</strong>itineraries generated</div></div>
-              <button className="link out" data-open="planning">Explore the product</button>
+              <button className="link out" data-open="planning">How Pearle turned posts into trips</button>
             </div>
           </article>
         </section>
@@ -347,8 +353,9 @@ export default function Portfolio() {
           <div className="copy">
             <div className="eyebrow">06 &nbsp; / &nbsp; About me</div>
             <h2>A little about me</h2>
-            <p>What makes someone walk into a room full of strangers and leave with a team? I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. Now I get to explore that question at every hackathon I run.</p>
-            <p>My dog Stitch sometimes comes to AI Valley events. He’s convinced he’s the main attraction. On trips, I look for neighborhood bakeries and leave the maps to Panchita, the little alpaca you’ve been following.</p>
+            <p>Before AI Valley, I launched Work in Progress for women in product management. In the first week, 150+ women joined to find mentors, review each other’s résumés and practice interviews.</p>
+            <p>I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. That background shapes how I design events, especially for people who walk in alone and need to find a team.</p>
+            <p>When I travel, the first thing I look for is a neighborhood bakery.</p>
             <div className="journal-link">
               <a className="link out" href="https://travel.courtneyko.com/" target="_blank">My travel journal</a>
               <Opaca place="About" />
@@ -449,17 +456,30 @@ export default function Portfolio() {
         </div>
         <p id="hint"></p>
       </dialog>
-      <dialog id="hackathon" aria-labelledby="hack-title">
-        <button className="close" aria-label="Close story">×</button>
-        <div className="eyebrow">AI Valley &nbsp; / &nbsp; February 14, 2026</div>
-        <h2 id="hack-title">Build What You Love</h2>
-        <p>On Valentine’s Day, 150+ people joined us in San Francisco and online to build with AI. By the end of the day, they’d shipped 40+ projects.</p>
-        <img loading="lazy" src="/portfolio/photos/aivalley-founder-talk.webp" alt="Courtney speaking at Build What You Love" />
-        <h3>Designing for two kinds of builders</h3>
-        <p>More than 500 people registered for our hackathon for women and nonbinary builders. I had to give first-timers a way to start while protecting the time experienced teams needed to build.</p>
-        <h3>From workshop to demo</h3><p>I designed the program and coordinated sponsors and organizers. Builders could try a tool in a workshop, get help from a mentor, then demo a working prototype to founders and engineers. Replit, Vercel, Daytona, and MiniMax supported the event. One of the prizes was custom jewelry by Kyle Chan.</p>
-        <a className="link out" target="_blank" href="https://www.aivalley.io/events/build-what-you-love-women-in-tech-hackathon">Read the original event brief</a>
-        <p><a className="link out" target="_blank" href="https://aivalley.io/events">More AI Valley events</a></p>
+      <dialog id="events" aria-labelledby="events-title">
+        <div className="story-bar">
+          <div className="eyebrow">Selected events &nbsp; / &nbsp; 2026</div>
+          <button className="close" aria-label="Close events">×</button>
+        </div>
+        <h2 id="events-title">Inside AI Valley</h2>
+        {eventStories.map(({ page: [name, slug], poster, location, date, story, projects }) => {
+          const href = 'https://www.aivalley.io/events/' + slug;
+          return (
+            <section key={slug} className="event-story">
+              <img src={poster} alt="" width="480" height="480" loading="lazy" />
+              <div className="event-heading">
+                <div className="eyebrow">{location} &nbsp;·&nbsp; {date}</div>
+                <h3>{name}</h3>
+              </div>
+              <p>{story}</p>
+              <div className="event-links">
+                <a className="link out" href={href} target="_blank" rel="noopener" aria-label={name + ' event page'}>Event page</a>
+                {projects && <a className="link out" href={href + '/projects'} target="_blank" rel="noopener">See {projects} projects</a>}
+              </div>
+            </section>
+          );
+        })}
+        <a className="link out" target="_blank" rel="noopener" href="https://aivalley.io/events">All AI Valley events</a>
       </dialog>
       <dialog id="workflow" aria-labelledby="flow-title">
         <button className="close" aria-label="Close story">×</button>
@@ -472,14 +492,17 @@ export default function Portfolio() {
         <button id="calculate" className="link">Try the time calculator</button>
       </dialog>
       <dialog id="planning" aria-labelledby="product-title">
-        <button className="close" aria-label="Close story">×</button>
-        <div className="eyebrow">Pearle &nbsp; / &nbsp; Private beta</div>
-        <h2 id="product-title">One trip, many opinions</h2>
-        <p>A trip starts in a group chat. Someone sends a restaurant, someone else saves a video, and a week later nobody remembers where the ideas went.</p>
+        <div className="story-bar">
+          <div className="eyebrow">Pearle &nbsp; / &nbsp; Mar–Sep 2025</div>
+          <button className="close" aria-label="Close story">×</button>
+        </div>
+        <h2 id="product-title">From saved posts to a shared itinerary</h2>
+        <p>When I interviewed travelers, I kept hearing about trips scattered across group chats and Instagram saves. Friends had already picked places they loved. They needed a way to turn those picks into a plan.</p>
         <img loading="lazy" src="/pearle-travel-assistant.png" alt="Pearle interface for adding destinations, dates, and preferences" />
-        <h3>What made the first release</h3>
-        <p>I interviewed travelers about how they collect ideas and decide what makes the cut. I focused the first release on a shared itinerary. Pearle’s AI turned places from saved posts into stops on a day-by-day plan. Anyone on the trip could move a stop or swap it out without starting over.</p>
-        <p>I shipped the first version in ten weeks. Feedback from 25+ beta users helped me refine the suggestions and the way groups edited them.</p><button className="link" id="try-from-story">Try a sample itinerary</button>
+        <h3>How a caption became a stop</h3>
+        <p>I built a custom NLP pipeline that used language models to extract travel details from social media posts. A caption about a café in Seoul, for example, became a stop on the group’s itinerary. Anyone could move it to another day or swap it out without regenerating the whole trip.</p>
+        <p>I shipped the first version in ten weeks and refined it with feedback from 25+ travelers. Pearle generated 3,900+ itineraries in private beta.</p>
+        <button className="link" id="try-from-story">Try a sample itinerary</button>
       </dialog>
       <SiteAnalytics />
     </div>

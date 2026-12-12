@@ -16,18 +16,19 @@ document.addEventListener('keydown', event => {
 });
 
 const photos = [
-  ['aivalley-founder-talk','Courtney at the Build What You Love hackathon'],
-  ['aivalley-builder-table','Builders talking in a small group'],
-  ['aivalley-workshop-room','A speaker leading an AI Valley workshop in a packed room'],
-  ['aivalley-lounge-event','Conversation in the builder lounge'],
-  ['aivalley-audience','An audience at AI Valley']
+  ['aivalley-founder-brunch','Two hosts raising a toast at AI Valley’s Female Founder Brunch','Female Founder Brunch'],
+  ['aivalley-return-of-the-agents','Builders at the Return of the Agents hackathon in San Francisco','Return of the Agents'],
+  ['aivalley-founder-talk','Courtney speaking at Build What You Love in San Francisco','Build What You Love'],
+  ['aivalley-builder-table','Builders talking in a small group','Builder conversations'],
+  ['aivalley-workshop-room','A speaker leading an AI Valley workshop in a packed room','Technical workshop']
 ];
 let current = 0;
 function selectEventPhoto(index) {
   current = (index + photos.length) % photos.length;
-  const [file, description] = photos[current];
+  const [file, description, caption] = photos[current];
   $('#event').src = '/portfolio/photos/' + file + '.webp';
   $('#event').alt = description;
+  $('#photo-next span').textContent = caption;
   $('#count').textContent = (current+1) + ' / ' + photos.length;
 }
 document.querySelectorAll('.gallery [data-step]').forEach(button => {

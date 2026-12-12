@@ -1,14 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-
-const events = {
-  rl: ['RL Christmas Party', 'the-rl-christmas-party'],
-  hackathon: ['Build What You Love', 'build-what-you-love-women-in-tech-hackathon'],
-  clinic: ['Fix My Agent', 'fix-my-agent-an-ai-agent-clinic'],
-  dogathon: ['Dogathon', 'ai-valley-x-pet-zen-dog-a-thon'],
-  dumb: ['The Dumb Hackathon', 'the-dumb-hackathon'],
-  berlin: ['From Prompt to Premiere', 'bay-meets-berlin-ai-builders-after-hours'],
-  forward: ['Move It Forward', 'move-it-forward-workato-ai-valley'],
-};
+import { eventPages as events } from '@/data/aiValley';
 
 const marks: [string, string, (keyof typeof events)?][] = [
   ['inferact', 'Inferact', 'rl'],

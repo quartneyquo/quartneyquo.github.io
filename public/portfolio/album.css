@@ -39,6 +39,59 @@
 #ai-valley .filmstrip :is([aria-pressed=true],button:hover,button:focus-visible) img { opacity:1 }
 #ai-valley .filmstrip button:focus-visible { outline-offset:2px; outline-color:var(--ink) }
 
+/* The small stack opens the full set of event posters and stories. */
+#ai-valley .stats { max-width:26em; justify-content:space-between }
+#ai-valley .stats div+div { margin:0; padding-left:6% }
+.event-index { display:flex; align-items:center; gap:1em; min-height:48px; order:1; align-self:flex-start }
+.event-index .link { align-self:center }
+.posters { display:flex; padding-left:4px }
+.posters img {
+  width:clamp(32px,3.1vw,46px); height:auto; padding:2px; background:#fffdf7;
+  box-shadow:0 1px 4px #391a2636; transform:rotate(var(--lean)); transform-origin:50% 80%;
+}
+.posters img+img { margin-left:clamp(-24px,-1.56vw,-16px) }
+.posters img:first-child { --lean:-14deg }
+.posters img:nth-child(2) { --lean:-5deg }
+.posters img:nth-child(3) { --lean:5deg }
+.posters img:last-child { --lean:14deg }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  body:not(.still) .posters img { transition:transform .22s ease-out }
+  body:not(.still) .event-index:hover img { transform:translateY(-3px) rotate(calc(var(--lean) * 1.6)) }
+}
+#events, #planning { padding-top:0; scroll-padding-top:5em }
+.story-bar {
+  position:sticky; top:0; z-index:2; background:var(--paper); display:flex;
+  align-items:center; justify-content:space-between; gap:.7em; padding:1em 0 .7em;
+}
+.story-bar .close { flex:none; position:static }
+#events { width:min(92vw,860px); font-size:clamp(16px,1.25vw,18px) }
+#events h2 { margin:.36em 0 .48em }
+.event-story {
+  border-top:1px dashed var(--rule); padding-block:1.55em; display:grid;
+  grid-template-columns:26% 1fr; gap:.6em 5%; align-items:start;
+}
+.event-story img {
+  grid-row:span 3; height:auto; padding:5px; border-radius:1px; background:#fffdf7;
+  transform:rotate(-2deg); box-shadow:0 2px 6px #391a2626;
+}
+.event-story:nth-of-type(even) img { transform:rotate(2deg) }
+.event-heading { align-self:center }
+.event-heading .eyebrow { font-size:11px; letter-spacing:.11em; max-width:none }
+.event-heading h3 { margin:.28em 0 0; font-size:clamp(25px,3vw,35px); text-wrap:balance }
+.event-story p { margin:0; line-height:1.5 }
+.event-links { display:flex; flex-wrap:wrap; gap:.5em 1.4em; color:var(--rose) }
+#events > .link { margin-top:.4em }
+@media(max-width:650px) {
+  #events, #planning { padding:0 19px 22px }
+  .story-bar .eyebrow { font-size:10px; letter-spacing:.13em }
+  .event-story { grid-template-columns:29% 1fr; gap:1em 6%; padding-block:1.4em }
+  .event-story img { grid-row:auto; align-self:center; padding:3px }
+  .event-heading .eyebrow { font-size:10px; letter-spacing:.08em }
+  .event-story p, .event-links { grid-column:1/-1 }
+  .event-links { gap:.75em 1em; font-size:15px }
+  .event-links .link { padding-bottom:.4em; font-size:inherit }
+}
+
 /* Each print remains a separate tap target even where its corners overlap. */
 #about .album:has(button) {
   display:block; aspect-ratio:1.24; transform:none; margin:0; border:0; box-shadow:none;
