@@ -8,7 +8,7 @@ import './pacaArcade.css';
 const games = [
   {
     id: 'island-rally', title: 'Yoshi’s Kart', label: 'Island Rally',
-    description: 'Take Yoshi for a spin through five worlds. Drift past candy canes, climb a snowy pass, and race five rivals under the stars.',
+    description: 'Race five rivals across six courses. Drift past candy canes, climb a snowy pass, and soar above the stars on Rainbow Road.',
     detail: '3D racing · Keyboard or touch · Opens in a new tab',
     image: '/arcade/games/island-rally/cover.jpg',
     href: '/arcade/games/island-rally/',
