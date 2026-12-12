@@ -7,6 +7,14 @@ import './pacaArcade.css';
 
 const games = [
   {
+    id: 'mochis-kitchen', title: 'Mochi’s Kitchen', label: 'A little help from Chef Mochi',
+    description: 'Whisk batter, flip pancakes, and draw a tiny ketchup face on an omelet. Cook four dishes with Mochi and earn up to three stars for each one.',
+    detail: 'Cooking · Mouse or touch · Opens in a new tab',
+    image: '/arcade/games/mochis-kitchen/cover.webp',
+    href: '/arcade/games/mochis-kitchen/',
+    launchInNewTab: true,
+  },
+  {
     id: 'island-rally', title: 'Yoshi’s Kart', label: 'Island Rally',
     description: 'Race five rivals across six courses. Drift past candy canes, climb a snowy pass, and soar above the stars on Rainbow Road.',
     detail: '3D racing · Keyboard or touch · Opens in a new tab',
