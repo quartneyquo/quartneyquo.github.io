@@ -4,10 +4,27 @@ const sections = links.map(a=>$(a.hash));
 const hiker = $('#hiker');
 const pathBar = $('.track');
 const book = $('#book');
-const compactTrail=matchMedia('(max-width:740px)');
+const compactTrail=matchMedia('(max-width:740px), (max-width:960px) and (max-height:500px)');
+// Use the same destinations for touch navigation and desktop links.
+const picker=document.createElement('label');
+picker.className='trail-picker';
+const destinationSelect=document.createElement('select');
+destinationSelect.setAttribute('aria-label','Jump to section');
+const jumpPrompt=new Option('Jump to…','');
+jumpPrompt.disabled=true;
+destinationSelect.add(jumpPrompt);
+for(const link of links){
+  destinationSelect.add(new Option(link.getAttribute('aria-label') || link.textContent,link.hash));
+}
+destinationSelect.onchange=()=>links[destinationSelect.selectedIndex-1]?.click();
+picker.append(destinationSelect);
+pathBar.before(picker);
 function placeBook(){
   if(compactTrail.matches)toggle.before(book);
   else pathBar.after(book);
+  for(const link of links){
+    link.tabIndex=compactTrail.matches?-1:0;
+  }
 }
 placeBook();
 compactTrail.addEventListener('change',()=>{placeBook();schedule()});
@@ -56,8 +73,14 @@ function collect(i){
   clearTimeout(noticeTimer);
   const complete=collected.size===stops.length;
   stampNotice.textContent=complete?'All six stamps! View your postcard':'✓ '+pins[i].getAttribute('aria-label')+' stamp collected';
-  stampNotice.hidden=false;
-  noticeTimer=setTimeout(()=>stampNotice.hidden=true,complete?5500:1900);
+  // On phones the counter is always visible, so confirm there without covering the work.
+  const inline=compactTrail.matches && !complete;
+  book.classList.toggle('earned',inline);
+  stampNotice.hidden=inline;
+  noticeTimer=setTimeout(()=>{
+    book.classList.remove('earned');
+    stampNotice.hidden=true;
+  },complete?5500:1900);
   if(!paused && book.animate)book.querySelector('svg').animate([{transform:'scale(1)'},{transform:'scale(1.16) rotate(-6deg)'},{transform:'scale(1)'}],{duration:510});
 }
 showStamps();
@@ -119,19 +142,25 @@ function syncTrack(){
   const remaining=document.documentElement.scrollHeight-innerHeight-scrollY;
   const height=$('header').offsetHeight+$('#journey').offsetHeight;
   const bounds=sections.map(section=>section.getBoundingClientRect());
-  // Exclude the sticky trail and count tall mobile sections as soon as
-  // they fill a third of the space below it.
+  // On tall phones, a glimpse of the next project can otherwise
+  // award its stamp while the visitor is still reading the previous one.
   if(!trail.open && innerHeight>height){
     for(let i=0;i<stops.length;i++){
       if(collected.has(i))continue;
       const rect=bounds[i];
+      if(compactTrail.matches && rect.top>(height+innerHeight)/2)continue;
       const visible=Math.min(innerHeight,rect.bottom)-Math.max(height,rect.top);
       if(visible>0 && visible>=Math.min(rect.height,innerHeight-height)/3)collect(i);
     }
   }
   const points=bounds.map((rect,i)=>Math.min(remaining-(links.length-1-i)*Math.min(115,innerHeight*.16),rect.top-height));
   const progress=locate(0,points);
-  const stop=Math.round(progress);
+  // Keep the phone label on the section being read until the next one reaches it.
+  const stop=compactTrail.matches
+    ? Math.min(links.length-1,Math.floor(locate(12,points)))
+    : Math.round(progress);
+  const selected=bounds[0].top>height+12 ? 0 : stop+1;
+  if(destinationSelect.selectedIndex!==selected)destinationSelect.selectedIndex=selected;
   currentStop=stop;
   document.getElementById('journey').style.setProperty('--distance',(progress/(links.length-1)*100)+'%');
   links.forEach((a,i)=>i===stop?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));

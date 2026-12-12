@@ -4,6 +4,11 @@ import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
 
 const title = 'Courtney Ko | AI Partnerships & Community';
+// Keep the exported page and its navigation assets on the same release.
+const assetVersion = process.env.NEXT_PUBLIC_PORTFOLIO_VERSION;
+function portfolioAsset(file: string) {
+  return '/portfolio/' + file + (assetVersion ? '?v=' + assetVersion : '');
+}
 const description = 'Courtney Ko leads AI Valley’s community and partnerships in San Francisco. Explore her events, work at NVIDIA, travel startup Pearle, and bake shop.';
 
 // This page has its own document styles, separate from the village and other App Router pages.
@@ -15,7 +20,7 @@ export default function Portfolio() {
         const script = document.createElement('script');
         script.async = false;
         script.id = 'portfolio-' + name;
-        script.src = '/portfolio/' + name + '.js';
+        script.src = portfolioAsset(name + '.js');
         document.body.append(script);
       }
     }
@@ -49,7 +54,7 @@ export default function Portfolio() {
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/gallop.webp" />
         {['style', 'journey', 'watercolor', 'finish', 'panchita'].map(name => (
-          <link key={name} rel="stylesheet" href={'/portfolio/' + name + '.css'} />
+          <link key={name} rel="stylesheet" href={portfolioAsset(name + '.css')} />
         ))}
       </Head>
       <a className="skip" href="#main">Skip to content</a>
