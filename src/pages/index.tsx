@@ -44,6 +44,20 @@ function CloudReveal() {
   );
 }
 
+function Opaca({ place }: { place: string }) {
+  const [loved, setLoved] = useState(false);
+  return (
+    <button type="button" className="opaca" aria-label={`Give Opaca a heart · ${place}`}
+      title={loved ? 'Opaca ♡' : 'Give Opaca a heart'} aria-pressed={loved}
+      onClick={() => setLoved(value => !value)}>
+      <span className="opaca-pose" aria-hidden="true" />
+      <svg viewBox="0 0 25 23" aria-hidden="true">
+        <path d="M12 22C7 17 1 14 1 8C1 1 9 0 12 6C16 -1 24 1 24 7C24 12 18 17 12 22Z" />
+      </svg>
+    </button>
+  );
+}
+
 // This page has its own document styles, separate from the village and other App Router pages.
 export default function Portfolio() {
   useEffect(() => {
@@ -207,6 +221,7 @@ export default function Portfolio() {
         <section id="work" aria-label="Selected work">
           <article id="ai-valley">
             <div className="gallery">
+              <Opaca place="AI Valley" />
               <img id="event" src="/portfolio/photos/aivalley-founder-talk.webp" alt="Courtney speaking at Build What You Love in San Francisco" />
               <button id="photo-next" aria-label="Show next event photo"><span>Build What You Love</span></button>
               <div className="controls">
@@ -233,6 +248,7 @@ export default function Portfolio() {
               <button className="link out" data-open="workflow">See the workflow</button>
             </div>
             <div className="comparison">
+              <Opaca place="NVIDIA" />
               <div className="chart">
                 <div className="eyebrow">Sales order calculator</div>
                 <svg className="timepiece" aria-hidden="true" viewBox="0 0 100 112" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -254,7 +270,12 @@ export default function Portfolio() {
           </article>
           <article id="pearle">
             <div className="pearle-stage">
-              <div className="product"><img loading="lazy" src="/pearle-travel-assistant.png" alt="Pearle’s AI group travel assistant with a trip planning chat" /><img loading="lazy" src="/pearle.jpeg" alt="Generated itinerary on mobile" /><button id="try-trip" className="primary">Plan a sample day</button></div>
+              <div className="product">
+                <Opaca place="Pearle" />
+                <img loading="lazy" src="/pearle-travel-assistant.png" alt="Pearle’s AI group travel assistant with a trip planning chat" />
+                <img loading="lazy" src="/pearle.jpeg" alt="Generated itinerary on mobile" />
+                <button id="try-trip" className="primary">Plan a sample day</button>
+              </div>
               <div id="sample" hidden>
                 <button id="back-product" className="link">← Screenshots</button>
                 <div className="eyebrow">Pearle &nbsp; / &nbsp; Day trip</div>
@@ -286,6 +307,7 @@ export default function Portfolio() {
             <a className="link" href="https://bakes.courtneyko.com/#order" target="_blank" rel="noopener">Request a quote</a>
           </div>
           <div className="counter">
+            <Opaca place="Bakes by Paca" />
             <span className="menu-title eyebrow">From the oven</span>
             <a className="baker-mark" target="_blank" rel="noopener" href="https://bakes.courtneyko.com/"><img loading="lazy" src="/portfolio/assets/paca-bakes-transparent.webp" alt="Bakes by Paca, a watercolor alpaca baker in a sage apron" /></a>
             <button id="next-bake" aria-label="Show next treat"><span className="pastry chip"></span></button>
@@ -316,7 +338,10 @@ export default function Portfolio() {
             <h2>A little about me</h2>
             <p>What makes someone walk into a room full of strangers and leave with a team? I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. Now I get to explore that question at every hackathon I run.</p>
             <p>My dog Stitch sometimes comes to AI Valley events. He’s convinced he’s the main attraction. On trips, I look for neighborhood bakeries and leave the maps to Panchita, the little alpaca you’ve been following.</p>
-            <a className="link out" href="https://travel.courtneyko.com/" target="_blank">My travel journal</a>
+            <div className="journal-link">
+              <a className="link out" href="https://travel.courtneyko.com/" target="_blank">My travel journal</a>
+              <Opaca place="About" />
+            </div>
           </div>
           <div className="album"><img loading="lazy" src="/portfolio/photos/profile.webp" alt="Courtney Ko" /><img loading="lazy" src="/portfolio/photos/macchupicchu.webp" alt="Courtney at Machu Picchu" /><img loading="lazy" src="/portfolio/photos/seoul.webp" alt="Courtney by the water in Seoul" /></div>
         </article>
@@ -362,10 +387,9 @@ export default function Portfolio() {
         <ul className="socials" aria-label="Social profiles">
           {socialProfiles.map(({ label, handle, href, Icon }) => (
             <li key={href}>
-              <a href={href} target="_blank" rel="me noopener noreferrer" title={handle}
+              <a href={href} target="_blank" rel="me noopener noreferrer" title={label + ' · ' + handle}
                 aria-label={label + ', ' + handle + ' (opens in a new tab)'}>
-                <span className="social-stamp" aria-hidden="true"><Icon size={22} /></span>
-                {label}
+                <Icon size={21} />
               </a>
             </li>
           ))}

@@ -168,7 +168,7 @@
   #back-product { font-size:14px }
 }
 
-/* The last spread is an airmail postcard. Keep the stamps within reach
+/* The last spread is an airmail postcard. Keep the social links within reach
    below it, even when a browser raises the bottom toolbar. */
 #contact {
   --stripe:clamp(4px,.45vw,7px);
@@ -216,24 +216,6 @@
 #contact .address:hover { color:var(--red) }
 #contact .address [role=status] { left:0; text-align:left }
 footer { border-top:0; padding-top:0 }
-.social-stamp { width:56px; height:64px }
-.social-stamp::before {
-  background:url(assets/paper.svg),
-    linear-gradient(#fffaf070,transparent 50%,var(--wash)),
-    url(/watercolor-landscape.webp) center bottom/auto 108% no-repeat,var(--wash);
-  background-blend-mode:multiply,normal,soft-light,normal;
-  mask:radial-gradient(circle,#0000 1.6px,#000 2px) -4px -4px/8px 8px,
-    linear-gradient(#000 0 0) center/calc(100% - 7px) calc(100% - 7px) no-repeat;
-}
-.social-stamp::after {
-  content:""; position:absolute; inset:55% 5px 4px;
-  background:url(/watercolor-landscape.webp) var(--town,center) 80%/auto 250% no-repeat;
-  mix-blend-mode:multiply; mask-image:linear-gradient(transparent,#000 57%,#000 90%,transparent);
-}
-.socials li:nth-child(1) { --town:4% }
-.socials li:nth-child(3) { --town:74% }
-.socials li:nth-child(4) { --town:96% }
-.social-stamp svg { margin-bottom:9px }
 @media(min-width:741px) and (max-width:1050px) {
   #contact { grid-template-columns:44% 56%; padding-block:4% }
   #contact .note { padding-left:7% }
@@ -265,7 +247,6 @@ footer { border-top:0; padding-top:0 }
 @media(max-width:360px) {
   #contact .reply-actions { font-size:15px; gap:.4em 1em }
   #contact .address { font-size:14px }
-  .social-stamp { width:48px; height:56px }
 }
 @media(prefers-reduced-motion:no-preference) {
   .arriving body:not(.still) .flight-path { animation:trace-route 1s ease-out .92s backwards }
@@ -288,3 +269,84 @@ footer { border-top:0; padding-top:0 }
 }
 @keyframes sign-post { from { clip-path:inset(-20% 100% -25% -10%) } to { clip-path:inset(-20%) } }
 @keyframes ink-wash { from { opacity:.32; transform:translateY(5px) rotate(-6deg) } }
+
+/* Opaca's original Meadow Café poses, eight frames across and eleven rows.
+   Keep the button stationary while its illustration moves. */
+.opaca {
+  --row:3; --frame:2; --frames:4; --time:.65s;
+  position:absolute; z-index:1; display:block; width:clamp(48px,5.2vw,82px);
+  aspect-ratio:12/13; border-radius:42%; touch-action:manipulation;
+}
+.opaca-pose {
+  position:absolute; inset:0; pointer-events:none;
+  background:url(assets/opaca.webp) no-repeat;
+  background-size:800% 1100%;
+  background-position:calc(var(--frame) * 100% / 7) calc(var(--row) * 10%);
+  filter:drop-shadow(0 2px 0 #fff8eb) drop-shadow(0 1px 1px #58311f33);
+}
+.opaca svg {
+  position:absolute; width:32%; top:-9%; right:0; pointer-events:none;
+  fill:#c84453; stroke:#fffaf4; stroke-width:1.5; opacity:0;
+}
+.opaca[aria-pressed="true"] svg { opacity:1 }
+.opaca[aria-pressed="true"] .opaca-pose { --row:4; --frame:3; --frames:5 }
+
+/* A wave from the print, a stroll along the notebook, and a trip
+   towards the suitcase. Leave each photo and project control usable. */
+.gallery .opaca { top:0; left:3%; translate:0 -64%; rotate:-7deg }
+#nvidia .comparison { overflow:visible }
+.comparison .opaca {
+  --row:2; --frame:0; --frames:8; --time:1s; --walk:1.25em;
+  top:0; right:10%; translate:0 -94%;
+}
+.product .opaca {
+  --row:1; --frame:6; --frames:8; --time:.9s; --walk:-1.3em;
+  right:8%; bottom:11%;
+}
+.counter .opaca {
+  --row:9; --frame:4; --frames:7; --time:1.2s;
+  top:calc(var(--awning) + 24%); left:4.5%; width:clamp(48px,16%,86px);
+}
+.journal-link { display:flex; align-items:center; gap:1.3em; order:1 }
+.journal-link .opaca { position:relative; --row:4; --frame:3; --frames:5 }
+@media(min-width:741px) {
+  /* Keep ears and hearts below the sticky trail on a direct chapter jump. */
+  #ai-valley { padding-top:clamp(54px,5.35%,82px) }
+  #nvidia { padding-top:clamp(68px,6.9vw,108px) }
+}
+@media(max-width:740px) {
+  .opaca { width:clamp(48px,14vw,68px) }
+  .gallery .opaca { left:auto; right:3% }
+  .comparison .opaca { right:6% }
+  .product .opaca { right:5%; bottom:9% }
+  .journal-link .link { align-self:center }
+}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.still) .opaca.greeting .opaca-pose {
+    animation:opaca-frames var(--time) steps(var(--frames), jump-none),
+      opaca-hello var(--time) ease-out;
+  }
+  .arriving body:not(.still) .opaca.greeting .opaca-pose { animation-play-state:paused }
+  body:not(.still) .opaca[aria-pressed="true"] .opaca-pose {
+    animation:opaca-frames .6s steps(5, jump-none), opaca-hop .6s ease-in-out;
+  }
+  body:not(.still) .opaca[aria-pressed="true"] svg { animation:opaca-heart .48s ease-out }
+}
+@keyframes opaca-frames {
+  from { background-position-x:0 }
+  to { background-position-x:calc((var(--frames) - 1) * 100% / 7) }
+}
+@keyframes opaca-hello {
+  from { transform:translateX(var(--walk,0)) }
+  40% { transform:translate(calc(var(--walk,0px) * .55), -5%) }
+  to { transform:translate(0) }
+}
+@keyframes opaca-hop {
+  38% { transform:translateY(-15%) }
+  72% { transform:translateY(0) }
+  86% { transform:translateY(-4%) }
+}
+@keyframes opaca-heart {
+  from { transform:translate(-40%,55%) scale(.25); opacity:0 }
+  70% { transform:translateY(-17%) scale(1.15) }
+}

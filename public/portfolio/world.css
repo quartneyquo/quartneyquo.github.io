@@ -236,39 +236,21 @@ body:not(.still) .night .moon-specks circle:nth-child(even) { animation-delay:-2
   top:calc(var(--masthead) + var(--journey) + 10px); bottom:auto;
 }
 
-/* The last four stamps link to Courtney’s profiles. */
+/* Social profiles */
 footer {
   display:grid; grid-template-columns:1fr auto 1fr; font-size:clamp(14px,1.1vw,17px);
   padding:clamp(20px,2.2vw,36px) 0;
 }
 footer > a { justify-self:end; display:flex; align-items:center; min-height:44px }
 .socials {
-  display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.8vw,32px);
-  margin:0; padding:0; list-style:none;
+  display:flex; gap:clamp(12px, 1.1vw, 18px); list-style:none;
+  margin:0; padding:0; justify-self:center;
 }
 .socials a {
-  display:flex; align-items:center; flex-direction:column; gap:7px;
-  font-weight:500; white-space:nowrap; padding:4px 0;
+  display:grid; place-items:center; width:46px; height:46px;
+  border:1px solid #67384c55; border-radius:50%; color:var(--ink);
 }
-.social-stamp {
-  display:grid; place-items:center; position:relative; width:48px; height:48px;
-  color:var(--dye); transform:rotate(var(--tilt)); transition:transform .25s;
-  filter:drop-shadow(0 1px 1px #623b302e);
-}
-.social-stamp::before {
-  content:""; position:absolute; inset:0; z-index:-1;
-  background:url(assets/paper.svg),radial-gradient(ellipse at 40% 20%,#fffaf0,var(--wash) 85%);
-  outline:1px solid color-mix(in srgb,var(--dye) 46%,transparent); outline-offset:-6px;
-  mask:radial-gradient(circle,#0000 1.5px,#000 1.9px) -4px -4px/8px 8px,
-    linear-gradient(#000 0 0) center/42px 42px no-repeat;
-}
-.socials li:nth-child(1) { --dye:#345a70; --wash:#c9e2e9; --tilt:-5deg }
-.socials li:nth-child(2) { --dye:#3f5945; --wash:#d8e3c3; --tilt:3deg }
-.socials li:nth-child(3) { --dye:#944342; --wash:#f8cfc4; --tilt:-3deg }
-.socials li:nth-child(4) { --dye:#593854; --wash:#ded1e9; --tilt:5deg }
-@media (prefers-reduced-motion:no-preference) {
-  .socials a:is(:hover,:focus-visible) .social-stamp { transform:translateY(-4px) }
-}
+.socials a:is(:hover,:focus-visible) { background:var(--ink); color:var(--paper) }
 @media(min-width:741px) and (max-height:800px) {
   #contact { padding-block:24px 36px }
   .address { margin-top:1.2em }
@@ -276,5 +258,5 @@ footer > a { justify-self:end; display:flex; align-items:center; min-height:44px
 }
 @media(max-width:740px) {
   footer { grid-template-columns:1fr 1fr; gap:16px 0; padding:22px 0 10px }
-  .socials { grid-column:1/-1; grid-row:1; width:min(100%,420px); justify-self:center; gap:0; font-size:13px }
+  .socials { grid-column:1/-1; grid-row:1 }
 }

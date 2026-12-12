@@ -12,6 +12,14 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin:'0px 0px -12%'});
   sections.forEach(section => arrivals.observe(section));
   arrivals.observe($('.signature'));
+
+  // Let Opaca greet visitors again if they return to a chapter.
+  const greetings = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('greeting', entry.intersectionRatio >= .8);
+    }
+  }, {threshold:.8, rootMargin:'0px 0px -6%'});
+  document.querySelectorAll('.opaca').forEach(opaca => greetings.observe(opaca));
 }
 const hiker = $('#hiker');
 const pathBar = $('.track');
@@ -280,7 +288,7 @@ function markPrint(){
 document.querySelectorAll('.gallery [data-step]').forEach(button=>button.addEventListener('click',markPrint));
 photoTap.onclick=()=>frames[(current+1)%photos.length].click();
 $('.gallery').addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  if(e.target.closest('.opaca') || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   e.preventDefault();
   const next=e.key==='Home'?0:e.key==='End'?frames.length-1:current+(e.key==='ArrowLeft'?-1:1);
   selectEventPhoto(next);
