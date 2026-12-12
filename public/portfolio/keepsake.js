@@ -35,7 +35,7 @@ function paintPostcard(ctx, images, guest) {
 }
 let keepsakeReady;
 async function makeKeepsake(){
-  const items=['sketchbook-bay.webp','panchita.webp','courtney-ko.webp','courtney-signature.svg',
+  const items=['sketchbook-bay.webp','panchita.webp','courtney-ko.webp','courtney-sketch.svg',
     ...stops.map((_,i)=>stopArt(i))];
   const images=await Promise.all(items.map(async item=>{
     const image=new Image();image.src='/portfolio/assets/'+item;await image.decode();return image;

@@ -6,6 +6,7 @@ import { portfolioLinkAction } from '@/components/portfolioAnalytics';
 import { socialProfiles } from '@/data/socialProfiles';
 
 const title = 'Courtney Ko | AI Partnerships & Community';
+const wordmark = '/portfolio/assets/courtney-sketch.svg';
 // Keep the exported page and its navigation assets on the same release.
 const assetVersion = process.env.NEXT_PUBLIC_PORTFOLIO_VERSION;
 function portfolioAsset(file: string) {
@@ -117,7 +118,7 @@ export default function Portfolio() {
         ` }} />
         <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/portfolio/assets/bay-cloud.webp" />
         <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/portfolio/assets/bay-wisp.webp" />
-        <link rel="preload" as="image" href="/portfolio/assets/courtney-signature.svg" />
+        <link rel="preload" as="image" href={wordmark} />
         <link rel="preload" as="image" href="/portfolio/assets/sketchbook-bay.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-normal.woff2" />
@@ -130,7 +131,7 @@ export default function Portfolio() {
       <a className="skip" href="#main">Skip to content</a>
       <header>
         <a className="brand" href="#top" aria-label="Courtney Ko, back to top">
-          <img src="/portfolio/assets/courtney-signature.svg" width="1640" height="352" alt="Courtney Ko" />
+          <img src={wordmark} width="2930" height="746" alt="Courtney Ko" />
         </a>
         <button id="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
         <nav id="nav" aria-label="Main">

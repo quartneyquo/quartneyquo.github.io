@@ -13,9 +13,8 @@ body::before{
   content:"";position:fixed;inset:-100px 0 auto;height:calc(100px + var(--safe-top));
   z-index:6;pointer-events:none;background:var(--paper)
 }
-.brand{width:clamp(260px,21.6vw,348px);gap:3%}
-.brand:before{content:"";width:18%;aspect-ratio:470/724;background:url(assets/courtney-ko.webp) left center/auto 100% no-repeat}
-.brand img{width:79%;transform:translateY(6%)}
+.brand{width:clamp(205px,18.25vw,264px)}
+.brand img{transform:translateY(3%)}
 nav{font-size:clamp(16px,1.22vw,20px);gap:clamp(20px,2.8vw,46px)}
 .primary{padding:.62em 1.18em;border-radius:2em}
 .hero{min-height:min(33.8vw,556px);padding:3.3% .45%}
@@ -108,9 +107,7 @@ body:has(dialog[open]) .hero *{animation-play-state:paused}
     position:fixed;inset:0 0 auto;width:100%;padding-inline:var(--gutter);
     border:0;box-shadow:0 1px 0 #471a3212;
   }
-  .brand{width:clamp(142px,45vw,188px);height:44px}
-  .brand:before{display:none}
-  .brand img{width:100%}
+  .brand{width:clamp(142px,44.5vw,184px);height:44px}
   header #book{margin-left:auto;display:flex;align-items:center;gap:5px;height:44px;padding:0 15px 0 8px;font-size:14px;letter-spacing:.01em}
   header #book svg{width:24px;margin:0}
   header #book.earned{color:#456339}
