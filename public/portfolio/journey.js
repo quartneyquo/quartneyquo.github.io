@@ -155,11 +155,13 @@ function syncTrack(){
   }
   const points=bounds.map((rect,i)=>Math.min(remaining-(links.length-1-i)*Math.min(115,innerHeight*.16),rect.top-height));
   const progress=locate(0,points);
-  // Keep the phone label on the section being read until the next one reaches it.
+  // Sample inside the section's top padding so a webfont settling after a
+  // direct anchor jump doesn't leave the preceding stop selected.
+  const labelOffset=24;
   const stop=compactTrail.matches
-    ? Math.min(links.length-1,Math.floor(locate(12,points)))
+    ? Math.floor(locate(labelOffset,points))
     : Math.round(progress);
-  const selected=bounds[0].top>height+12 ? 0 : stop+1;
+  const selected=bounds[0].top>height+labelOffset ? 0 : stop+1;
   if(destinationSelect.selectedIndex!==selected)destinationSelect.selectedIndex=selected;
   currentStop=stop;
   document.getElementById('journey').style.setProperty('--distance',(progress/(links.length-1)*100)+'%');
