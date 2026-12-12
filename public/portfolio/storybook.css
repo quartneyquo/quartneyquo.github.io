@@ -1,0 +1,290 @@
+/* The ink in the greeting reappears in the signed postcard. */
+@font-face {
+  font-family: 'Ms Madi';
+  src: url(assets/ms-madi-latin-400-normal.woff2) format('woff2');
+  font-display: swap;
+}
+:root { --hand: 'Ms Madi', 'Snell Roundhand', cursive }
+.hero h1 { margin-bottom:.31em }
+.hero h1 em { font:400 1.19em/.81 var(--hand); letter-spacing:-.012em }
+.hero .love { margin-left:.18em; width:.49em; vertical-align:.06em }
+.hero p { text-wrap:pretty }
+.hero p .cookie-link { white-space:normal; text-decoration-color:#bd7565; font-weight:500 }
+/* Let the scene bleed beyond the text column without a white edge. */
+.hero::after {
+  content:""; position:absolute; z-index:-2; inset:0 -4.4%; pointer-events:none; background:var(--paper);
+}
+.hero .scene { background:transparent }
+.hero::before {
+  content:""; position:absolute; z-index:-1; inset:0 -4.4%;
+  pointer-events:none; background:url(/watercolor-landscape.webp) bottom left/72% 107% no-repeat;
+  mask-image:radial-gradient(ellipse 51% 36% at 19% 96%,#0009,transparent),
+    radial-gradient(ellipse 35% 60% at 40% 0%,#000b,transparent);
+  mix-blend-mode:multiply; opacity:.45;
+}
+.hero.night::before { opacity:.15 }
+.airmail {
+  position:absolute; top:5%; left:6%; width:clamp(112px,20%,192px);
+  min-height:44px; color:#993e35; text-align:right;
+}
+.airmail svg { display:block; overflow:visible; width:100% }
+.airmail span {
+  position:absolute; bottom:87%; left:80%; padding:.22em .7em; transform:translateX(-50%);
+  width:max-content; opacity:0; background:#fff9ef; color:var(--ink);
+  font-size:14px; font-weight:500; border-radius:4px; box-shadow:0 2px 8px #471a3225;
+}
+.airmail:is(:hover,:focus-visible) span { opacity:1 }
+.airmail .flight-path { opacity:.7 }
+.airmail g { transition:translate .28s }
+.airmail:is(:hover,:focus-visible) g { translate:5px -5px }
+@media(min-width:1051px) {
+  .hero { grid-template-columns:40% 63%; padding:1.3% 0 1.2% .75% }
+  .hero .welcome-copy { margin-bottom:5% }
+  .hero p { max-width:min(33vw,530px); font-size:clamp(17px,1.45vw,23px) }
+  .hero .scene .motion-buttons { right:5% }
+}
+@media(min-width:741px) and (max-width:1050px) {
+  .hero { grid-template-columns:43% 59% }
+  .hero .airmail { left:4%; top:1%; width:25% }
+}
+@media(max-width:740px) {
+  .hero h1 { margin:.31em 0 .29em }
+  .hero .love { margin-top:.1em }
+  .hero p { text-wrap:balance; max-width:39ch }
+  .hero .scene { margin-top:7px }
+  .hero::before { background-size:100% 55%; opacity:.28; mask-image:linear-gradient(transparent 47%,#000 61%,transparent 77%) }
+  .airmail { left:3%; top:2%; width:25%; min-width:92px }
+  .airmail span { bottom:98% }
+}
+
+/* The six original miniatures, in reading order on a three-column sheet. */
+#ai-valley { --chapter-art:0% 0%; --accent:#9e4139 }
+#nvidia    { --chapter-art:50% 0%; --accent:#386344 }
+#pearle    { --chapter-art:100% 0%; --accent:#72467a }
+#bakes     { --chapter-art:0% 50%; --accent:#913348 }
+#village   { --chapter-art:50% 50%; --accent:#366068 }
+#about     { --chapter-art:100% 50%; --accent:#536135 }
+.copy .eyebrow, .bakery-story .eyebrow, #village > .eyebrow {
+  display:flex; align-items:center; gap:1em; color:var(--accent);
+  font-weight:600; letter-spacing:.13em;
+}
+#village > .eyebrow { justify-content:center }
+.copy .eyebrow::before, .bakery-story .eyebrow::before, #village > .eyebrow::before {
+  content:""; display:inline-block; flex:none; width:clamp(52px,4.85vw,76px); aspect-ratio:1;
+  background:url(assets/chapters.webp) var(--chapter-art)/300% 300% no-repeat;
+}
+.copy .stats strong, #pearle .stats strong { color:var(--accent) }
+.copy h2, #bakes h2, #village h2 { margin:.26em 0 .23em; letter-spacing:-.045em }
+.copy p, .bakery-story p { line-height:1.56 }
+.copy .link { text-align:left }
+@media(min-width:1051px) {
+  article, article.reverse { gap:6%; padding-block:5.35% }
+  article { grid-template-columns:52% 1fr }
+  article.reverse { grid-template-columns:1fr 52% }
+  .copy p { max-width:41ch }
+  .copy .stats { margin-block:1.6em }
+}
+@media(max-width:740px) {
+  .copy .eyebrow, .bakery-story .eyebrow, #village > .eyebrow { gap:.85em; letter-spacing:.105em }
+  .copy h2, #bakes h2, #village h2 { margin-top:.25em }
+  .copy .link { min-height:38px; padding-block:.5em }
+}
+
+/* Field notes. Both ink strokes use the same 80-hour scale. */
+.comparison {
+  background:linear-gradient(118deg,#dce5be80,transparent 65%,#8caf8e45),
+    repeating-linear-gradient(#3a624215 0 1px,transparent 1px 22px),
+    repeating-linear-gradient(90deg,#3a624215 0 1px,transparent 1px 22px),#f8f9e9;
+  border-radius:2px 14px 14px 2px; border:1px solid #44643935;
+  box-shadow:inset 9px 0 #60825727,inset 12px 0 #eff1d9,inset 13px 0 #789e6f4d,0 6px 14px #3f3b2410;
+}
+.chart { position:relative; width:82%; margin-left:2%; --batch:.25; font-variant-numeric:tabular-nums }
+.chart .eyebrow { letter-spacing:.14em }
+.chart .timepiece { position:absolute; width:15%; top:7%; right:0; transform:rotate(13deg); color:#3f6742 }
+#saved { font-size:clamp(32px,3.4vw,55px); color:#264730 }
+.chart .bar {
+  --portion:100%; width:100%; position:relative; height:.95em;
+  background:#40613d13; border-radius:2px; box-shadow:inset 0 0 0 1px #426e4521;
+}
+.chart .bar::before {
+  content:""; display:block; width:calc(var(--portion) * var(--batch)); height:100%;
+  background:repeating-linear-gradient(109deg,#fff4da40 0 1px,transparent 1px 4px),#729161;
+  border-radius:2px;
+}
+.chart .fast { --portion:25%; margin-bottom:1.7em }
+.chart .fast::before { background:#27543d }
+.chart .scale { color:#344c32 }
+.chart #requests { height:44px }
+@media(max-width:1050px) {
+  .chart .eyebrow { font-size:10px; letter-spacing:.1em }
+  .chart .timepiece { width:14%; top:4.5%; right:-3% }
+  #saved { font-size:clamp(28px,3.45vw,36px) }
+}
+@media(max-width:740px) {
+  #saved { font-size:clamp(26px,8vw,42px) }
+}
+@media(max-width:370px) {
+  .chart .timepiece { top:4%; width:12% }
+  .chart .scale { font-size:12px }
+}
+
+/* Travel scrapbook and a tear-off day plan. */
+.pearle-stage, .pearle-stage .product { background:none; border-radius:0; overflow:visible }
+.pearle-stage { align-self:center; width:100%; position:relative }
+.pearle-stage .product { min-height:0; height:auto; aspect-ratio:1.28 }
+.pearle-stage .product::before {
+  content:""; position:absolute; inset:-5% -2% 0;
+  background:url(assets/travel-world.webp) center top/100% auto no-repeat;
+  mix-blend-mode:multiply; pointer-events:none;
+}
+.pearle-stage .product img {
+  width:57%; left:13%; top:30%; margin:0;
+  box-shadow:0 1px 4px #30183a26,2px 12px 25px #38244c25;
+  transform:rotate(-2deg);
+}
+.pearle-stage .product img+img {
+  width:21%; top:26%; left:65%; transform:rotate(5deg);
+  border-radius:17% / 10%;
+}
+#try-trip { bottom:0; min-height:44px; background-color:#58345f }
+#try-trip:hover { background-color:#79395e }
+#sample {
+  padding:7%; background:linear-gradient(transparent 94%,#b39bc313),#fffbf5;
+  border:1px solid #7c608345; border-top:5px solid #765479;
+  box-shadow:0 5px 0 -2px #f3edfa,0 6px 0 -2px #80678442,0 10px 19px #60455f18;
+}
+#sample h3 { margin-top:.75em }
+#sample #themes { flex-wrap:wrap }
+#sample #themes button { min-height:42px }
+#sample #plan li { border-top:1px dashed #7753796b }
+#sample .day-actions { gap:.4em }
+@media(max-width:740px) {
+  .pearle-stage .product { aspect-ratio:auto; height:calc(62vw + 54px) }
+  .pearle-stage .product img { top:27% }
+  .pearle-stage .product img+img { top:23% }
+  #sample { padding:6% 5% }
+  #sample .eyebrow { font-size:10px; letter-spacing:.085em }
+  #sample .day-actions .link { font-size:15px }
+  #back-product { font-size:14px }
+}
+
+/* The last spread is an airmail postcard. Keep the stamps within reach
+   below it, even when a browser raises the bottom toolbar. */
+#contact {
+  --stripe:clamp(4px,.45vw,7px);
+  --seam:1px solid #9c71514a;
+  position:relative; display:grid; grid-template-columns:48% 52%; align-items:center;
+  padding:3.3% 2.1%; margin:3.3% auto 2.2%; border:var(--stripe) solid transparent;
+  background:linear-gradient(110deg,#fffaf0 40%,#fff6e6 92%) padding-box,
+    repeating-linear-gradient(133deg,#c67566 0 15px,#fff7eb 15px 29px,#73939a 29px 44px,#fff7eb 44px 58px) border-box;
+  box-shadow:0 1px 3px #60493127,0 8px 22px #6049310f;
+  isolation:isolate; text-align:left;
+}
+#contact::before {
+  content:""; position:absolute; inset:6px; border:var(--seam); pointer-events:none;
+}
+#postman {
+  min-width:0; text-align:center; color:#764637;
+  padding:0 4% 0 0; font-size:clamp(14px,1.15vw,18px);
+  mix-blend-mode:multiply;
+}
+#postman img { display:block; width:100%; height:auto }
+#postman > span {
+  display:inline-block; margin-top:4px; font-weight:500;
+  text-decoration:underline 1px #ab7a63; text-underline-offset:5px;
+}
+#postman > span span[aria-hidden] { margin-left:.32em }
+#postman:is(:hover,:focus-visible) > span { color:var(--red) }
+#contact .note {
+  position:relative; border-left:var(--seam); padding:1% 2.5% 1% 9%; min-width:0;
+}
+#contact .eyebrow { color:#965042; font-size:clamp(11px, .96vw,16px); letter-spacing:.16em }
+.postmark {
+  position:absolute; width:27%; top:-6%; right:2%; opacity:.7; color:#854034;
+  transform:rotate(9deg); pointer-events:none;
+}
+#contact h2 { font-size:clamp(40px,4.25vw,70px); letter-spacing:-.045em; margin:.78em 0 .25em }
+#contact p { max-width:43ch; margin:0; line-height:1.52; font-size:.95em }
+.signature {
+  display:block; color:#874536; font:400 clamp(48px,4.35vw,68px)/1.2 var(--hand);
+  margin:.05em 0 .32em; width:fit-content; transform:rotate(-4deg);
+}
+.signature span { display:inline-block; font:400 .62em/1 Georgia,serif; transform:rotate(9deg); color:#b74235 }
+#contact .reply-actions { display:flex; justify-content:flex-start; flex-wrap:wrap; gap:.45em 1.3em; margin:0; font-size:.96em }
+#contact .reply-actions .link { font-size:.94em; line-height:1.4; padding-block:.4em }
+#contact .address { margin-top:.63em; padding-block:7px; color:#724339; font-size:clamp(15px,1.12vw,18px) }
+#contact .address:hover { color:var(--red) }
+#contact .address [role=status] { left:0; text-align:left }
+footer { border-top:0; padding-top:0 }
+.social-stamp { width:56px; height:64px }
+.social-stamp::before {
+  background:url(assets/paper.svg),
+    linear-gradient(#fffaf070,transparent 50%,var(--wash)),
+    url(/watercolor-landscape.webp) center bottom/auto 108% no-repeat,var(--wash);
+  background-blend-mode:multiply,normal,soft-light,normal;
+  mask:radial-gradient(circle,#0000 1.6px,#000 2px) -4px -4px/8px 8px,
+    linear-gradient(#000 0 0) center/calc(100% - 7px) calc(100% - 7px) no-repeat;
+}
+.social-stamp::after {
+  content:""; position:absolute; inset:55% 5px 4px;
+  background:url(/watercolor-landscape.webp) var(--town,center) 80%/auto 250% no-repeat;
+  mix-blend-mode:multiply; mask-image:linear-gradient(transparent,#000 57%,#000 90%,transparent);
+}
+.socials li:nth-child(1) { --town:4% }
+.socials li:nth-child(3) { --town:74% }
+.socials li:nth-child(4) { --town:96% }
+.social-stamp svg { margin-bottom:9px }
+@media(min-width:741px) and (max-width:1050px) {
+  #contact { grid-template-columns:44% 56%; padding-block:4% }
+  #contact .note { padding-left:7% }
+  #contact .reply-actions { gap:.4em 1em; font-size:15px }
+  #contact .primary { padding:.8em 1em }
+  .postmark { width:24%; top:-3% }
+}
+@media(max-width:740px) {
+  #contact {
+    grid-template-columns:100%; margin:32px 0 24px; padding:3% 6% 29px;
+    text-align:center;
+  }
+  #contact .note { position:static; border:0; padding:0 }
+  #postman { padding:0 0 5%; border-bottom:var(--seam); margin:0 0 5% }
+  #postman img { width:100%; max-width:370px; margin:auto }
+  #postman > span { margin:0; font-size:14px }
+  .postmark { width:clamp(72px,24%,126px); top:15px; right:15px }
+  #contact h2 { font-size:clamp(32px,8.9vw,52px); margin:.47em 0 .3em }
+  #contact p { font-size:clamp(15px,4vw,18px); text-wrap:pretty; margin:auto }
+  .signature { margin:0 auto .23em }
+  #contact .reply-actions { justify-content:center; gap:.34em 1.35em; font-size:16px }
+  #contact .reply-actions .primary { width:auto; margin:0 20%; min-width:140px }
+  #contact .reply-actions .link, #contact .address { min-height:42px }
+  #contact .address { margin-top:.32em }
+  #contact .reply-actions .link { display:inline-flex; align-items:center }
+  #contact .address [role=status] { text-align:center; top:89% }
+  footer { padding-top:0 }
+}
+@media(max-width:360px) {
+  #contact .reply-actions { font-size:15px; gap:.4em 1em }
+  #contact .address { font-size:14px }
+  .social-stamp { width:48px; height:56px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .arriving body:not(.still) .flight-path { animation:trace-route 1s ease-out .92s backwards }
+  .arriving body:not(.still) .airmail g { animation:deliver-note 1s ease-out .92s backwards }
+  body:not(.still) .in-view .postmark { animation:stamp-post .45s ease-in .12s backwards }
+  body:not(.still) .signature.in-view { animation:sign-post 1.2s ease-in-out .15s backwards }
+  body:not(.still) .in-view :is(.copy, .bakery-story) .eyebrow::before,
+  body:not(.still) #village.in-view > .eyebrow::before { animation:ink-wash .75s ease-out }
+}
+@keyframes deliver-note {
+  from { translate:-80% 57%; opacity:0 }
+  38% { translate:-49% 16%; opacity:1 }
+  63% { translate:-32% 34% }
+  to { translate:0 0 }
+}
+@keyframes trace-route { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
+@keyframes stamp-post {
+  from { opacity:0; scale:1.35; rotate:-7deg }
+  80% { opacity:.9; scale:.96 }
+}
+@keyframes sign-post { from { clip-path:inset(-20% 100% -25% -10%) } to { clip-path:inset(-20%) } }
+@keyframes ink-wash { from { opacity:.32; transform:translateY(5px) rotate(-6deg) } }

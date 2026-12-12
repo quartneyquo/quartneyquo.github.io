@@ -23,14 +23,15 @@ const photos = [
   ['aivalley-audience','An audience at AI Valley']
 ];
 let current = 0;
-document.querySelectorAll('[data-step]').forEach(button => {
-  button.onclick = () => {
-    current = (current + Number(button.dataset.step) + photos.length) % photos.length;
-    const [file, description] = photos[current];
-    $('#event').src = '/portfolio/photos/' + file + '.webp';
-    $('#event').alt = description;
-    $('#count').textContent = (current+1) + ' / ' + photos.length;
-  };
+function selectEventPhoto(index) {
+  current = (index + photos.length) % photos.length;
+  const [file, description] = photos[current];
+  $('#event').src = '/portfolio/photos/' + file + '.webp';
+  $('#event').alt = description;
+  $('#count').textContent = (current+1) + ' / ' + photos.length;
+}
+document.querySelectorAll('.gallery [data-step]').forEach(button => {
+  button.onclick = () => selectEventPhoto(current + Number(button.dataset.step));
 });
 $('#requests').oninput = event => {
   const total = Number(event.target.value);

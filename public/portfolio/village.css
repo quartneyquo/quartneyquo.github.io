@@ -1,0 +1,116 @@
+/* A striped valance, a little porcelain plate, and a gingham tasting rail. */
+.counter {
+  --awning: clamp(30px, 3.1vw, 49px);
+  --stripe: 6.66667%;
+  --gingham: #b83a3312;
+  padding: calc(var(--awning) + 1.05em) 0 0;
+  border: 1px solid #ac594440;
+  border-radius: 9px 9px 18px 18px;
+  outline: none;
+  background: #fff9f0;
+  box-shadow: inset 0 0 30px #b5723810, 0 6px 18px #7d442112;
+}
+.counter::before, .counter::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -1px -1.5% auto;
+  height: var(--awning);
+  border-radius: 5px 5px 0 0;
+  mask: linear-gradient(black, black) top / 100% 66% no-repeat,
+    radial-gradient(ellipse 50% 37% at 50% 63%, black 98%, transparent) left / var(--stripe) 100%;
+}
+.counter::before {
+  background: #99543a2b;
+  transform: translateY(2px);
+}
+.counter::after {
+  background:
+    linear-gradient(#99452108, transparent 54%, #97361d1f 62%, #fff5af08 69%),
+    repeating-linear-gradient(to right, #d37769 0 var(--stripe), #fbeacd var(--stripe) calc(2 * var(--stripe)));
+}
+.counter .menu-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .95em;
+  font-size: clamp(11px, .86vw, 14px);
+}
+.menu-title::before, .menu-title::after {
+  content: "";
+  width: 2em;
+  border-top: 1px solid #bb675f80;
+}
+.counter .baker-mark {
+  top: calc(var(--awning) + 2.1em);
+  right: 1%;
+  width: 25%;
+}
+#next-bake {
+  position: relative;
+  isolation: isolate;
+  width: 38%;
+  margin: .25em auto 1.1em;
+  border-radius: 50%;
+}
+#next-bake::before {
+  content: "";
+  position: absolute;
+  inset: 45% -17% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side,
+    #faf0df 60%, #ecdbbe 74%, #fffcf3 77% 88%, #c17d5c 89%, #fffef5 91% 98%, #dbb998);
+  mask-image: radial-gradient(ellipse 38% 41% at 50% 0%, transparent 72%, black);
+  box-shadow: 0 2px 0 #c4a589, 0 7px 8px -3px #99502836;
+}
+#next-bake .pastry, .bake-options .pastry { mix-blend-mode: multiply }
+.counter .tasting { padding: 0 4%; margin-top: 0 }
+.counter #taste { margin: .35em auto 1.1em; text-wrap: balance }
+.counter .bake-options {
+  border-radius: 0 0 17px 17px;
+  border-top: 1px solid #a15d4a26;
+  padding: 1.05em 0;
+  gap: 5%;
+  background: linear-gradient(to right, var(--gingham) 50%, transparent 50%) 0 0 / 16px 16px,
+    linear-gradient(var(--gingham) 50%, transparent 50%) 0 0 / 16px 16px;
+}
+.counter .bake-options button {
+  width: clamp(48px, 14%, 82px);
+  aspect-ratio: 1;
+  background: #fffaf4;
+  border: 1px solid #aa6d513b;
+  box-shadow: 0 2px 3px #8044271c;
+}
+.counter .bake-options button[aria-pressed="true"] { outline: 2px solid var(--rose) }
+.counter .bake-options button:focus-visible { outline: 3px solid var(--ink) }
+
+/* Set the buildings down in one continuous landscape, with clear paper for labels. */
+.houses {
+  isolation: isolate;
+  container-type: inline-size;
+  max-width: 91%;
+  margin: .9em auto 1.25em;
+  align-items: start;
+}
+.houses::before {
+  content: "";
+  position: absolute;
+  inset: -8% -8% 6%;
+  z-index: -1;
+  pointer-events: none;
+  background: url(../watercolor-landscape.webp) center 77% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, black 36% 76%, transparent),
+    linear-gradient(to right, transparent, black 12% 88%, transparent);
+  mask-composite: intersect;
+}
+.houses img { width: 75%; margin-bottom: .65em }
+.houses .local-guide { bottom: 19%; width: 8.5% }
+.houses :is(button,a):focus-visible img { transform: translateY(-.35em) }
+@media (max-width: 740px) {
+  .houses { max-width: 100%; margin-bottom: 1em }
+  .houses::before { inset: -9% -5% auto; height: 44cqi }
+  .houses img { width: 100%; margin-bottom: .75em }
+  .houses .local-guide { top: 21cqi; bottom: auto; width: 13% }
+  .houses :is(button,a) { text-wrap: balance }
+  #visit { min-height: 3.8em }
+}

@@ -98,8 +98,8 @@ export default function Portfolio() {
         <link rel="preload" as="image" href="/portfolio/assets/sketchbook-bay.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-normal.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-italic.woff2" />
-        {['style', 'journey', 'watercolor', 'finish', 'panchita', 'edition', 'world'].map(name => (
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/ms-madi-latin-400-normal.woff2" />
+        {['style', 'journey', 'watercolor', 'finish', 'panchita', 'edition', 'world', 'storybook', 'village', 'album'].map(name => (
           <link key={name} rel="stylesheet" href={portfolioAsset(name + '.css')} />
         ))}
       </Head>
@@ -130,7 +130,7 @@ export default function Portfolio() {
                 <path d="M28 67C41 50 70 39 71 23M29 60C22 44 3 27 11 15" strokeWidth="1.5"/>
               </svg>
             </h1>
-            <p>I lead community and partnerships at <a href="#ai-valley">AI Valley</a>. We’ve hosted <b>70+ events</b> for <b>15,000+ builders.</b></p>
+            <p>At <a href="#ai-valley">AI Valley</a>, I lead partnerships and a community of <b>15,000+ builders</b>. I also bake a mean <a className="cookie-link" href="#bakes">gochujang caramel cookie</a>.</p>
             <a className="primary work-link" href="#work">
               See my work
               <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor"
@@ -144,6 +144,18 @@ export default function Portfolio() {
               width="1536" height="1024" alt="A sailboat crosses San Francisco Bay. Panchita stands among California poppies beside a path to a pink bakery." />
             <img className="panorama evening" src="/portfolio/assets/sketchbook-dusk.webp" fetchPriority="low"
               width="1536" height="1024" alt="" />
+            <a className="airmail" href="#contact" aria-label="Send Courtney a note">
+              <svg viewBox="0 0 184 82" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path className="flight-path" strokeDasharray="3 5" strokeWidth="1.6"
+                  d="M4 72C52 92 94 42 70 35C45 28 54 101 139 31" />
+                <g strokeWidth="2" transform="translate(135 18) rotate(-22)">
+                  <path d="M1 1Q18 0 39 2L38 26L0 25Z" fill="#fff7e7" />
+                  <path d="M0 25L15 13M38 26L25 13M1 1L20 16L39 2" />
+                  <path d="M20 19C7 9 19 9 20 14C21 9 33 9 20 19Z" fill="currentColor" />
+                </g>
+              </svg>
+              <span>Send a note</span>
+            </a>
             <svg className="pencil-note" viewBox="0 0 210 80" fill="none" stroke="currentColor" strokeWidth="2.2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <g transform="translate(7 38) rotate(-5 65 16)">
@@ -206,7 +218,7 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">01 &nbsp; / &nbsp; Chief operating officer</div>
               <h2>AI Valley</h2>
-              <p>I design workshops and hackathons where engineers try our partners’ tools. On Valentine’s Day, I ran Build What You Love, a hybrid AI hackathon for women and nonbinary builders.</p>
+              <p>We’ve hosted 70+ events for AI builders. On Valentine’s Day, I ran Build What You Love, a hackathon for women and nonbinary builders. I designed the program and coordinated partners including Replit and Vercel.</p>
               <div className="stats"><div><strong>150+</strong>participants</div><div><strong>40+</strong>projects in one day</div></div>
               <button className="link out" data-open="hackathon">How I ran the hackathon</button>
             </div>
@@ -216,13 +228,22 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">02 &nbsp; / &nbsp; Business analyst</div>
               <h2>NVIDIA</h2>
-              <p>Processing a sales order took two hours and a specialist’s help. I built a Python tool that lets teammates do it themselves in 30 minutes.</p>
+              <p>My teammates needed a specialist to turn a license request into a sales order. I built a Python tool so they could do it themselves in 30 minutes, down from two hours.</p>
               <div className="stats"><div><strong>75%</strong>less time per order</div><div><strong>3+</strong>teammates using it</div></div>
               <button className="link out" data-open="workflow">See the workflow</button>
             </div>
             <div className="comparison">
               <div className="chart">
                 <div className="eyebrow">Sales order calculator</div>
+                <svg className="timepiece" aria-hidden="true" viewBox="0 0 100 112" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M46 17V9H54V17M42 4H58V9H42ZM22 25L18 20M15 23L21 17M78 25L82 20M79 17L85 23" />
+                  <circle cx="50" cy="61" r="44" />
+                  <circle cx="50" cy="61" r="39" />
+                  <path d="M50 61V23A38 38 0 1 1 12 61Z" stroke="none" fill="#a9c69d" opacity=".65" />
+                  {Array.from({ length: 12 }, (_, index) => <path key={index} d="M50 26V30" transform={`rotate(${index * 30} 50 61)`} />)}
+                  <path strokeWidth="3" d="M50 33V61H24" />
+                  <circle cx="50" cy="61" r="3" fill="currentColor" />
+                </svg>
                 <label htmlFor="requests"><span id="saved">15 hours saved</span> across <span id="total">10 orders</span></label>
                 <div className="labels">Manual process <b id="manual">20 hours</b></div><div className="bar"></div>
                 <div className="labels">Self-service <b id="automatic">5 hours</b></div><div className="bar fast"></div>
@@ -235,8 +256,8 @@ export default function Portfolio() {
             <div className="pearle-stage">
               <div className="product"><img loading="lazy" src="/pearle-travel-assistant.png" alt="Pearle’s AI group travel assistant with a trip planning chat" /><img loading="lazy" src="/pearle.jpeg" alt="Generated itinerary on mobile" /><button id="try-trip" className="primary">Plan a sample day</button></div>
               <div id="sample" hidden>
-                <button id="back-product" className="link">Screenshots</button>
-                <div className="eyebrow">Sample itinerary</div>
+                <button id="back-product" className="link">← Screenshots</button>
+                <div className="eyebrow">Pearle &nbsp; / &nbsp; Day trip</div>
                 <h3>One day in <select aria-label="Choose your city" id="city"><option>Seoul</option><option>San Francisco</option></select></h3>
                 <div id="themes" aria-label="Trip style" role="group"><button>Food</button><button>Art</button><button>Outdoors</button></div>
                 <ol id="plan" aria-live="polite"></ol>
@@ -249,7 +270,7 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">03 &nbsp; / &nbsp; Founder &amp; product lead</div>
               <h2>Pearle</h2>
-              <p>What happens to all the restaurant videos you send to the group chat? I founded Pearle to turn saved posts and links into a day-by-day itinerary anyone on the trip could edit.</p>
+              <p>Remember that restaurant someone sent to the group chat three weeks ago? I built Pearle to pull places from saved posts into a trip plan everyone could edit.</p>
               <div className="stats"><div><strong>10 weeks</strong>to launch</div><div><strong>3,900+</strong>itineraries generated</div></div>
               <button className="link out" data-open="planning">Explore the product</button>
             </div>
@@ -259,7 +280,7 @@ export default function Portfolio() {
           <div className="bakery-story">
             <div className="eyebrow">04 &nbsp; / &nbsp; My little bake shop</div>
             <h2 id="bake-heading">Bakes <em>by Paca</em></h2>
-            <p>I grew up watching Food Network. Now I run a made-to-order bakery, shaping sugar cookies into llamas and layering paper-thin apple slices into cakes.</p>
+            <p>I grew up watching Food Network. Now I run a made-to-order bakery where I shape sugar cookies into llamas and slice apples paper-thin for my invisible apple cake.</p>
             <p>My pick? <button id="favorite">Gochujang caramel.</button> A little heat goes a long way.</p>
             <a className="primary" href="https://bakes.courtneyko.com/" target="_blank" rel="noopener">Visit Bakes by Paca</a>
             <a className="link" href="https://bakes.courtneyko.com/#order" target="_blank" rel="noopener">Request a quote</a>
@@ -280,7 +301,7 @@ export default function Portfolio() {
         <section id="village">
           <div className="eyebrow">05 &nbsp; / &nbsp; Side projects</div>
           <h2>Paca Village</h2>
-          <p>A kitchen, a game room, and an airport for my side projects.</p>
+          <p>Find a recipe, play a game, or take a trip with Panchita.</p>
           <div className="houses">
             <a href="https://cook.courtneyko.com/" target="_blank"><img loading="lazy" src="/portfolio/photos/pacachef-house.webp" alt="" /><span className="out">PacaChef</span></a>
             <a href="/paca-village/arcade/" target="_blank"><img loading="lazy" src="/portfolio/photos/arcade-house.webp" alt="" /><span className="out">The Arcade</span></a>
@@ -294,23 +315,46 @@ export default function Portfolio() {
             <div className="eyebrow">06 &nbsp; / &nbsp; About me</div>
             <h2>A little about me</h2>
             <p>What makes someone walk into a room full of strangers and leave with a team? I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. Now I get to explore that question at every hackathon I run.</p>
-            <p>I’m also firmly convinced that karaoke is the ultimate team-building activity. I bake Hong Kong egg tarts and look for neighborhood bakeries wherever I travel. Panchita, the little alpaca you’ve been following, keeps the maps.</p>
+            <p>My dog Stitch sometimes comes to AI Valley events. He’s convinced he’s the main attraction. On trips, I look for neighborhood bakeries and leave the maps to Panchita, the little alpaca you’ve been following.</p>
             <a className="link out" href="https://travel.courtneyko.com/" target="_blank">My travel journal</a>
           </div>
           <div className="album"><img loading="lazy" src="/portfolio/photos/profile.webp" alt="Courtney Ko" /><img loading="lazy" src="/portfolio/photos/macchupicchu.webp" alt="Courtney at Machu Picchu" /><img loading="lazy" src="/portfolio/photos/seoul.webp" alt="Courtney by the water in Seoul" /></div>
         </article>
-        <section id="contact">
-          <button id="postman" data-open="trail" aria-label="View your Panchita stamps"><span className="panchita"></span></button>
-          <h2>Let’s get people <em>together.</em></h2>
-          <p>I’m open to community and partnerships roles in AI. If you’re hiring or planning a workshop or hackathon, I’d love to hear from you.</p>
-          <div><a className="primary out" href="mailto:courtneythko@gmail.com">Email me</a>
-          <button className="link" data-open="letter">Write a postcard</button>
-          <a className="link out" href="/Courtney_Ko_Resume.pdf" target="_blank">Résumé</a></div>
-          <button className="address" id="copy-address" aria-label="Copy Courtney’s email address">
-            <span className="email-text">courtneythko@gmail.com</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h2"/></svg>
-            <span role="status"></span>
+        <section id="contact" aria-labelledby="postcard-title">
+          <button id="postman" data-open="trail" aria-labelledby="delivery-label" aria-haspopup="dialog">
+            <img loading="lazy" width="1240" height="827" src="/portfolio/assets/special-delivery.webp"
+              alt="Panchita carries a heart-sealed letter to a red mailbox by a San Francisco cable car." />
+            <span><span id="delivery-label">Open your stamp book</span> <span aria-hidden="true">↗</span></span>
           </button>
+          <aside className="note" aria-label="A postcard from Courtney">
+            <svg className="postmark" viewBox="0 0 200 116" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <defs>
+                <path id="postmark-arc" d="M109 58a38 38 0 0 1 76 0" />
+              </defs>
+              <path d="M3 43Q20 36 40 43T77 43T114 43M3 52Q20 45 40 52T77 52T114 52M3 61Q20 54 40 61T77 61T114 61M3 70Q20 63 40 70T77 70T114 70" />
+              <circle cx="147" cy="58" r="49" /><circle cx="147" cy="58" r="32" />
+              <g stroke="none" fill="currentColor" fontFamily="DM, sans-serif" fontSize="11" fontWeight="600" letterSpacing="1.1">
+                <text><textPath href="#postmark-arc" startOffset="50%" textAnchor="middle">SAN FRANCISCO</textPath></text>
+                <text x="147" y="101" textAnchor="middle">CA</text>
+              </g>
+              <path d="M122 65H172M135 71V45M159 71V45M123 61Q132 55 135 47Q147 73 159 47Q163 58 171 61M128 58V65M141 56V65M147 60V65M153 56V65M166 58V65M128 73Q132 70 138 73T148 73T158 73T168 73" />
+              <path fill="currentColor" d="M147 48C130 35 146 33 147 41C148 33 164 35 147 48Z" />
+            </svg>
+            <span className="eyebrow">From San Francisco</span>
+            <h2 id="postcard-title">Let’s keep <em>in touch.</em></h2>
+            <p>I’m open to community and partnerships roles in AI. If you’re bringing builders together, I’d love to hear what you’re planning.</p>
+            <span className="signature">Courtney <span>♡</span></span>
+            <div className="reply-actions">
+              <a className="primary out" href="mailto:courtneythko@gmail.com">Email me</a>
+              <button className="link" data-open="letter">Write a postcard</button>
+              <a className="link out" href="/Courtney_Ko_Resume.pdf" target="_blank">Résumé</a>
+            </div>
+            <button className="address" id="copy-address" aria-label="Copy Courtney’s email address">
+              <span className="email-text">courtneythko@gmail.com</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h2"/></svg>
+              <span role="status"></span>
+            </button>
+          </aside>
         </section>
       </main>
       <footer>
@@ -378,7 +422,7 @@ export default function Portfolio() {
         <img loading="lazy" src="/portfolio/photos/aivalley-founder-talk.webp" alt="Courtney speaking at Build What You Love" />
         <h3>Designing for two kinds of builders</h3>
         <p>More than 500 people registered for our hackathon for women and nonbinary builders. I had to give first-timers a way to start while protecting the time experienced teams needed to build.</p>
-        <h3>From workshop to demo</h3><p>I designed the program and coordinated sponsors and organizers. Builders could try a tool in a workshop, get help from a mentor, then demo a working prototype to founders and engineers. Our partners included Replit, Vercel, Daytona, and MiniMax.</p>
+        <h3>From workshop to demo</h3><p>I designed the program and coordinated sponsors and organizers. Builders could try a tool in a workshop, get help from a mentor, then demo a working prototype to founders and engineers. Replit, Vercel, Daytona, and MiniMax supported the event. One of the prizes was custom jewelry by Kyle Chan.</p>
         <a className="link out" target="_blank" href="https://www.aivalley.io/events/build-what-you-love-women-in-tech-hackathon">Read the original event brief</a>
         <p><a className="link out" target="_blank" href="https://aivalley.io/events">More AI Valley events</a></p>
       </dialog>

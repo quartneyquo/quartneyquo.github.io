@@ -1,6 +1,18 @@
 // A trail made of ordinary section links also works without a pointing device.
 const links = [...document.querySelectorAll('.track a')];
 const sections = links.map(a=>$(a.hash));
+// Only the painted details animate. Navigation and content are ready immediately.
+if ('IntersectionObserver' in window) {
+  const arrivals = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('in-view');
+      arrivals.unobserve(target);
+    }
+  }, {rootMargin:'0px 0px -12%'});
+  sections.forEach(section => arrivals.observe(section));
+  arrivals.observe($('.signature'));
+}
 const hiker = $('#hiker');
 const pathBar = $('.track');
 const book = $('#book');
@@ -70,6 +82,7 @@ function showStamps(){
   const count=collected.size;
 
   $('#score').textContent=count+'/'+stops.length;
+  $('#delivery-label').textContent=count===stops.length?'Personalize your postcard':'Open your stamp book';
   book.setAttribute('aria-label','Trail map, '+count+' of '+stops.length+' stamps collected');
   if(count<stops.length)$('#progress').textContent=count+' of '+stops.length+' stamps collected';
   pins.forEach((pin,i)=>{
@@ -237,31 +250,65 @@ hiker.onpointerup=()=>{
   else openBook();
 };
 
-// AI Valley. Support tapping and swiping without capturing vertical scrolling.
+// Keep the print, caption and filmstrip in sync for touch, mouse and keyboard.
 const captions=['Build What You Love','Builder conversations','Technical workshop','Builder lounge','In the audience'];
 const photoTap=$('#photo-next');
-let startTouch=null;
-photoTap.onclick=()=>$('.gallery [data-step="1"]').click();
-photoTap.ontouchstart=e=>{startTouch=e.touches[0]};
-photoTap.addEventListener('touchend',e=>{
-  if(!startTouch)return;
-  const dx=e.changedTouches[0].clientX-startTouch.clientX;
-  const dy=e.changedTouches[0].clientY-startTouch.clientY;
-  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){
-    e.preventDefault();
-    $('.gallery [data-step="'+(dx<0?1:-1)+'"]').click();
-  }
-  startTouch=null;
-},{passive:false});
-document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
-  $('#photo-next span').textContent=captions[current];
+const filmstrip=document.createElement('div');
+filmstrip.className='filmstrip';
+filmstrip.setAttribute('role','group');
+filmstrip.setAttribute('aria-label','Choose an AI Valley photo');
+const frames=photos.map(([file,description],i)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.setAttribute('aria-label',(i+1)+'. '+description);
+  button.setAttribute('aria-pressed',i===current);
+  const image=new Image();
+  image.alt='';
+  image.loading='lazy';
+  image.src='/portfolio/photos/'+file+'.webp';
+  button.append(image);
+  button.onclick=()=>{selectEventPhoto(i);markPrint()};
+  filmstrip.append(button);
+  return button;
+});
+$('.gallery').append(filmstrip);
+function markPrint(){
+  frames.forEach((button,i)=>button.setAttribute('aria-pressed',i===current));
+  photoTap.querySelector('span').textContent=captions[current];
   collect(0);
-}));
-$('[data-open="hackathon"]').addEventListener('click',()=>collect(0));
+}
+document.querySelectorAll('.gallery [data-step]').forEach(button=>button.addEventListener('click',markPrint));
+photoTap.onclick=()=>frames[(current+1)%photos.length].click();
+$('.gallery').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?frames.length-1:current+(e.key==='ArrowLeft'?-1:1);
+  selectEventPhoto(next);
+  markPrint();
+  if(filmstrip.contains(e.target))frames[current].focus({preventScroll:true});
+});
+function swipePhoto(surface,move){
+  let start;
+  surface.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  surface.addEventListener('touchcancel',()=>{start=null});
+  surface.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    const dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){
+      if(e.cancelable)e.preventDefault();
+      move(dx<0?1:-1);
+    }
+  },{passive:false});
+}
+swipePhoto(photoTap,step=>{selectEventPhoto(current+step);markPrint()});
+$('[data-open="hackathon"]')?.addEventListener('click',()=>collect(0));
 
 // Show the same batch size on both sides of the comparison.
 $('#requests').addEventListener('input',e=>{
   const n=Number(e.target.value);
+  $('.chart').style.setProperty('--batch', n / Number(e.target.max));
   $('#manual').textContent=n*2+' hours';
   $('#automatic').textContent=n===1?'30 minutes':n===2?'1 hour':n/2+' hours';
   e.target.setAttribute('aria-valuetext',n+(n===1?' order, ':' orders, ')+n*1.5+' hours saved');
@@ -372,24 +419,30 @@ houses.forEach((a,i)=>{
   };
 });
 
-// Turn the photo collage into a browsable album.
+// Keep the same captions on the prints and inside the album.
+const albumTitles=['Courtney Ko','Machu Picchu, Peru','Seoul, South Korea'];
 const album=[...document.querySelectorAll('.album img')];
 let page=0;
 function printPhoto(i){
   page=(i+album.length)%album.length;
-  $('#memory-title').textContent=['Courtney Ko','Machu Picchu, Peru','Seoul, South Korea'][page];
+  $('#memory-title').textContent=albumTitles[page];
   $('#print').src=album[page].src;
   $('#print').alt=album[page].alt;
   $('#memory .stops span').textContent=(page+1)+' of '+album.length;
 }
 album.forEach((img,i)=>{
   const btn=document.createElement('button');
-  btn.setAttribute('aria-label','View '+img.alt);
-  img.replaceWith(btn);btn.append(img);
+  btn.type='button';
+  btn.setAttribute('aria-label','View photo, '+albumTitles[i]);
+  btn.setAttribute('aria-haspopup','dialog');
+  const caption=document.createElement('span');
+  caption.textContent=albumTitles[i];
+  img.replaceWith(btn);btn.append(img,caption);
   btn.onclick=()=>{printPhoto(i);$('#memory').showModal();collect(5)};
 });
 $('#memory .stops button:first-child').onclick=()=>printPhoto(page-1);
 $('#memory .stops button:last-child').onclick=()=>printPhoto(page+1);
+swipePhoto($('#print'),step=>printPhoto(page+step));
 $('#memory').onkeydown=e=>{
   if(e.key==='ArrowLeft')printPhoto(page-1);
   if(e.key==='ArrowRight')printPhoto(page+1);
@@ -417,6 +470,7 @@ $('#copy-note').onclick=async()=>{
 };
 window.refreshStamps=showStamps;
 
+$('.cookie-link').onclick=()=>taste(1);
 $('#favorite').onclick=()=>{taste(1);$('#next-bake').focus({preventScroll:true});$('#next-bake').scrollIntoView({block:'nearest'})};
 $('#try-from-story').onclick=()=>{
   $('#planning').close();
