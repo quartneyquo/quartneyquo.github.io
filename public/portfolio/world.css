@@ -2,6 +2,57 @@
 :root { --paper:#fdf8f0; --rule:#71483b3d; --rose:#9e4642 }
 html { overflow-x:clip }
 body:after { opacity:.42 }
+
+/* Two watercolor washes, layered at different depths. Nothing underneath
+   waits for the reveal, even if the cloud image or JavaScript fails to load. */
+.cloud-reveal { display:none }
+@media screen and (prefers-reduced-motion:no-preference) {
+  .arriving .cloud-reveal {
+    display:block; position:fixed; inset:var(--safe-top) 0 0; z-index:5;
+    overflow:hidden; pointer-events:none; visibility:hidden;
+    animation:clear-sky 2.15s;
+  }
+  .cloud-reveal::before {
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(ellipse at 54% 54%,#fff5e5ed,#c2ddef 46%,#97bfdc);
+    opacity:0; animation:lift-mist .91s ease-in-out;
+  }
+  .cloud-reveal span {
+    position:absolute; left:0; width:var(--span); height:var(--height);
+    background:url(assets/bay-cloud.webp) left center/100% 100% no-repeat;
+    opacity:0; animation:part-clouds var(--time) cubic-bezier(.32,.06,.37,1) backwards;
+  }
+  .cloud-reveal :is(.cloud-high,.cloud-east,.cloud-low) { background-image:url(assets/bay-wisp.webp) }
+  .cloud-reveal :is(.cloud-far,.cloud-east,.cloud-near) {
+    left:auto; right:0; scale:-1 1;
+  }
+  .cloud-high { --span:72%; --height:65%; top:-42%; --rise:-19%; --time:1.75s }
+  .cloud-far  { --span:76%; --height:75%; top:-36%; --rise:-26%; --time:1.95s }
+  .cloud-west { --span:64%; --height:75%; top:-11%; --rise:-9%;  --time:1.63s }
+  .cloud-east { --span:74%; --height:80%; top:6%;   --rise:10%;  --time:1.92s }
+  .cloud-low  { --span:93%; --height:91%; top:35%;  --rise:19%;  --time:1.9s }
+  .cloud-near { --span:69%; --height:76%; top:59%;  --rise:24%;  --time:2.15s }
+  @media (max-aspect-ratio:1/1) {
+    .cloud-high { --span:132%; --height:49%; top:-23% }
+    .cloud-far  { --span:89%;  --height:40%; top:0% }
+    .cloud-west { --span:97%;  --height:45%; top:11% }
+    .cloud-east { --span:115%; --height:42%; top:29% }
+    .cloud-low  { --span:95%;  --height:47%; top:53% }
+    .cloud-near { --span:136%; --height:51%; top:65% }
+  }
+  .cloud-reveal::after {
+    content:""; position:absolute; inset:0 0 auto; height:min(3vh,var(--safe-top));
+    background:linear-gradient(var(--paper),transparent); opacity:0; animation:lift-mist 1.2s ease-in-out;
+  }
+}
+@keyframes clear-sky { from { visibility:visible } to { visibility:hidden } }
+@keyframes lift-mist { from { opacity:1 } to { opacity:0 } }
+@keyframes part-clouds {
+  from { opacity:1; transform:translate(0,0) }
+  30% { opacity:.88 }
+  to { opacity:0; transform:translate(-66%,var(--rise)) }
+}
+
 .hero {
   display:grid; grid-template-columns:42% 59%;
   align-items:center; padding:2.1% 0 1.9% .75%; min-height:0; isolation:isolate;

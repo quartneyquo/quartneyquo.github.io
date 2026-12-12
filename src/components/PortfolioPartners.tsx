@@ -1,4 +1,9 @@
 const events = {
+  rl: {
+    name: 'RL Christmas Party',
+    slug: 'the-rl-christmas-party',
+    partners: 'Inferact',
+  },
   hackathon: {
     name: 'Build What You Love',
     slug: 'build-what-you-love-women-in-tech-hackathon',
@@ -17,7 +22,7 @@ const events = {
   dumb: {
     name: 'The Dumb Hackathon',
     slug: 'the-dumb-hackathon',
-    partners: 'Google, ElevenLabs, Pebblebed, Morph, Toolhouse, Ministry of Programming, Vapi and A1Base',
+    partners: 'ElevenLabs, Pebblebed, Morph, Toolhouse, Ministry of Programming, Vapi and A1Base',
   },
   boutique: {
     name: 'Build Boutique',
@@ -42,7 +47,7 @@ const events = {
 };
 
 const marks: [string, string, (keyof typeof events)?][] = [
-  ['google', 'Google', 'dumb'],
+  ['inferact', 'Inferact', 'rl'],
   ['vercel', 'Vercel', 'hackathon'],
   ['replit', 'Replit', 'hackathon'],
   ['elevenlabs', 'ElevenLabs', 'dumb'],

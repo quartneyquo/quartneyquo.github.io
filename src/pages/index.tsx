@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import PortfolioPartners from '@/components/PortfolioPartners';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
@@ -11,6 +11,37 @@ function portfolioAsset(file: string) {
   return '/portfolio/' + file + (assetVersion ? '?v=' + assetVersion : '');
 }
 const description = 'Courtney Ko leads AI Valley’s community and partnerships in San Francisco. Explore her events, work at NVIDIA, travel startup Pearle, and bake shop.';
+
+// Start with the first paint, then retire the clouds for the rest of this visit.
+function CloudReveal() {
+  const [cleared, setCleared] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (cleared) {
+      root.classList.remove('arriving');
+      return;
+    }
+    const clear = () => setCleared(true);
+    if (!root.classList.contains('arriving') || scrollY || location.hash) {
+      clear();
+      return;
+    }
+    const events = ['pointerdown', 'keydown', 'scroll', 'hashchange', 'pagehide'];
+    events.forEach(event => window.addEventListener(event, clear));
+    return () => events.forEach(event => window.removeEventListener(event, clear));
+  }, [cleared]);
+
+  if (cleared) return null;
+  return (
+    <div className="cloud-reveal" aria-hidden="true" onAnimationEnd={event => {
+      if (event.target === event.currentTarget) setCleared(true);
+    }}>
+      <span className="cloud-high" /><span className="cloud-far" />
+      <span className="cloud-west" /><span className="cloud-east" />
+      <span className="cloud-low" /><span className="cloud-near" />
+    </div>
+  );
+}
 
 // This page has its own document styles, separate from the village and other App Router pages.
 export default function Portfolio() {
@@ -53,6 +84,15 @@ export default function Portfolio() {
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="Courtney Ko, AI partnerships and community. Panchita in a watercolor of San Francisco Bay, the Golden Gate Bridge and a little pink bakery." />
         <meta name="twitter:card" content="summary_large_image" />
+        {/* Decide before first paint. The browser may resolve :target a frame later. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          if (!location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+              performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+            document.documentElement.classList.add('arriving');
+          }
+        ` }} />
+        <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/portfolio/assets/bay-cloud.webp" />
+        <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/portfolio/assets/bay-wisp.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/courtney-lettering.svg" />
         <link rel="preload" as="image" href="/portfolio/assets/sketchbook-bay.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
@@ -62,6 +102,7 @@ export default function Portfolio() {
           <link key={name} rel="stylesheet" href={portfolioAsset(name + '.css')} />
         ))}
       </Head>
+      <CloudReveal />
       <a className="skip" href="#main">Skip to content</a>
       <header>
         <a className="brand" href="#top" aria-label="Courtney Ko, back to top"><img src="/portfolio/assets/courtney-lettering.svg" width="1400" height="300" alt="Courtney Ko" /></a>
