@@ -173,7 +173,7 @@ body:has(dialog[open]) .hero *{animation-play-state:paused}
  .hero .scene{margin-bottom:36px}
  .scene .motion-buttons{top:96%}
 }
-.gallery img[src$="aivalley-founder-talk.jpg"]{object-position:65% 30%}
+.gallery img[src$="aivalley-founder-talk.webp"]{object-position:65% 30%}
 @media(max-width:740px){
  #photo-next span{font-size:13px;max-width:46%}
 }

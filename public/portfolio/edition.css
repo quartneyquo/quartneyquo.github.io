@@ -1,0 +1,260 @@
+/* A small type family for the travel journal, separate from the drawn wordmark. */
+@font-face {
+  font-family: Newsreader;
+  src: url(assets/newsreader-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  src: url(assets/newsreader-latin-400-italic.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --serif: Newsreader, Georgia, serif;
+  --rule: #69374440;
+  --rose: #9b3848;
+}
+body { font-size:clamp(17px,1.35vw,22px); line-height:1.5 }
+header, #journey { isolation:isolate }
+h2, .stats strong { letter-spacing:-.045em }
+h2 { margin:.3em 0 .16em }
+a.primary, button.primary { padding:.76em 1.28em }
+nav .primary { padding:.62em 1.32em }
+.link { padding-block:.18em; border-width:1px; font-weight:500; font-size:.91em }
+.link.out::after { display:inline-block; margin-left:.42em; transition:transform .2s }
+.link.out:hover::after { transform:translate(2px,-2px) }
+.skip:focus { position:fixed; top:calc(var(--safe-top) + 10px); padding:.5em }
+:where(button,a,input,select,textarea) { scroll-margin-block:calc(var(--journey) + 15px) 25px }
+
+/* A greeting, an invitation to read, and a second route through the map. */
+.hero { padding-block:3% 3.65% }
+.hero .intro { display:flex; width:fit-content; gap:.7em; align-items:center; font-weight:600; line-height:1.3 }
+.intro img {
+  width:clamp(46px,3.8vw,64px); height:auto; aspect-ratio:1; object-fit:cover; object-position:center 23%;
+  border-radius:50%; padding:3px; background:#fffaf1; box-shadow:0 0 0 1px #66364636,0 3px 6px #471a3214;
+}
+.intro .eyebrow { display:block; margin-top:.32em; font-size:clamp(10px,.76vw,13px); letter-spacing:.145em }
+.hero h1 { font-size:min(5.02vw,82px); margin:.38em 0 .28em; line-height:.99; letter-spacing:-.053em }
+.hero h1 em, #contact em { color:var(--rose) }
+.love { display:inline; width:.74em; margin-left:.12em; color:#cd654b; transform:rotate(-7deg); vertical-align:baseline }
+.hero p { max-width:min(35.6vw,550px); margin:0 0 1.28em }
+.hero p a, .hero p b { white-space:nowrap }
+.hero p a { font-size:inherit; font-weight:600; text-decoration:underline 1px #9e6957; text-underline-offset:.19em }
+.actions, .explore, .actions .primary { display:flex; align-items:center; justify-content:flex-start }
+.actions { gap:clamp(14px,1.75vw,30px); pointer-events:auto; width:fit-content }
+.actions .primary, .actions .explore { gap:.48em; font-size:clamp(15px,1.16vw,19px); font-weight:500; min-height:44px }
+.explore svg { width:1.35em; transition:transform .25s }
+.explore:hover svg { transform:rotate(-9deg) }
+.hero .scene { width:62%; right:-3.2% }
+.hero .scene .motion-buttons { left:auto; right:5%; top:86% }
+#pause { width:40px; background:#fcf5eeaf; border-color:#6f314458 }
+#pause:hover { background:#fffaf6 }
+#book { font-size:.9em }
+#stamp-note { background:#fffbf4; color:#3d5933; border:1px solid #a2af91 }
+#stamp-note:hover { color:var(--ink) }
+@media(min-width:741px) {
+  #journey { background:var(--paper) }
+  #book { margin-left:1%; padding-inline:2.65%; position:relative }
+  #book::before { content:""; position:absolute; left:0; top:22%; height:56%; border-left:1px solid var(--rule) }
+  .track a { padding-bottom:9px }
+}
+@media(min-width:741px) and (max-width:1070px) {
+  .hero h1 { font-size:5.24vw }
+  .actions { gap:13px }
+  .actions .primary,.actions .explore { font-size:14px }
+  .actions .primary { padding-inline:1em }
+  .hero .scene { width:60% }
+}
+
+/* Selected work */
+article, article.reverse { padding-block:5.2%; gap:5% }
+article { grid-template-columns:53% 1fr }
+article.reverse { grid-template-columns:1fr 53% }
+.copy p { max-width:39ch; margin:0 }
+.copy .eyebrow, .bakery-story .eyebrow, #village>.eyebrow { font-size:clamp(12px,.93vw,16px) }
+.stats { gap:0; margin:1.4em 0 1.35em; line-height:1.3 }
+.stats div+div { margin-left:7%; padding-left:7%; border-left:1px solid var(--rule) }
+.stats strong, #pearle .stats strong { font-size:clamp(36px,3.45vw,57px); margin:0 0 .08em; color:var(--rose); line-height:1.07 }
+.gallery, .comparison, .pearle-stage { border-radius:14px }
+#photo-next { background:linear-gradient(transparent 62%,#1a091497) }
+#photo-next span { bottom:6%; left:5% }
+.controls { bottom:4%; right:4% }
+.controls button { width:44px; height:44px }
+.controls small { font-variant-numeric:tabular-nums }
+.partners { border-top:1px dashed var(--rule); padding-block:2.5% }
+.partners img { opacity:.7 }
+.comparison {
+  background:linear-gradient(#e3ebd3c2,#e9ecd8cc),repeating-linear-gradient(#537e531f 0 1px,transparent 1px 24px),
+    repeating-linear-gradient(90deg,#537e531f 0 1px,transparent 1px 24px),#faf8e6;
+}
+.chart { width:79%; font-size:clamp(15px,1.23vw,20px); padding:7% 0 }
+.chart .eyebrow { font-size:.73em }
+.chart label { display:block; font-size:1em; margin:.95em 0 1.4em }
+#saved { display:block; font:400 clamp(36px,3.8vw,62px)/1.1 var(--serif); letter-spacing:-.05em }
+.chart .bar { height:1em; background:#a2b888; border-radius:4px }
+.chart .fast { background:#305c3c; margin-bottom:1.55em }
+.scale { display:flex; justify-content:space-between; font-weight:500; font-size:.83em }
+#requests { margin:0; height:40px; accent-color:#305c3c; display:block }
+#city { color:inherit; font:inherit; letter-spacing:inherit; border:none; border-bottom:1px dashed; background:transparent; max-width:100%; cursor:pointer }
+#city option { font:16px DM,sans-serif }
+.day-actions { display:flex; justify-content:space-between; align-items:center; gap:1em }
+#sample, .day-actions .link { min-width:0 }
+#try-trip { bottom:6%; font-size:.9em }
+.pearle-stage { overflow:hidden }
+.product img { left:8%; width:62% }
+.product img+img { left:68%; top:13%; width:22% }
+
+/* The bakery counter and travel album */
+#bakes { padding:5.5% 2%; background:radial-gradient(ellipse at 78% 52%,#efc4ac77,transparent 53%) }
+.counter {
+  padding:5% 4% 6%; border-radius:22px; background:#fff8eae0;
+  border:1px solid #aa514a80; outline:1px dashed #aa514a70; outline-offset:-8px;
+  box-shadow:0 10px 24px #7031230f;
+}
+.menu-title { display:block; font-size:clamp(11px,.84vw,14px); color:var(--rose) }
+.baker-mark { top:-4%; right:-4%; width:29%; filter:drop-shadow(0 4px 3px #8b322211) }
+#next-bake { width:40%; margin-block:1% }
+#flavor { letter-spacing:-.04em; margin:.2em 0 0 }
+#taste { margin:.35em 0 1.35em }
+.bake-options button { border-style:dashed; background:#fffcf7 }
+.bake-options button[aria-pressed=true] { background:#f6dfca; outline:1.5px solid var(--rose) }
+#about .album { gap:10px; border:10px solid #fffdf6; box-shadow:0 1px 3px #45131e24,0 8px 18px #45131e0e; transform:rotate(1.5deg); overflow:visible; margin:1.5% }
+#about .album::before {
+  content:""; position:absolute; left:35%; width:30%; height:6.5%; top:-5%; transform:rotate(-4deg); z-index:1;
+  background:repeating-linear-gradient(110deg,#93664413 0 1px,transparent 1px 5px),#f1d9aace;
+  clip-path:polygon(0% 0%,100% 0%,98% 23%,100% 42%,98% 66%,100% 100%,0 100%,1% 74%,0 45%,2% 23%); pointer-events:none;
+}
+#about .copy p { margin-bottom:1.05em }
+#contact { padding-block:4.6% 6%; background:radial-gradient(ellipse at 50% 56%,#f6e1cf91,transparent 66%) }
+#postman .panchita { width:1.75em }
+#contact h2 { margin-top:.22em }
+.address { display:inline-flex; position:relative; align-items:center; gap:.45em; margin-top:1.75em; font-size:max(.85em,16px); padding-block:6px }
+.address [role=status] { position:absolute; width:100%; top:100%; font-size:.9em; color:#375533 }
+
+/* Field notes and the stamps earned along the way. */
+dialog { max-height:calc(92dvh - var(--safe-top)); padding:clamp(24px,3.6vw,54px) }
+dialog .close { box-shadow:0 2px 10px #45131e0d }
+dialog img { border-radius:6px }
+dialog h3 { letter-spacing:-.025em }
+#trail { width:min(94vw,840px); padding:clamp(20px,3vw,40px) }
+#trail h2 { margin:.36em 0 .16em }
+#trail .directions { font-size:.88em; text-wrap:pretty }
+#collection { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2%; margin:1em 0 }
+#collection a {
+  position:relative; text-align:center; font-size:clamp(13px,1.15vw,16px); font-weight:500;
+  border:1px dashed #8c716b85; padding:6px 2px; border-radius:6px; color:#664d54;
+}
+#collection img { width:78%; height:auto; aspect-ratio:1; object-fit:contain; margin:auto; opacity:.48; filter:grayscale(.9) }
+#collection a:hover { transform:translateY(-3px); color:var(--rose); border-color:var(--rose) }
+#collection .stamped {
+  background:#fffcef; color:var(--ink); filter:drop-shadow(0 1px 2px #642b1d20);
+  border:1px solid transparent; outline:1px solid #995c463d; outline-offset:-6px; padding-bottom:9px;
+  mask:radial-gradient(circle at center,#0000 1.6px,#000 1.9px) -4px -4px / 8px 8px round,linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+  mask-composite:add;
+}
+#collection .stamped img, #collection a:hover img { opacity:1;filter:none }
+#collection .stamped::after {
+  content:'✓'; position:absolute; right:-2px; top:-2px; color:white; background:#42613e;
+  width:1.52em; line-height:1.52; border-radius:50%; border:2px solid var(--paper);
+}
+#collection .stamped:nth-child(odd) { transform:rotate(-2deg) }
+#collection .stamped:nth-child(even) { transform:rotate(2deg) }
+#trail .map { width:min(100%,575px); margin:.75em auto }
+#trail .stops { max-width:550px; margin:auto }
+#trail .stops button { font-size:22px; background:#fffaf2; color:var(--ink) }
+#trail .stops button:hover { background:var(--ink); color:white }
+#souvenir { margin-top:.7em; border-block:1px solid var(--rule); padding:1em 0 }
+#souvenir img { width:min(94%,460px); margin-bottom:.8em }
+.card-actions { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.8em; font-size:max(16px,.9em) }
+#guest { border:none; border-bottom:1px solid var(--rule); font:inherit; color:var(--ink); width:10em; background:transparent; padding:.45em; border-radius:0; margin:0 }
+#trail:has(#souvenir:not([hidden])) .directions { display:none }
+@media(min-width:741px) and (max-width:1070px) {
+  article, article.reverse { grid-template-columns:49% 1fr; gap:4% }
+  .stats strong, #pearle .stats strong { font-size:3.85vw }
+  .stats div+div { margin-left:5%; padding-left:5% }
+  .chart { width:85% }
+  .gallery img { object-position:64% 50% }
+  #photo-next span { left:4%; max-width:44% }
+}
+@media(max-width:740px) {
+  header #book { padding-right:18px; font-size:14px }
+  nav a.primary { padding:.72em 1.28em }
+  .hero { padding:26px 0 16px }
+  .hero .intro { font-size:16px }
+  .intro img { width:43px }
+  .intro .eyebrow { font-size:10px }
+  .hero h1 { font-size:min(11.85vw,77px); margin:.44em 0 .34em; line-height:1 }
+  .hero p { max-width:39ch; margin-bottom:1.05em }
+  .actions { gap:min(5%,25px); width:100% }
+  .actions .primary,.actions .explore { font-size:clamp(14px,3.95vw,18px); white-space:nowrap }
+  .actions .primary { padding:.74em 1.07em }
+  .hero .scene { width:106%; margin:21px -3% 15px; right:auto }
+  .hero .scene .motion-buttons { right:2%; top:84% }
+  #pause { width:38px }
+  article, article.reverse { gap:20px; padding:36px 0 }
+  article .copy { display:contents }
+  article .copy .eyebrow { order:-2; margin-bottom:-5px; font-size:11px }
+  article .copy h2 { order:-1; margin:0 0 -.22em; font-size:clamp(42px,11vw,64px) }
+  .copy p, .stats, .copy .link { order:1; align-self:flex-start }
+  .copy p { max-width:unset }
+  #about .copy p { margin:0 }
+  .stats { width:100%; margin:.32em 0 0 }
+  .stats strong, #pearle .stats strong { font-size:clamp(32px,9.6vw,55px) }
+  .stats div+div { padding-left:6%; margin-left:6% }
+  .link { font-size:16px }
+  .gallery { aspect-ratio:1.4 }
+  .controls button { width:41px; height:41px }
+  #photo-next span { bottom:7%; left:4%; line-height:1.2 }
+  .partners { gap:5px 12px; padding-block:20px }
+  .partners .eyebrow { font-size:11px; margin-bottom:8px }
+  .partners img { height:20px }
+  .chart { width:85%; padding:8% 0 4% }
+  #saved { font-size:clamp(34px,8.8vw,52px) }
+  .chart label { margin:.85em 0 1em }
+  .chart .bar { height:.82em }
+  #try-trip { bottom:5%; font-size:15px }
+  #bakes { padding:36px 0; gap:28px }
+  #bakes .primary { font-size:15px }
+  .bakery-story .eyebrow,#village>.eyebrow { font-size:11px }
+  .counter { padding:24px 5% 26px }
+  .baker-mark { width:27%; right:-2% }
+  #taste { min-height:2.9em; margin:.3em auto .75em; max-width:29ch }
+  #contact { padding:36px 0 54px }
+  #contact h2 { font-size:clamp(40px,10.6vw,59px); text-wrap:balance }
+  #contact div { gap:1em; margin-top:1em }
+  #contact div .primary { width:min(100%,300px); margin-inline:10% }
+  #contact div .link { font-size:15px }
+  .address { margin-top:1em }
+  #collection { gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:12px }
+  #collection img { width:clamp(42px,12.7vw,64px) }
+  #trail h2 { font-size:clamp(29px,7.8vw,40px) }
+  #trail .close { font-size:20px; margin:-6px -6px 0 0 }
+  .card-actions { font-size:16px }
+  .card-actions label { font-size:16px; display:grid; text-align:left; gap:6px; width:100% }
+  .card-actions .primary { width:100% }
+  #guest { background:#fffcf7; border:1px solid var(--rule); border-radius:7px; width:100%; font-size:16px; padding:.58em .75em }
+  #guest:focus-visible, #city:focus-visible { outline:2px solid var(--rose); outline-offset:2px }
+}
+@media(max-width:365px) {
+  .actions { gap:12px }
+  .actions .primary { padding-inline:.9em }
+  .actions .explore,.actions .primary { font-size:13.5px; gap:.33em }
+  #bakes .primary { padding-inline:1em }
+  #contact div { gap:.8em }
+  #contact div .link { font-size:14px }
+  #photo-next span { max-width:42% }
+  #collection { gap:7px }
+  #trail>.eyebrow { letter-spacing:.1em; font-size:10px }
+  #trail { padding:16px }
+  .stats div+div { margin-left:4.5%; padding-left:4.5% }
+}
+
+@keyframes draw-heart {
+  from { stroke-dashoffset:240 }
+  to { stroke-dashoffset:0 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.still) .love path { stroke-dasharray:240; animation:draw-heart 1.15s .4s ease-out backwards }
+  body:not(.still) .love path+path { animation-delay:.98s }
+}

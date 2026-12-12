@@ -27,14 +27,14 @@ document.querySelectorAll('[data-step]').forEach(button => {
   button.onclick = () => {
     current = (current + Number(button.dataset.step) + photos.length) % photos.length;
     const [file, description] = photos[current];
-    $('#event').src = '/' + file + '.jpg';
+    $('#event').src = '/portfolio/photos/' + file + '.webp';
     $('#event').alt = description;
     $('#count').textContent = (current+1) + ' / ' + photos.length;
   };
 });
 $('#requests').oninput = event => {
   const total = Number(event.target.value);
-  $('#total').textContent = total + (total === 1 ? ' request' : ' requests');
+  $('#total').textContent = total + (total === 1 ? ' order' : ' orders');
   $('#saved').textContent = total * 1.5 + ' hours saved';
 };
 
@@ -72,6 +72,7 @@ pins.forEach((button,i) => button.onclick = () => choose(i));
 $('#next').onclick = () => choose(stopIndex + 1);
 $('#prev').onclick = () => choose(stopIndex - 1);
 $('#trail').onkeydown = event => {
+  if (event.target.matches('input')) return;
   if (event.key === 'ArrowRight') choose(stopIndex + 1);
   if (event.key === 'ArrowLeft') choose(stopIndex - 1);
 };

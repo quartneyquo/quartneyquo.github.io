@@ -51,15 +51,31 @@ links.forEach((a,i)=>{
   icon.setAttribute('aria-hidden','true');
   a.prepend(icon);
 });
+// Link each impression to its section. Visiting the section earns the stamp.
+const impressions=pins.map((pin,i)=>{
+  const link=document.createElement('a');
+  const illustration=document.createElement('img');
+  illustration.src='/portfolio/assets/stop-'+(i+1)+'.webp';
+  illustration.alt='';
+  link.href='#'+stops[i];
+  link.append(illustration,links[i].textContent);
+  link.onclick=()=>trail.close();
+  $('#collection').append(link);
+  return link;
+});
 function showStamps(){
   const count=collected.size;
 
   $('#score').textContent=count+'/'+stops.length;
   book.setAttribute('aria-label','Trail map, '+count+' of '+stops.length+' stamps collected');
-  $('#progress').textContent=count===stops.length?'All six stamps! Enjoy your San Francisco postcard.':count+' of '+stops.length+' stamps collected';
+  if(count<stops.length)$('#progress').textContent=count+' of '+stops.length+' stamps collected';
   pins.forEach((pin,i)=>{
     pin.classList.toggle('stamped',collected.has(i));
     links[i].classList.toggle('stamped',collected.has(i));
+    const stamp=impressions[i];
+    stamp.classList.toggle('stamped',collected.has(i));
+    stamp.setAttribute('aria-label','Visit '+pin.getAttribute('aria-label')+
+      (collected.has(i)?', stamp collected':', stamp missing'));
   });
   if (count===stops.length && window.checkCollection) checkCollection();
   $('#hint').textContent=collected.has(stopIndex)?'Stamp collected · '+pins[stopIndex].getAttribute('aria-label'):hints[stopIndex];
@@ -144,7 +160,7 @@ function syncTrack(){
   const bounds=sections.map(section=>section.getBoundingClientRect());
   // On tall phones, a glimpse of the next project can otherwise
   // award its stamp while the visitor is still reading the previous one.
-  if(!trail.open && innerHeight>height){
+  if(scrollY>0 && !trail.open && innerHeight>height){
     for(let i=0;i<stops.length;i++){
       if(collected.has(i))continue;
       const rect=bounds[i];
@@ -245,7 +261,7 @@ $('#requests').addEventListener('input',e=>{
   const n=Number(e.target.value);
   $('#manual').textContent=n*2+' hours';
   $('#automatic').textContent=n===1?'30 minutes':n===2?'1 hour':n/2+' hours';
-  e.target.setAttribute('aria-valuetext',n+' requests, '+n*1.5+' hours saved');
+  e.target.setAttribute('aria-valuetext',n+(n===1?' order, ':' orders, ')+n*1.5+' hours saved');
   collect(1);
 });
 
@@ -264,6 +280,7 @@ const days=[
 let theme=0,alternate=false;
 const themes=[...document.querySelectorAll('#themes button')];
 function renderDay(){
+  $('#copy-day').textContent='Copy day';
   const day=days[$('#city').selectedIndex][theme];
   themes.forEach((b,i)=>b.setAttribute('aria-pressed',i===theme));
   $('#plan').replaceChildren(...[0,alternate?2:1,3].map((i,k)=>{
@@ -282,6 +299,21 @@ $('#back-product').onclick=()=>{
 };
 $('#city').onchange=()=>{alternate=false;renderDay()};
 themes.forEach((b,i)=>b.onclick=()=>{theme=i;alternate=false;renderDay()});
+$('#calculate').onclick=()=>{
+  $('#workflow').close();
+  $('#requests').focus({preventScroll:true});
+  $('.comparison').scrollIntoView({block:'center'});
+};
+$('#copy-day').onclick=async()=>{
+  const plan=[...$('#plan').children].map(item=>item.firstElementChild.textContent+' · '+item.lastChild.textContent);
+  try{
+    await navigator.clipboard.writeText(['One day in '+$('#city').value,...plan].join('\n'));
+    $('#copy-day').textContent='Copied ✓';
+  }catch{
+    window.getSelection().selectAllChildren($('#plan'));
+    $('#copy-day').textContent='Select Copy';
+  }
+};
 $('#swap').onclick=()=>{alternate=!alternate;renderDay()};
 
 // Browse the illustrated bakery counter. Actual quotes stay on the bakery site.
@@ -408,6 +440,25 @@ for(const [logo,slug] of programs){
 }
 
 // Only hand the draft to the visitor's email app when they choose to open it.
+const address=$('#copy-address');
+let addressTimer;
+address.onclick=async()=>{
+  const feedback=address.querySelector('[role=status]');
+  const email=address.querySelector('.email-text');
+  try{
+    await navigator.clipboard.writeText(email.textContent);
+    feedback.textContent='Copied ✓';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents(email);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    feedback.textContent='Select Copy';
+  }
+  clearTimeout(addressTimer);
+  addressTimer=setTimeout(()=>{feedback.textContent=''},2600);
+};
+
 const emailNote=$('#email-note');
 const recipient=emailNote.href;
 function syncEmailDraft(){

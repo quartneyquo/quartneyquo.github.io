@@ -1,5 +1,5 @@
 // All artwork is same-origin. The souvenir is drawn locally, without tracking.
-function paintPostcard(ctx, images) {
+function paintPostcard(ctx, images, guest) {
   const [city,panchita,mascot,lettering,...stamps]=images;
   ctx.fillStyle='#fff8ed';
   ctx.fillRect(0,0,1500,1000);
@@ -7,7 +7,7 @@ function paintPostcard(ctx, images) {
   ctx.strokeRect(25,25,1450,950);
   ctx.fillStyle='#471a32';
   ctx.font='italic 54px Georgia, serif';
-  ctx.fillText('Greetings from',81,110);
+  ctx.fillText(guest ? guest + ', greetings from' : 'Greetings from',81,110,1040);
   ctx.font='84px Georgia, serif';
   ctx.fillText('San Francisco',76,191);
   ctx.drawImage(city,95,213,1310,595);
@@ -30,7 +30,7 @@ function paintPostcard(ctx, images) {
     ctx.restore();
   });
 }
-let keepsakeURL;
+let keepsakeReady;
 async function makeKeepsake(){
   const items=['san-francisco.webp','panchita.webp','courtney-ko.webp','courtney-lettering.svg',
     ...stops.map((_,i)=>'stop-'+(i+1)+'.webp')];
@@ -38,8 +38,20 @@ async function makeKeepsake(){
     const image=new Image();image.src='/portfolio/assets/'+item;await image.decode();return image;
   }));
   const card=document.createElement('canvas');card.width=1500;card.height=1000;
-  paintPostcard(card.getContext('2d'),images);
-  return card.toDataURL('image/png');
+  // Keep the dedication on the visitor's device and out of the URL.
+  const guest=$('#guest');
+  function render(){
+    paintPostcard(card.getContext('2d'),images,guest.value.trim());
+    const url=card.toDataURL('image/png');
+    $('#souvenir img').src=url;
+    $('#souvenir a').href=url;
+  }
+  let pending;
+  guest.addEventListener('input',()=>{
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(render);
+  });
+  render();
 }
 function checkCollection(){
   if(collected.size!==stops.length)return;
@@ -47,14 +59,12 @@ function checkCollection(){
   book.querySelector('span').textContent='Postcard';
   book.setAttribute('aria-label','All six stamps collected. Open your souvenir postcard.');
   $('#progress').textContent='All six stamps! Your San Francisco postcard is ready.';
-  if(!keepsakeURL){
-    keepsakeURL=makeKeepsake().then(url=>{
-      $('#souvenir img').src=url;
-      $('#souvenir a').href=url;
+  if(!keepsakeReady){
+    keepsakeReady=makeKeepsake().then(()=>{
       $('#souvenir').hidden=false;
     }).catch(()=>{
       $('#progress').textContent='All six stamps! Thanks for exploring my world.';
-      keepsakeURL=null;
+      keepsakeReady=null;
     });
   }
 }
