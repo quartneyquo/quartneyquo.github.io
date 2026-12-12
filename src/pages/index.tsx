@@ -130,16 +130,13 @@ export default function Portfolio() {
               </svg>
             </h1>
             <p>I lead community and partnerships at <a href="#ai-valley">AI Valley</a>. We’ve hosted <b>70+ events</b> for <b>15,000+ builders.</b></p>
-            <div className="actions">
-              <button className="explore primary" data-open="trail">
-                <svg viewBox="0 0 28 26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-                  <path d="m2 6 8-3 8 3 8-3v17l-8 3-8-3-8 3ZM10 3v17m8-14v17"/>
-                  <path d="M5 17C12 3 15 25 23 8" strokeDasharray="2.4 2" stroke="currentColor"/>
-                </svg>
-                Explore with Panchita
-              </button>
-              <a className="work-link" href="#work">See my work <span aria-hidden="true">↓</span></a>
-            </div>
+            <a className="primary work-link" href="#work">
+              See my work
+              <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 3Q14 4 13 19M6 13Q10 16 13 19L19 12" />
+              </svg>
+            </a>
           </div>
           <div className="scene">
             <img className="panorama" src="/portfolio/assets/sketchbook-bay.webp" fetchPriority="high"
@@ -156,7 +153,8 @@ export default function Portfolio() {
               </g>
               <path strokeWidth="1.85" d="M165 50Q193 48 197 7M186 17L197 6L203 20" />
             </svg>
-            <button className="guide" data-open="trail" aria-label="Follow Panchita on the trail"></button>
+            <button className="guide" data-open="trail" aria-haspopup="dialog"
+              aria-label="Open Panchita’s trail and stamp book" title="Open Panchita’s stamp book"></button>
             <a className="place hall" href="#ai-valley" aria-label="Explore AI Valley"><span>AI Valley</span></a>
             <a className="place shop" href="#bakes" aria-label="Explore Bakes by Paca"><span>Bakes by Paca</span></a>
             <a className="place shore" href="#pearle" aria-label="Explore Pearle"><span>Pearle</span></a>
@@ -187,7 +185,7 @@ export default function Portfolio() {
             <a href="#ai-valley">AI Valley</a><a href="#nvidia">NVIDIA</a><a href="#pearle">Pearle</a><a href="#bakes" aria-label="Bakes by Paca">Bakes</a><a href="#village">Village</a><a href="#about">About</a><a href="#contact">Contact</a>
             <button id="hiker" aria-label="Panchita. Drag along the trail, use arrow keys, or press to open the map." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="Drag me or tap for the map"></button>
           </div>
-          <button id="book" data-open="trail" aria-label="Open trail map and stamp book">
+          <button id="book" data-open="trail" aria-haspopup="dialog" aria-label="Open trail map and stamp book" title="Open stamp book">
             <svg viewBox="0 0 50 50" aria-hidden="true"><rect x="8" y="4" width="34" height="43" rx="4" fill="#793749"/><path stroke="#ffe6ab" d="M14 5V46M20 37H36M20 40H31"/><g fill="none" stroke="#ffe6ab" strokeWidth="1.4"><circle cx="28" cy="22" r="10"/><ellipse cx="28" cy="22" rx="4" ry="10"/><path d="M18 22H38M20 17H36M20 27H36"/></g></svg>
             <span>Stamps</span> <b id="score" aria-live="polite">0/6</b>
           </button>
@@ -337,7 +335,7 @@ export default function Portfolio() {
       <dialog id="trail" aria-labelledby="trail-title">
         <button className="close" aria-label="Close trail">×</button>
         <div className="eyebrow">San Francisco &nbsp; / &nbsp; Stamp book</div>
-        <h2 id="trail-title">Explore with Panchita</h2>
+        <h2 id="trail-title">Panchita’s trail</h2>
         <p className="directions">Scroll to collect stamps, or pick a stop below. All six unlock a San Francisco postcard.</p>
         <div id="progress" aria-live="polite"></div>
         <div id="souvenir" hidden>

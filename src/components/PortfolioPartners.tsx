@@ -1,49 +1,13 @@
+import { useState, type CSSProperties } from 'react';
+
 const events = {
-  rl: {
-    name: 'RL Christmas Party',
-    slug: 'the-rl-christmas-party',
-    partners: 'Inferact',
-  },
-  hackathon: {
-    name: 'Build What You Love',
-    slug: 'build-what-you-love-women-in-tech-hackathon',
-    partners: 'Replit, Vercel, Daytona, MiniMax and BEM',
-  },
-  clinic: {
-    name: 'Fix My Agent',
-    slug: 'fix-my-agent-an-ai-agent-clinic',
-    partners: 'PostHog, GMI Cloud, MCPJam, Arcade.dev and CodeRabbit',
-  },
-  dogathon: {
-    name: 'Dogathon',
-    slug: 'ai-valley-x-pet-zen-dog-a-thon',
-    partners: 'Pet Zen, Arcade.dev, Morgan Stanley, Emergent and Copper’s Dream',
-  },
-  dumb: {
-    name: 'The Dumb Hackathon',
-    slug: 'the-dumb-hackathon',
-    partners: 'ElevenLabs, Pebblebed, Morph, Toolhouse, Ministry of Programming, Vapi and A1Base',
-  },
-  boutique: {
-    name: 'Build Boutique',
-    slug: 'build-boutique-base44-nov-12',
-    partners: 'Base44 and Runware',
-  },
-  berlin: {
-    name: 'From Prompt to Premiere',
-    slug: 'bay-meets-berlin-ai-builders-after-hours',
-    partners: 'GMI Cloud, Tavily, radia and Female Founders Berlin',
-  },
-  forward: {
-    name: 'Move It Forward',
-    slug: 'move-it-forward-workato-ai-valley',
-    partners: 'Workato',
-  },
-  stanford: {
-    name: 'Inside IFM’s Foundation Model Stack',
-    slug: 'inside-ifm-s-foundation-model-stack-stanford',
-    partners: 'Stanford SESE',
-  },
+  rl: ['RL Christmas Party', 'the-rl-christmas-party'],
+  hackathon: ['Build What You Love', 'build-what-you-love-women-in-tech-hackathon'],
+  clinic: ['Fix My Agent', 'fix-my-agent-an-ai-agent-clinic'],
+  dogathon: ['Dogathon', 'ai-valley-x-pet-zen-dog-a-thon'],
+  dumb: ['The Dumb Hackathon', 'the-dumb-hackathon'],
+  berlin: ['From Prompt to Premiere', 'bay-meets-berlin-ai-builders-after-hours'],
+  forward: ['Move It Forward', 'move-it-forward-workato-ai-valley'],
 };
 
 const marks: [string, string, (keyof typeof events)?][] = [
@@ -61,35 +25,41 @@ const marks: [string, string, (keyof typeof events)?][] = [
   ['emergent', 'Emergent', 'dogathon'],
 ];
 
-const eventUrl = (slug: string) => 'https://www.aivalley.io/events/' + slug;
-
 export default function PortfolioPartners() {
+  const [paused, setPaused] = useState(false);
+  const action = paused ? 'Play partner logos' : 'Pause partner logos';
+
   return (
     <aside className="partners" aria-label="AI Valley event partners">
-      <div className="eyebrow">Selected AI Valley partners</div>
-      <div className="partner-logos">
-        {marks.map(([file, brand, key]) => {
+      <div className="eyebrow">
+        Selected AI Valley partners
+        <button className="partner-motion" aria-label={action} title={action}
+          aria-controls="partner-logos" onClick={() => setPaused(!paused)}>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d={paused ? 'M4 2L14 8L4 14Z' : 'M4 2H7V14H4ZM10 2H13V14H10Z'} />
+          </svg>
+        </button>
+      </div>
+      <div className="partner-logos" id="partner-logos" data-paused={paused}
+        style={{ '--count': marks.length } as CSSProperties}
+        onFocus={({ target }) => {
+          if (target.matches(':focus-visible')) {
+            target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          }
+        }}>
+        {marks.map(([file, brand, key], index) => {
           const event = key && events[key];
-          const label = event ? brand + ' · ' + event.name : brand;
+          const label = event ? brand + ' · ' + event[0] : brand;
           return (
             <a key={file} className="partner-event" aria-label={label} title={label}
-              href={event ? eventUrl(event.slug) : 'https://www.convex.dev/'}
+              style={{ '--index': index } as CSSProperties}
+              href={event ? 'https://www.aivalley.io/events/' + event[1] : 'https://www.convex.dev/'}
               target="_blank" rel="noopener">
-              <img src={'/companies/' + file + '.svg'} alt={brand} loading="lazy" />
+              <img src={'/companies/' + file + '.svg'} alt={brand} />
             </a>
           );
         })}
       </div>
-      <details>
-        <summary><span>Partners by event</span></summary>
-        {Object.values(events).map(({ name, slug, partners }) => (
-          <a className="partner-story" key={slug} href={eventUrl(slug)} target="_blank" rel="noopener">
-            <strong>{name}</strong>
-            <span>{partners}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </details>
     </aside>
   );
 }

@@ -41,11 +41,6 @@ nav .primary { padding:.62em 1.32em }
 .hero p { max-width:min(35.6vw,550px); margin:0 0 1.28em }
 .hero p a, .hero p b { white-space:nowrap }
 .hero p a { font-size:inherit; font-weight:600; text-decoration:underline 1px #9e6957; text-underline-offset:.19em }
-.actions, .explore, .actions .primary { display:flex; align-items:center; justify-content:flex-start }
-.actions { gap:clamp(14px,1.75vw,30px); pointer-events:auto; width:fit-content }
-.actions .primary, .actions .explore { gap:.48em; font-size:clamp(15px,1.16vw,19px); font-weight:500; min-height:44px }
-.explore svg { width:1.35em; transition:transform .25s }
-.explore:hover svg { transform:rotate(-9deg) }
 .hero .scene { width:62%; right:-3.2% }
 .hero .scene .motion-buttons { left:auto; right:5%; top:86% }
 #pause { width:40px; background:#fcf5eeaf; border-color:#6f314458 }
@@ -61,9 +56,6 @@ nav .primary { padding:.62em 1.32em }
 }
 @media(min-width:741px) and (max-width:1070px) {
   .hero h1 { font-size:5.24vw }
-  .actions { gap:13px }
-  .actions .primary,.actions .explore { font-size:14px }
-  .actions .primary { padding-inline:1em }
   .hero .scene { width:60% }
 }
 
@@ -186,9 +178,6 @@ dialog h3 { letter-spacing:-.025em }
   .intro .eyebrow { font-size:10px }
   .hero h1 { font-size:min(11.85vw,77px); margin:.44em 0 .34em; line-height:1 }
   .hero p { max-width:39ch; margin-bottom:1.05em }
-  .actions { gap:min(5%,25px); width:100% }
-  .actions .primary,.actions .explore { font-size:clamp(14px,3.95vw,18px); white-space:nowrap }
-  .actions .primary { padding:.74em 1.07em }
   .hero .scene { width:106%; margin:21px -3% 15px; right:auto }
   .hero .scene .motion-buttons { right:2%; top:84% }
   #pause { width:38px }
@@ -237,9 +226,6 @@ dialog h3 { letter-spacing:-.025em }
   #guest:focus-visible, #city:focus-visible { outline:2px solid var(--rose); outline-offset:2px }
 }
 @media(max-width:365px) {
-  .actions { gap:12px }
-  .actions .primary { padding-inline:.9em }
-  .actions .explore,.actions .primary { font-size:13.5px; gap:.33em }
   #bakes .primary { padding-inline:1em }
   #contact div { gap:.8em }
   #contact div .link { font-size:14px }
