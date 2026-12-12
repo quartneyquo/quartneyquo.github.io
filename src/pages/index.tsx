@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import PortfolioPartners from '@/components/PortfolioPartners';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
+import { socialProfiles } from '@/data/socialProfiles';
 
 const title = 'Courtney Ko | AI Partnerships & Community';
 // Keep the exported page and its navigation assets on the same release.
@@ -303,7 +304,6 @@ export default function Portfolio() {
           <h2>Let’s get people <em>together.</em></h2>
           <p>I’m open to community and partnerships roles in AI. If you’re hiring or planning a workshop or hackathon, I’d love to hear from you.</p>
           <div><a className="primary out" href="mailto:courtneythko@gmail.com">Email me</a>
-          <a className="link out" href="https://www.linkedin.com/in/courtney-ko-720b63103/" target="_blank" rel="noopener">LinkedIn</a>
           <button className="link" data-open="letter">Write a postcard</button>
           <a className="link out" href="/Courtney_Ko_Resume.pdf" target="_blank">Résumé</a></div>
           <button className="address" id="copy-address" aria-label="Copy Courtney’s email address">
@@ -313,7 +313,21 @@ export default function Portfolio() {
           </button>
         </section>
       </main>
-      <footer><span>© Courtney Ko</span><a href="#top">Back to top ↑</a></footer>
+      <footer>
+        <span>© Courtney Ko</span>
+        <ul className="socials" aria-label="Social profiles">
+          {socialProfiles.map(({ label, handle, href, Icon }) => (
+            <li key={href}>
+              <a href={href} target="_blank" rel="me noopener noreferrer" title={handle}
+                aria-label={label + ', ' + handle + ' (opens in a new tab)'}>
+                <span className="social-stamp" aria-hidden="true"><Icon size={22} /></span>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href="#top">Back to top ↑</a>
+      </footer>
 
       <dialog id="letter" aria-labelledby="letter-title">
         <button className="close" aria-label="Close postcard">×</button>
