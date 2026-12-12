@@ -253,8 +253,6 @@ dialog::backdrop{background:#26322066;backdrop-filter:blur(4px)}
 
 .key.pass{font-size:min(5.2cqw,5.95cqh);gap:1.15cqw;text-shadow:none}
 .key.pass .icon{height:1em;width:1em;stroke-width:3}
-#preview{position:absolute;top:53%;width:100%;display:flex;align-items:center;justify-content:center;gap:2.3cqw;color:#55644e;font-size:min(5.33cqw,6.7cqh);font-weight:900;line-height:1.15;letter-spacing:.02em}
-#preview span{text-transform:uppercase;font-size:.62em;letter-spacing:.105em;font-weight:1000;color:#65735a}
 #math.hit{animation-duration:.1s}
 #opal{transition:left .24s ease-out}
 #trackFill{transition-duration:.15s}
@@ -278,7 +276,6 @@ dialog::backdrop{background:#26322066;backdrop-filter:blur(4px)}
 .scoreRow small{color:#69654b}
 .scoreRow strong{color:#376748;font-weight:1000}
 @media(max-width:400px){.scoreRow,.links{font-size:14px}.lb-head{font-size:13px}#content .dialogtop{font-size:25px}#content .dialogtop .icon{width:23px;height:23px}}
-@media (max-width:740px) and (orientation:portrait),(max-width:579px),(max-aspect-ratio:4/5) and (max-width:1170px){#preview{top:55%}}
 #answer.partial:after{content:"";align-self:flex-end;margin:0 .02em .14em .12em;width:.42em;height:.08em;border-radius:.08em;background:#c6652980}
 #content .scoreEntry .icon{color:#573912}
 
@@ -309,7 +306,6 @@ dialog::backdrop{background:#26322066;backdrop-filter:blur(4px)}
 @media (max-width:740px) and (orientation:portrait),(max-width:579px),(max-aspect-ratio:4/5) and (max-width:1170px){
  .portrait{width:7.3cqw;height:11.35cqw}
  #trail{height:29.6%}
- #preview{top:53.5%;font-size:6.15cqh}
 }
 @media(max-height:540px) and (min-width:580px){.portrait{height:6.3cqw;width:4.6cqw}}
 /* One large page for a single digit, with a guide for a pair. */
@@ -335,6 +331,20 @@ dialog::backdrop{background:#26322066;backdrop-filter:blur(4px)}
 .fixNumber.current{background:#ece6d2}
 .fixNumber.alt{background:#e6f4d5;border-color:#739659;box-shadow:0 .45cqw #739659}
 @media (max-height:575px) and (orientation:landscape){#content .victory{height:88px}}
+
+/* Leaderboard and optional public score entry */
+#content .scope {margin:4px 0 12px}
+#content .scope button{min-height:40px}
+#content .trailTitle{font-size:15px;font-weight:900;margin:13px 0}
+#content .posted{display:flex;align-items:center;justify-content:center;color:#345e3c;gap:6px;font-size:15px;margin:0 0 10px}
+.posted svg{width:19px;height:19px}
+#content .scoreEntry{margin-bottom:8px}
+#content .postNote{font-size:13px;line-height:1.3;margin:8px 0 4px}
+#content .keepScore,#content .more{display:inline-flex;margin:0 auto 2px;min-height:32px;font-size:14px}
+.scoreRow time{display:block;white-space:nowrap;font-size:11px;letter-spacing:0;font-weight:800;color:#77664f}
+#content .lb-rows{max-height:clamp(124px,calc(100svh - 454px),365px);margin-bottom:8px}
+#content .record-note{margin:10px 0}
+@media(max-width:375px){#content .scoreEntry button{font-size:15px}.scoreRow time{font-size:10px}}
 
 </style>
 </head>
@@ -383,7 +393,7 @@ dialog::backdrop{background:#26322066;backdrop-filter:blur(4px)}
           </div>
           <div class="progress"><div id="track" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div id="trackFill"></div></div><span id="count">0 / 20</span></div>
           <div class="problem"><div id="math" aria-live="polite" aria-atomic="true"></div></div>
-          <div id="preview"></div><div id="feedback" role="status"></div>
+          <div id="feedback" role="status"></div>
           <div id="trail"><div id="opal"><div class="ground"></div><span class="pet" aria-hidden="true"></span></div></div>
           <div id="bursts" aria-hidden="true"></div>
         </div>
@@ -1098,12 +1108,12 @@ const randint=(lo,hi)=>Math.floor(Math.random()*(hi-lo+1))+lo;
 const random=a=>a[randint(0,a.length-1)];
 const shuffle=a=>{for(let n=a.length-1;n>0;n--){let i=randint(0,n);[a[i],a[n]]=[a[n],a[i]]}return a};
 let state;
-function puzzle(upcoming=false){
+function puzzle(){
   let {level,op,missing}=settings;
   if(!op){
     if(!state.bag.length){
       state.bag=shuffle([1,2,3,4]);
-      if(!state.done&&!upcoming)state.bag.sort((a,b)=>Number(a===1)-Number(b===1));
+      if(!state.q)state.bag.sort((a,b)=>Number(a===1)-Number(b===1));
       else if(state.bag[3]===state.q.op)[state.bag[2],state.bag[3]]=[state.bag[3],state.bag[2]];
     }
     op=state.bag.pop()
@@ -1111,7 +1121,7 @@ function puzzle(upcoming=false){
   let a,b,v,key,slot;
   const pick=randint;
   for(let i=0;i<80;i++){
-    const warmup=state.done+(upcoming?1:0)<4;
+    const warmup=state.done<4;
     const carry=level===1&&i<3;
     if(op===1){
       a=level===0?pick(1,9):level===1?pick(12,warmup?19:29):pick(11,78);
@@ -1200,7 +1210,7 @@ function paintAnswer(){
 }
 function feedback(text='',cls=''){
   clearTimeout(flashId);
-  $('#preview').hidden=!!text;$('#feedback').className=cls;$('#feedback').textContent=text
+  $('#feedback').className=cls;$('#feedback').textContent=text
 }
 function next(){
   clearTimeout(advanceId);state.advancing=false;state.wrong=false;state.tries=0;state.entry='';
@@ -1212,15 +1222,8 @@ function next(){
     runner.getBoundingClientRect();
     for(const node of [runner,fill])node.style.removeProperty('transition');
   }
-  state.q=state.upcoming||puzzle();
-  const more=rush()||state.done+1<modes[settings.mode].n;
-  state.upcoming=more?puzzle(true):null;
+  state.q=puzzle();
   wipe();
-  if(more){
-    const q=state.upcoming;
-    const v=q.terms.map((n,i)=>q.slot===i?'?':n);
-    $('#preview').innerHTML='<span>Next</span> '+v[0]+' '+symbols[q.op]+' '+v[1]+(q.slot===2?'':' = '+v[2]);
-  }else $('#preview').textContent='Last one!';
 
   const {terms,op,slot}=state.q;
   const term=i=>slot===i?'<span id="answer">?</span>':'<span>'+terms[i]+'</span>';
@@ -1273,7 +1276,6 @@ function input(k){
     if(!state.tries)state.misses.push({...state.q,given:''});
     if(penalized()){state.ms+=3000;state.penalty+=3}
     state.streak=0;state.skipped=true;
-    if(!state.upcoming)state.upcoming=puzzle(true);
     next();clock();
     feedback(penalized()?'Skipped · +3s':'Skipped','hint');
     flashId=setTimeout(()=>feedback(),650);
@@ -1521,7 +1523,7 @@ ink.onpointercancel=ink.onlostpointercapture=e=>{
   if(e.pointerId===pid){stroke=null;pid=null;refreshInk()}
 };
 
-// Round history and dialog navigation. Only aggregate scores persist on this device.
+// Round history and dialog navigation. Playing again saves only on this device.
 function finish(){
   if(state.phase==='finished')return;
   freeze();state.phase='finished';state.advancing=false;
@@ -1530,8 +1532,9 @@ function finish(){
   art.show('jump',635);play('win');
   const key=boardKey(settings);
   let value=rush()?state.done:timed()?Math.floor(state.ms/100)*100:state.first;
-  state.score={value,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),first:state.first,count:state.done};
-  state.name=String(read('player','YOU')).slice(0,3);
+  state.score={value,id:newRunId(),date:Date.now(),first:state.first,count:state.done};
+  state.name=String(read('player','')).slice(0,3);
+  if(state.name==='YOU')state.name='';
   const last=data.bests[key]?.value;
   state.best=(!rush()||state.done>0)&&(last==null||(penalized()?value<last:value>last));
   if(state.best)data.bests[key]={...settings,value};
@@ -1564,11 +1567,15 @@ function settingsUI(){
     action('apply',state.phase==='playing'?'Start new round':'Start round','arrow')
 }
 const boardKey=c=>[c.mode,c.level,c.op,Number(c.missing)].join('-');
-let currentKey='',scores=read('top10',{});
+let scores=read('top10',{});
 if(!scores||typeof scores!=='object')scores={};
 function cleanName(s){
   return Array.from(s.toUpperCase().replace(/[^\p{L}\p{N}]/gu,'')).slice(0,3).join('')
 }
+function newRunId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+}
+// Keep existing private scores in their original storage key. Never backfill the public board.
 function saveRun(){
   if(state.saved||!state.score)return;
   const name=cleanName(state.name)||'YOU';
@@ -1577,42 +1584,143 @@ function saveRun(){
   if(saving)scores=read('top10',scores);
   const list=(scores[key]?.list||[]).concat({...state.score,name});
   list.sort((a,b)=>(penalized()?a.value-b.value:b.value-a.value)||b.first-a.first);
-  state.rank=list.findIndex(r=>r.id===state.score.id)+1;
-  scores[key]={...settings,list:list.slice(0,10)};
+  scores[key]={...settings,list};
   state.saved=true;
   save('top10',scores)
 }
+
+const scoreHost='https://flexible-clam-249.convex.cloud';
+async function scoreRequest(method,args){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8500);
+  try{
+    const url=scoreHost+'/api/'+(method==='list'?'query':'mutation');
+    const response=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json'},signal:controller.signal,
+      body:JSON.stringify({path:'scores:'+method,args,format:'json'})});
+    const result=await response.json();
+    if(!response.ok||result.status!=='success')throw new Error('Scores unavailable');
+    return result.value
+  }finally{clearTimeout(timeout)}
+}
+async function postRun(){
+  const round=state;
+  if(round.posting||round.publicId||!round.score||!round.done)return;
+  const name=cleanName(round.name);
+  if(!name){
+    $('.postNote').textContent='Enter your initials to post publicly.';
+    $('#initials').focus();
+    return
+  }
+  round.name=name;
+  const {id:run,value,count,first}=round.score;
+  const args={run,name,value,count,first,key:boardKey(settings),penalty:round.penalty};
+  round.posting=true;
+  round.postError='';
+  open('results');
+  try{
+    const id=await scoreRequest('submit',args);
+    if(id==='busy')round.postError='The board is busy. Try again in a minute.';
+    else if(id==='invalid')round.postError='This run only qualifies for the device board.';
+    else round.publicId=id
+  }catch{
+    round.postError='Couldn’t confirm your post. Retry or save on this device.'
+  }finally{
+    round.posting=false;
+    if(round===state){
+      if(round.publicId){saveRun();save('player',name)}
+      if(modal==='results')open(round.publicId?'records':'results')
+    }
+  }
+}
+
+// Replace this object on navigation to discard stale requests after switching trails.
+let board;
+function startBoard(global,key){
+  board={global,key,keys:[],rows:[],cursor:null,loading:global,error:false,limit:10};
+  if(global)fetchBoard(board)
+}
+async function fetchBoard(view){
+  const start=view.rows.length;
+  view.loading=true;view.error=false;
+  try{
+    const data=await scoreRequest('list',{key:view.key,cursor:view.cursor});
+    view.keys=data.keys;
+    view.rows.push(...data.rows);
+    view.cursor=data.cursor
+  }catch{view.error=true}
+  view.loading=false;
+  if(modal==='records'&&view===board)paintBoard(view.rows.length>start?start:0)
+}
+function paintBoard(start=0){
+  const scroll=$('.lb-rows')?.scrollTop||0,focus=document.activeElement;
+  const selector=focus.id==='boardFilter'?'#boardFilter':focus.dataset.do?'[data-do="'+focus.dataset.do+'"]':'';
+  content.innerHTML=recordsUI();art.decorate();
+  if($('.lb-rows'))$('.lb-rows').scrollTop=scroll;
+  const added=$('.lb-rows')?.children[start];
+  if(start&&added)added.scrollIntoView({block:'nearest'});
+  if(selector)content.querySelector(selector)?.focus({preventScroll:true})
+}
+function category(key){
+  const [mode,level,op,missing]=key.split('-');
+  return {mode,level:Number(level),op:Number(op),missing:missing==='1'}
+}
 function recordsUI(){
-  const filter={ [boardKey(settings)]:settings,...scores };
-  const active=filter[currentKey]||settings;
+  const {global,key,keys,loading,error,limit}=board;
+  const active=category(key);
   const timedBoard=['quick','long'].includes(active.mode);
-  const categories=Object.keys(filter).filter(k=>Object.hasOwn(modes,filter[k]?.mode));
+  const categories=[...new Set([boardKey(settings),key,...(global?keys:Object.keys(scores))])]
+    .filter(k=>/^(quick|long|rush|practice)-[0-2]-[0-4]-[01]$/.test(k));
   const name=c=>modes[c.mode].name+' · '+roundLabel(c);
-  const picker=categories.length>1?'<select id="boardFilter" aria-label="Leaderboard category">'+categories.map(k=>'<option value="'+escapeHTML(k)+'" '+(currentKey===k?'selected':'')+'>'+escapeHTML(name(filter[k]))+'</option>').join('')+'</select>':'<p class="sub">'+escapeHTML(name(active))+'</p>';
-  const list=active.list||[];
+  const tabs='<div class="choices scope" role="group" aria-label="Leaderboard">'+
+    '<button data-do="globalBoard" aria-pressed="'+global+'">All time</button>'+
+    '<button data-do="deviceBoard" aria-pressed="'+!global+'">This device</button></div>';
+  const picker=categories.length>1?'<select id="boardFilter" aria-label="Leaderboard category">'+categories.map(k=>'<option value="'+k+'" '+(key===k?'selected':'')+'>'+name(category(k))+'</option>').join('')+'</select>':'<p class="trailTitle">'+name(active)+'</p>';
+  const local=scores[key]?.list||[];
+  const list=global?board.rows:local.slice(0,limit);
+  const latest=global?state.publicId:state.score?.id;
   const rows=list.map((s,i)=>{
     const result=timedBoard?stampTime(s.value,true):active.mode==='rush'?s.value+' solved':s.value+' / 20';
-    return '<li class="scoreRow'+(s.id===state.score?.id?' latest':'')+'"><span class="medal">'+(i+1)+'</span><b>'+escapeHTML(s.name)+'</b><small>'+(s.count?s.first+' / '+s.count:'–')+'</small><strong>'+escapeHTML(result)+'</strong></li>';
+    const date=s.date?'<time>'+new Date(s.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit'})+'</time>':'';
+    return '<li class="scoreRow'+(s.id===latest?' latest':'')+'"><span class="medal">'+(i+1)+'</span><span><b>'+escapeHTML(s.name)+'</b>'+date+'</span><small>'+(s.count?s.first+' / '+s.count:'–')+'</small><strong>'+escapeHTML(result)+'</strong></li>';
   }).join('');
   const table='<div class="lb-head"><span>#</span><span>Player</span><span>First try</span><span>'+(timedBoard?'Time':'Score')+'</span></div><ol class="lb-rows">'+rows+'</ol>';
   const end=state.phase==='finished';
-  return closeButton+heading('Leaderboard','trophy')+picker+
-    (list.length?table:photo+'<p>Set the first score on this trail!</p>')+
-    (state.rank>10&&currentKey===boardKey(settings)?'<p class="record-note">Score outside the top 10.</p>':'')+
-    '<p class="record-note">'+(saving?'Top 10 on this device · '+(timedBoard?'Fastest time wins':active.mode==='rush'?'Most solved wins':'Most first tries wins'):'Scores are available for this session only.')+'</p>'+
+  const more=global?board.cursor:local.length>limit;
+  const rule=timedBoard?'Fastest time wins':active.mode==='rush'?'Most solved wins':'Most first tries wins';
+  const posted=global&&state.publicId&&key===boardKey(settings);
+  let status='';
+  if(loading)status='<p role="status">Loading scores…</p>';
+  else if(error)status='<p role="status">Can’t load the all-time board.</p><button class="plain more" data-do="moreScores">Try again</button>';
+  else if(!list.length)status=photo+'<p>'+(global?'Be the first to post on this trail!':'No scores saved on this device yet.')+'</p>';
+  else if(more)status='<button class="plain more" data-do="moreScores">Show more scores</button>';
+  return closeButton+heading('Leaderboard','trophy')+tabs+picker+
+    (posted?'<p class="posted" role="status">'+makeIcon('check')+' Score posted</p>':'')+
+    (list.length?table:'')+status+
+    '<p class="record-note">'+(global?'All players':saving?'This device':'This session')+' · '+rule+'</p>'+
     (end?action('restart','Play again','replay')+'<button data-do="results" class="plain">Back to results</button>':action('close','Back to game'))
 }
 dialog.addEventListener('change',e=>{
   if(e.target.id==='boardFilter'){
-    currentKey=e.target.value;
-    content.innerHTML=recordsUI();art.decorate();$('#boardFilter')?.focus({preventScroll:true})
+    startBoard(board.global,e.target.value);paintBoard()
   }
 });
 dialog.addEventListener('focusin',e=>{if(e.target.id==='initials')e.target.select()});
 dialog.addEventListener('input',e=>{if(e.target.id==='initials')state.name=e.target.value});
+function keepPrivate(){saveRun();open('records',false)}
 dialog.addEventListener('keydown',e=>{
-  if(e.target.id==='initials'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();saveRun();open('records')}
+  if(e.target.id==='initials'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();keepPrivate()}
 });
+function scoreEntry(){
+  if(state.publicId)return action('records','View leaderboard','trophy',true);
+  if(state.posting)return '<p role="status">Posting score…</p>';
+  const message=state.postError||'Post publicly to the all-time leaderboard.';
+  const local='<button class="plain keepScore" data-do="saveScore">'+(state.saved?'View device scores':'Save on this device')+'</button>';
+  if(!state.done)return local;
+  return '<div class="scoreEntry"><label>Initials<input aria-label="Initials" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" id="initials" placeholder="ABC" value="'+escapeHTML(state.name)+'"></label>'+
+    action('postScore',state.postError?'Retry post':'Post score','trophy')+'</div>'+
+    '<p class="postNote" role="status">'+message+'</p>'+local
+}
 function resultsUI(){
   const items=[];
   if(rush())items.push(['Solved',state.done]);
@@ -1623,9 +1731,8 @@ function resultsUI(){
   return photo+heading(title)+'<p class="sub">'+modes[settings.mode].name+' · '+roundLabel(settings)+'</p>'+
     (state.best?'<div class="best">'+makeIcon('trophy')+' New best!</div>':'')+
     stats(items)+scoreNote+
-    (saving?'':'<p class="sub">Scores are kept for this session only.</p>')+
-    (state.saved?action('records','View leaderboard','trophy',true):
-      '<div class="scoreEntry"><label>Initials<input aria-label="Initials" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" id="initials" placeholder="YOU" value="'+escapeHTML(state.name)+'"></label>'+action('saveScore','Save score','trophy')+'</div>')+
+    (saving?'':'<p class="sub">Device scores last for this session only.</p>')+
+    scoreEntry()+
     action('restart','Play again','replay')+
     '<div class="links"><button data-do="settings" class="plain">Change trail</button>'+
 
@@ -1642,10 +1749,10 @@ function reviewUI(){
 function instructions(){
   return closeButton+heading('How to play')+
    '<ol class="instructions"><li>Choose a trail with the <b>'+modes[settings.mode].name+'</b> menu. You can also pick a level and the math you want to practice.</li>'+
-   '<li>Type or tap your answer. <b>Answers check automatically.</b> Look at Next to get a head start on the next problem.</li>'+
+   '<li>Type or tap your answer. <b>Answers check automatically.</b></li>'+
    '<li>In <b>Write</b>, tap a number below the pad to correct a misread, or tap the ink to erase one digit. Correct answers advance automatically.</li>'+
    '<li>The clock starts on your first input. In <b>Quick 20</b> and <b>Long 100</b>, a typed miss or a skip adds 3 seconds. Unconfirmed handwriting stays editable.</li>'+
-   '<li>Solve as many as you can in <b>Time Dash</b>, or play <b>Practice</b> without a timer. Practice scores count first tries. Save your initials to compete on this device.</li></ol>'+
+   '<li>Solve as many as you can in <b>Time Dash</b>, or play <b>Practice</b> without a timer. Practice scores count first tries. Choose <b>Post score</b> to join the public all-time leaderboard. Other runs stay on this device.</li></ol>'+
    action('close','Got it','check')
 }
 function pauseUI(){
@@ -1653,7 +1760,7 @@ function pauseUI(){
     stats([[rush()?'Solved':'Progress',rush()?state.done:state.done+' / '+modes[settings.mode].n],[timed()?(rush()?'Time left':'Time'):'First try',timed()?$('#timer').textContent:state.first]])+
     action('close','Resume','arrow')+action('restart','Restart round','replay',true)+action('settings','Change trail','sprout',true)
 }
-function open(which){
+function open(which,global=true){
   if(state.phase==='finished'&&!dialog.open&&which!=='results')return;
   if(!dialog.open){
     freeze();clearTimeout(inkTimer);
@@ -1661,14 +1768,14 @@ function open(which){
     if(stroke){stroke=null;pid=null;refreshInk()}
   }
   if(which==='settings'){returnTo=modal;draft={...settings}}
-  if(which==='records'){currentKey=boardKey(settings);if(saving)scores=read('top10',scores)}
+  if(which==='records'){if(saving)scores=read('top10',scores);startBoard(global,boardKey(settings))}
   modal=which;
   const html={pause:pauseUI,help:instructions,records:recordsUI,settings:settingsUI,results:resultsUI,review:reviewUI};
   content.innerHTML=html[which]();
   art.decorate();
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
-  const focus=content.querySelector('.action')||content.querySelector('button');
+  const focus=which==='results'?content.querySelector('[data-do=restart]'):content.querySelector('.action')||content.querySelector('button');
   focus?.focus({preventScroll:true})
 }
 function closeModal(){
@@ -1695,7 +1802,14 @@ dialog.addEventListener('click',e=>{
     dialog.scrollTop=marker;play('tap');return
   }
   const cmd=b.dataset.do;play('tap');
-  if(cmd==='saveScore'){saveRun();open('records')}
+  if(cmd==='saveScore')keepPrivate();
+  else if(cmd==='postScore')postRun();
+  else if(cmd==='globalBoard'||cmd==='deviceBoard'){
+    startBoard(cmd==='globalBoard',board.key);paintBoard()
+  }else if(cmd==='moreScores'){
+    if(board.global){if(!board.loading)fetchBoard(board)}else board.limit+=10;
+    paintBoard(board.global?0:board.limit-10)
+  }
   else if(cmd==='close')closeModal();
   else if(cmd==='apply'){if(state.phase==='finished')saveRun();settings={...draft};save('settings',settings);reset()}
   else if(cmd==='restart'){if(state.phase==='finished')saveRun();reset()}

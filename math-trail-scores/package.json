@@ -1,0 +1,12 @@
+{
+  "name": "opaca-math-trail-scores",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@convex-dev/rate-limiter": "^0.4.3",
+    "convex": "1.51.2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
