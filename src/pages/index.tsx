@@ -44,11 +44,20 @@ function CloudReveal() {
   );
 }
 
-function Opaca({ place }: { place: string }) {
+const cameos = {
+  'AI Valley': 'Opaca hosting a hackathon',
+  'NVIDIA': 'Opaca working on a laptop',
+  'Pearle': 'Opaca planning a trip',
+  'Bakes by Paca': 'Opaca baking cookies',
+  'Paca Village': 'Opaca watering the poppies',
+  'About': 'Opaca taking travel photos',
+};
+
+function Opaca({ place }: { place: keyof typeof cameos }) {
   const [loved, setLoved] = useState(false);
   return (
     <button type="button" className="opaca" aria-label={`Give Opaca a heart · ${place}`}
-      title={loved ? 'Opaca ♡' : 'Give Opaca a heart'} aria-pressed={loved}
+      title={cameos[place] + (loved ? ' ♡' : '')} aria-pressed={loved}
       onClick={() => setLoved(value => !value)}>
       <span className="opaca-pose" aria-hidden="true" />
       <svg viewBox="0 0 25 23" aria-hidden="true">
@@ -248,19 +257,14 @@ export default function Portfolio() {
               <button className="link out" data-open="workflow">See the workflow</button>
             </div>
             <div className="comparison">
-              <Opaca place="NVIDIA" />
               <div className="chart">
-                <div className="eyebrow">Sales order calculator</div>
-                <svg className="timepiece" aria-hidden="true" viewBox="0 0 100 112" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M46 17V9H54V17M42 4H58V9H42ZM22 25L18 20M15 23L21 17M78 25L82 20M79 17L85 23" />
-                  <circle cx="50" cy="61" r="44" />
-                  <circle cx="50" cy="61" r="39" />
-                  <path d="M50 61V23A38 38 0 1 1 12 61Z" stroke="none" fill="#a9c69d" opacity=".65" />
-                  {Array.from({ length: 12 }, (_, index) => <path key={index} d="M50 26V30" transform={`rotate(${index * 30} 50 61)`} />)}
-                  <path strokeWidth="3" d="M50 33V61H24" />
-                  <circle cx="50" cy="61" r="3" fill="currentColor" />
-                </svg>
-                <label htmlFor="requests"><span id="saved">15 hours saved</span> across <span id="total">10 orders</span></label>
+                <div className="estimate">
+                  <div>
+                    <div className="eyebrow">Sales order calculator</div>
+                    <label htmlFor="requests"><span id="saved">15 hours saved</span> across <span id="total">10 orders</span></label>
+                  </div>
+                  <Opaca place="NVIDIA" />
+                </div>
                 <div className="labels">Manual process <b id="manual">20 hours</b></div><div className="bar"></div>
                 <div className="labels">Self-service <b id="automatic">5 hours</b></div><div className="bar fast"></div>
                 <div className="scale" aria-hidden="true"><span>1</span>Adjust the number of orders<span>40</span></div>
@@ -330,7 +334,10 @@ export default function Portfolio() {
             <a href="https://travel.courtneyko.com/" target="_blank"><img loading="lazy" src="/portfolio/photos/panchita-airport.webp" alt="" /><span className="out">Panchita Airport</span></a>
           </div>
           <div id="visit" aria-live="polite"><span>Pick a building to take Panchita inside.</span> <a hidden target="_blank" rel="noopener" className="link"></a></div>
-          <a className="outline out" href="/paca-village/" target="_blank">Visit the whole village</a>
+          <div className="garden-entry">
+            <Opaca place="Paca Village" />
+            <a className="outline out" href="/paca-village/" target="_blank">Visit the whole village</a>
+          </div>
         </section>
         <article className="reverse" id="about">
           <div className="copy">

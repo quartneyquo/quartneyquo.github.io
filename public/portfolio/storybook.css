@@ -99,9 +99,13 @@
   box-shadow:inset 9px 0 #60825727,inset 12px 0 #eff1d9,inset 13px 0 #789e6f4d,0 6px 14px #3f3b2410;
 }
 .chart { position:relative; width:82%; margin-left:2%; --batch:.25; font-variant-numeric:tabular-nums }
-.chart .eyebrow { letter-spacing:.14em }
-.chart .timepiece { position:absolute; width:15%; top:7%; right:0; transform:rotate(13deg); color:#3f6742 }
-#saved { font-size:clamp(32px,3.4vw,55px); color:#264730 }
+.estimate {
+  display:grid; grid-template-columns:minmax(0,1fr) 33%; align-items:center;
+  container-type:inline-size; margin-right:-4%;
+}
+.estimate .eyebrow { letter-spacing:.13em; font-size:clamp(10px,3.1cqi,15px) }
+.estimate label { margin:.85em 0 0 }
+#saved { font-size:clamp(22px,8.9cqi,54px); color:#264730; text-wrap:balance }
 .chart .bar {
   --portion:100%; width:100%; position:relative; height:.95em;
   background:#40613d13; border-radius:2px; box-shadow:inset 0 0 0 1px #426e4521;
@@ -115,16 +119,8 @@
 .chart .fast::before { background:#27543d }
 .chart .scale { color:#344c32 }
 .chart #requests { height:44px }
-@media(max-width:1050px) {
-  .chart .eyebrow { font-size:10px; letter-spacing:.1em }
-  .chart .timepiece { width:14%; top:4.5%; right:-3% }
-  #saved { font-size:clamp(28px,3.45vw,36px) }
-}
-@media(max-width:740px) {
-  #saved { font-size:clamp(26px,8vw,42px) }
-}
 @media(max-width:370px) {
-  .chart .timepiece { top:4%; width:12% }
+  .estimate .eyebrow { font-size:10px; letter-spacing:.07em }
   .chart .scale { font-size:12px }
 }
 
@@ -270,81 +266,72 @@ footer { border-top:0; padding-top:0 }
 @keyframes sign-post { from { clip-path:inset(-20% 100% -25% -10%) } to { clip-path:inset(-20%) } }
 @keyframes ink-wash { from { opacity:.32; transform:translateY(5px) rotate(-6deg) } }
 
-/* Opaca's original Meadow Café poses, eight frames across and eleven rows.
-   Keep the button stationary while its illustration moves. */
+/* Each full-body watercolor occupies one square on the same sheet.
+   Only the wash and heart animate. Props stay in place when tapped. */
 .opaca {
-  --row:3; --frame:2; --frames:4; --time:.65s;
-  position:absolute; z-index:1; display:block; width:clamp(48px,5.2vw,82px);
-  aspect-ratio:12/13; border-radius:42%; touch-action:manipulation;
+  display:block; position:relative; flex:none; width:clamp(85px,9.3vw,148px);
+  aspect-ratio:1; border-radius:40%; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
+.opaca:active { filter:brightness(.94) }
 .opaca-pose {
   position:absolute; inset:0; pointer-events:none;
-  background:url(assets/opaca.webp) no-repeat;
-  background-size:800% 1100%;
-  background-position:calc(var(--frame) * 100% / 7) calc(var(--row) * 10%);
-  filter:drop-shadow(0 2px 0 #fff8eb) drop-shadow(0 1px 1px #58311f33);
+  background:url(assets/opaca-watercolors.webp) var(--portrait)/300% 200% no-repeat;
 }
 .opaca svg {
-  position:absolute; width:32%; top:-9%; right:0; pointer-events:none;
+  position:absolute; width:23%; top:2%; right:3%; pointer-events:none;
   fill:#c84453; stroke:#fffaf4; stroke-width:1.5; opacity:0;
 }
 .opaca[aria-pressed="true"] svg { opacity:1 }
-.opaca[aria-pressed="true"] .opaca-pose { --row:4; --frame:3; --frames:5 }
 
-/* A wave from the print, a stroll along the notebook, and a trip
-   towards the suitcase. Leave each photo and project control usable. */
-.gallery .opaca { top:0; left:3%; translate:0 -64%; rotate:-7deg }
-#nvidia .comparison { overflow:visible }
-.comparison .opaca {
-  --row:2; --frame:0; --frames:8; --time:1s; --walk:1.25em;
-  top:0; right:10%; translate:0 -94%;
+/* The emcee stands on the print border. */
+.gallery .opaca {
+  --portrait:0% 0%; position:absolute; z-index:1;
+  top:0; left:1%; translate:0 -85%;
 }
+.estimate .opaca { --portrait:50% 0%; width:100% }
 .product .opaca {
-  --row:1; --frame:6; --frames:8; --time:.9s; --walk:-1.3em;
-  right:8%; bottom:11%;
+  --portrait:100% 0%; position:absolute;
+  width:24.5%; right:1%; bottom:-2%;
 }
+.product .opaca svg { top:0; right:76% }
 .counter .opaca {
-  --row:9; --frame:4; --frames:7; --time:1.2s;
-  top:calc(var(--awning) + 24%); left:4.5%; width:clamp(48px,16%,86px);
+  --portrait:0% 100%; position:absolute; top:calc(var(--awning) + 19%);
+  left:0; width:25%;
 }
-.journal-link { display:flex; align-items:center; gap:1.3em; order:1 }
-.journal-link .opaca { position:relative; --row:4; --frame:3; --frames:5 }
+.counter .opaca-pose { clip-path:inset(0 3% 0 0) }
+.garden-entry {
+  display:flex; align-items:center; justify-content:center; gap:1em;
+}
+.garden-entry .opaca { --portrait:49% 100%; width:clamp(84px,10.8vw,176px) }
+#village #visit { min-height:0; margin-bottom:.6em }
+.journal-link { display:flex; gap:1.25em; align-items:center; order:1 }
+.journal-link .opaca { --portrait:100% 100% }
+.journal-link .link { align-self:center }
 @media(min-width:741px) {
-  /* Keep ears and hearts below the sticky trail on a direct chapter jump. */
-  #ai-valley { padding-top:clamp(54px,5.35%,82px) }
-  #nvidia { padding-top:clamp(68px,6.9vw,108px) }
+  #ai-valley { padding-top:clamp(88px,8.65vw,144px) }
 }
 @media(max-width:740px) {
-  .opaca { width:clamp(48px,14vw,68px) }
-  .gallery .opaca { left:auto; right:3% }
-  .comparison .opaca { right:6% }
-  .product .opaca { right:5%; bottom:9% }
-  .journal-link .link { align-self:center }
+  .opaca { width:clamp(80px,23vw,104px) }
+  .gallery .opaca { left:auto; right:1% }
+  .product .opaca { bottom:0 }
+  .garden-entry { gap:.6em }
+  .garden-entry .opaca { width:clamp(84px,27vw,122px) }
+  .garden-entry .outline { font-size:clamp(14px,4vw,18px); padding-inline:.8em }
+  .journal-link { gap:.9em }
+  #village #visit { margin-bottom:.45em; min-height:2.9em }
+}
+@media(max-width:390px) {
+  #try-trip { margin-right:12% }
 }
 @media(prefers-reduced-motion:no-preference) {
-  body:not(.still) .opaca.greeting .opaca-pose {
-    animation:opaca-frames var(--time) steps(var(--frames), jump-none),
-      opaca-hello var(--time) ease-out;
-  }
+  body:not(.still) .opaca.greeting .opaca-pose { animation:opaca-wash .8s ease-out }
   .arriving body:not(.still) .opaca.greeting .opaca-pose { animation-play-state:paused }
-  body:not(.still) .opaca[aria-pressed="true"] .opaca-pose {
-    animation:opaca-frames .6s steps(5, jump-none), opaca-hop .6s ease-in-out;
-  }
   body:not(.still) .opaca[aria-pressed="true"] svg { animation:opaca-heart .48s ease-out }
 }
-@keyframes opaca-frames {
-  from { background-position-x:0 }
-  to { background-position-x:calc((var(--frames) - 1) * 100% / 7) }
-}
-@keyframes opaca-hello {
-  from { transform:translateX(var(--walk,0)) }
-  40% { transform:translate(calc(var(--walk,0px) * .55), -5%) }
-  to { transform:translate(0) }
-}
-@keyframes opaca-hop {
-  38% { transform:translateY(-15%) }
-  72% { transform:translateY(0) }
-  86% { transform:translateY(-4%) }
+@keyframes opaca-wash {
+  from { opacity:.4; filter:saturate(.35); translate:0 5px }
+  to { opacity:1; filter:saturate(1); translate:0 0 }
 }
 @keyframes opaca-heart {
   from { transform:translate(-40%,55%) scale(.25); opacity:0 }
