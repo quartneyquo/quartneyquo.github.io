@@ -7,6 +7,14 @@ import './pacaArcade.css';
 
 const games = [
   {
+    id: 'island-rally', title: 'Yoshi’s Kart', label: 'Island Rally',
+    description: 'Take Yoshi for a spin through five worlds. Drift past candy canes, climb a snowy pass, and race five rivals under the stars.',
+    detail: '3D racing · Keyboard or touch · Opens in a new tab',
+    image: '/arcade/games/island-rally/cover.jpg',
+    href: '/arcade/games/island-rally/index.html',
+    launchInNewTab: true,
+  },
+  {
     id: 'alpaca-mahjong', title: 'Alpaca Mahjong', label: 'A seat at the meadow table',
     description: 'Gather with the fluffy herd for Hong Kong mahjong. Call pung and kong in Cantonese, sip your tea, and let the alpacas cheer you on.',
     detail: 'Hong Kong mahjong · Easy, Medium & Hard · Teahouse music',
