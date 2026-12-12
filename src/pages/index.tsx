@@ -353,7 +353,7 @@ export default function Portfolio() {
           <div className="copy">
             <div className="eyebrow">06 &nbsp; / &nbsp; About me</div>
             <h2>A little about me</h2>
-            <p>Before AI Valley, I launched Work in Progress for women in product management. In the first week, 150+ women joined to find mentors, review each other’s résumés and practice interviews.</p>
+            <p>Before AI Valley, I launched Women in Product (WIP). In the first week, 150+ women joined to find mentors, review each other’s résumés and practice interviews.</p>
             <p>I studied cognitive science at UC San Diego and earned my master’s in psychology at San Francisco State. That background shapes how I design events, especially for people who walk in alone and need to find a team.</p>
             <p>When I travel, the first thing I look for is a neighborhood bakery.</p>
             <div className="journal-link">

@@ -101,7 +101,7 @@ export const trips: Trip[] = [
           },
           {
             id: 'wip-community',
-            title: 'WIP – Women in PM',
+            title: 'Women in Product (WIP)',
             locationLabel: 'Global (Remote)',
             tag: 'Community',
             timeLabel: 'Mar 2025 – Present',
@@ -110,7 +110,7 @@ export const trips: Trip[] = [
               {
                 type: 'text',
                 title: 'What It Is',
-                text: 'WIP (Work in Progress) is a global network for women PMs to share resources, mentorship, and real talk about the industry. Built to be a high-signal, low-noise space — real conversations, real support.',
+                text: 'Women in Product (WIP) is a global network where women in product management mentor each other, share resources and talk candidly about their careers.',
               },
               {
                 type: 'metrics',
