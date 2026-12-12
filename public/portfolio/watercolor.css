@@ -6,9 +6,6 @@ body:after{content:"";position:fixed;pointer-events:none;inset:0;background:url(
 }
 .panchita{width:1.4em;background-image:url(assets/panchita.webp)}
 #postman .panchita{font-size:2.65em}
-.bakes-link{display:flex;align-items:center;gap:.32em}
-.bakes-link img{width:2.25em;height:auto;transition:transform .25s}
-.bakes-link:hover img{transform:rotate(-7deg)}
 nav{gap:clamp(12px,2.25vw,40px)}
 #journey{background:var(--paper) url(assets/paper.svg)}
 .track{grid-template-columns:repeat(7,minmax(0,1fr))}

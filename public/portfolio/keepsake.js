@@ -16,7 +16,7 @@ function paintPostcard(ctx, images, guest) {
   ctx.font='84px Georgia, serif';
   ctx.fillText('San Francisco',76,191);
   ctx.drawImage(mascot,0,0,470,724,80,824,74,114);
-  ctx.drawImage(lettering,165,855,283,60.6);
+  ctx.drawImage(lettering,165,855,283,283*lettering.naturalHeight/lettering.naturalWidth);
   ctx.save();
   ctx.translate(1300,160);ctx.rotate(.2);
   ctx.strokeStyle=ctx.fillStyle='#8f3843';ctx.lineWidth=3;
@@ -35,7 +35,7 @@ function paintPostcard(ctx, images, guest) {
 }
 let keepsakeReady;
 async function makeKeepsake(){
-  const items=['sketchbook-bay.webp','panchita.webp','courtney-ko.webp','courtney-lettering.svg',
+  const items=['sketchbook-bay.webp','panchita.webp','courtney-ko.webp','courtney-signature.svg',
     ...stops.map((_,i)=>stopArt(i))];
   const images=await Promise.all(items.map(async item=>{
     const image=new Image();image.src='/portfolio/assets/'+item;await image.decode();return image;

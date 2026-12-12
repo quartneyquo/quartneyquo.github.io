@@ -117,7 +117,7 @@ export default function Portfolio() {
         ` }} />
         <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/portfolio/assets/bay-cloud.webp" />
         <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="/portfolio/assets/bay-wisp.webp" />
-        <link rel="preload" as="image" href="/portfolio/assets/courtney-lettering.svg" />
+        <link rel="preload" as="image" href="/portfolio/assets/courtney-signature.svg" />
         <link rel="preload" as="image" href="/portfolio/assets/sketchbook-bay.webp" />
         <link rel="preload" as="image" href="/portfolio/assets/panchita.webp" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/portfolio/assets/newsreader-latin-400-normal.woff2" />
@@ -129,13 +129,14 @@ export default function Portfolio() {
       <CloudReveal />
       <a className="skip" href="#main">Skip to content</a>
       <header>
-        <a className="brand" href="#top" aria-label="Courtney Ko, back to top"><img src="/portfolio/assets/courtney-lettering.svg" width="1400" height="300" alt="Courtney Ko" /></a>
+        <a className="brand" href="#top" aria-label="Courtney Ko, back to top">
+          <img src="/portfolio/assets/courtney-signature.svg" width="1640" height="352" alt="Courtney Ko" />
+        </a>
         <button id="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
         <nav id="nav" aria-label="Main">
-          <a href="#work">Work</a><a href="#about">About</a><a className="bakes-link" href="#bakes">
-            <img src="/portfolio/assets/bakes-mark.webp" alt="" width="38" height="38" />
-            Bakes by Paca
-          </a>
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#bakes">Bakes by Paca</a>
           <a href="/Courtney_Ko_Resume.pdf" target="_blank" className="out">Résumé</a>
           <a href="#contact" className="primary">Contact</a>
         </nav>

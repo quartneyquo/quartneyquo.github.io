@@ -172,8 +172,6 @@ body:not(.still) .night .moon-specks circle:nth-child(even) { animation-delay:-2
   .scene .place:before { width:8px; height:8px; border-width:2px }
   .scene .place:after { width:16px; height:15px }
   .scene .place.hall span { top:90%; bottom:auto }
-  #nav a.bakes-link { gap:.5em; padding-block:4px }
-  #nav .bakes-link img { width:40px }
 }
 @media(max-width:369px) {
   .hero p { font-size:15px }
