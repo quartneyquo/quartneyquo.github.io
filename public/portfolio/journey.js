@@ -399,21 +399,15 @@ function taste(index){
 treats.forEach((btn,i)=>btn.onclick=()=>taste(i));
 $('#next-bake').onclick=()=>taste((selectedBake+1)%treats.length);
 
-// Only houses with a preview need a second step. PacaChef stays a native link.
+// Move Panchita on hover or focus without intercepting the building links.
 const houses=[...document.querySelectorAll('.houses a')];
 const localGuide=makeWalker();
 localGuide.classList.add('local-guide');
 $('.houses').append(localGuide);
 let visitTimer;
 houses.forEach((a,i)=>{
-  if(!a.dataset.preview)return;
-  const btn=document.createElement('button');
-  btn.innerHTML=a.innerHTML;
-  btn.querySelector('span').classList.remove('out');
-  btn.setAttribute('aria-pressed',false);
-  a.replaceWith(btn);
-  btn.onclick=()=>{
-    document.querySelectorAll('.houses button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+  function approachHouse(){
+    if(i===Number(localGuide.dataset.stop||0))return;
     localGuide.classList.toggle('leftward',i<Number(localGuide.dataset.stop||0));
     localGuide.dataset.stop=i;
     localGuide.style.left=(i*100/3+6)+'%';
@@ -425,11 +419,9 @@ houses.forEach((a,i)=>{
         showHeart(localGuide);
       },650);
     }
-    $('#visit span').textContent=a.dataset.preview;
-    const go=$('#visit a');
-    go.hidden=false;go.href=a.href;go.textContent='Visit '+a.textContent.trim();
-    collect(villageIndex);
-  };
+  }
+  a.addEventListener('pointerenter',approachHouse);
+  a.addEventListener('focus',approachHouse);
 });
 
 // Keep the same captions on the prints and inside the album.

@@ -340,10 +340,10 @@ export default function Portfolio() {
           <p>Find a recipe, play a game, or take a trip with Panchita.</p>
           <div className="houses">
             <a href="https://cook.courtneyko.com/"><img loading="lazy" src="/portfolio/photos/pacachef-house.webp" alt="" /><span className="out">PacaChef</span></a>
-            <a href="/paca-village/arcade/" target="_blank" data-preview="Play a game in the village arcade."><img loading="lazy" src="/portfolio/photos/arcade-house.webp" alt="" /><span className="out">The Arcade</span></a>
-            <a href="https://travel.courtneyko.com/" target="_blank" data-preview="Follow Panchita through my travel journal."><img loading="lazy" src="/portfolio/photos/panchita-airport.webp" alt="" /><span className="out">Panchita Airport</span></a>
+            <a href="/paca-village/arcade/"><img loading="lazy" src="/portfolio/photos/arcade-house.webp" alt="" /><span className="out">The Arcade</span></a>
+            <a href="https://travel.courtneyko.com/"><img loading="lazy" src="/portfolio/photos/panchita-airport.webp" alt="" /><span className="out">Panchita Airport</span></a>
           </div>
-          <div id="visit" aria-live="polite"><span>Pick a building to take Panchita inside.</span> <a hidden target="_blank" rel="noopener" className="link"></a></div>
+          <div id="visit">Pick a building to take Panchita inside.</div>
           <div className="garden-entry">
             <Opaca place="Paca Village" />
             <a className="outline out" href="/paca-village/">Visit the whole village</a>

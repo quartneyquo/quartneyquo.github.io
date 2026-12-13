@@ -105,12 +105,12 @@
 }
 .houses img { width: 75%; margin-bottom: .65em }
 .houses .local-guide { bottom: 19%; width: 8.5% }
-.houses :is(button,a):focus-visible img { transform: translateY(-.35em) }
+.houses a:focus-visible img { transform: translateY(-.35em) }
 @media (max-width: 740px) {
   .houses { max-width: 100%; margin-bottom: 1em }
   .houses::before { inset: -9% -5% auto; height: 44cqi }
   .houses img { width: 100%; margin-bottom: .75em }
   .houses .local-guide { top: 21cqi; bottom: auto; width: 13% }
-  .houses :is(button,a) { text-wrap: balance }
+  .houses a { text-wrap: balance }
   #visit { min-height: 3.8em }
 }
