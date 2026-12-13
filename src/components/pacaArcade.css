@@ -57,3 +57,11 @@
 .arcade-letter-preview { position:absolute; top:20%; left:0; right:0; display:flex; justify-content:center; gap:8px; }
 .arcade-letter-preview span { display:grid; place-items:center; width:36px; height:43px; border:1px solid #d7c88f88; border-radius:9px 7px 10px 6px; background:#f5e8b8d9; color:#7c7855; box-shadow:0 3px 0 #d6c68f66; font:24px Georgia,serif; transform:rotate(-4deg); }
 .arcade-letter-preview span:nth-child(even) { transform:translateY(-5px) rotate(4deg); }
+
+.arcade-card-header,.arcade-share { display:flex; align-items:center; gap:8px; }
+.arcade-card-header { justify-content:space-between; margin-block:-12px; }
+.arcade-share { min-height:44px; padding:0 4px; color:#526342; font-size:13px; cursor:pointer; }
+.arcade-share:hover { text-decoration:underline; }
+.arcade-featured { max-width:540px; margin:32px auto; }
+.arcade-featured .arcade-games { grid-template-columns:1fr; }
+.arcade-player-actions { flex-wrap:wrap; }
