@@ -24,8 +24,8 @@ const games = [
   },
   {
     id: 'island-rally', title: 'Yoshi’s Kart', label: 'Island Rally',
-    description: 'Race five rivals across six courses. Drift past candy canes, climb a snowy pass, and soar above the stars on Rainbow Road.',
-    detail: '3D racing · Keyboard or touch · Opens in a new tab',
+    description: 'Pick one of eight drivers, including Koopa Troopa. Race solo or invite up to seven friends to take on all seven courses.',
+    detail: '1–8 players · Keyboard or touch · Opens in a new tab',
     image: '/arcade/games/island-rally/cover.jpg',
     href: '/arcade/games/island-rally/',
     launchInNewTab: true,
