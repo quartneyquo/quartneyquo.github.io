@@ -70,21 +70,21 @@ export const trips: Trip[] = [
             locationLabel: 'San Jose, CA',
             tag: 'Work',
             timeLabel: 'Oct 2025 – Present',
-            blurb: 'Business Operations Analyst on Enterprise Monetization Systems — owning entitlement infrastructure across SAP and Salesforce.',
+            blurb: 'I managed software orders, built tools to automate workflows and was my team’s go-to person for AI.',
             content: [
               {
                 type: 'text',
                 title: 'Role',
-                text: 'Business Operations Analyst – Enterprise Monetization Systems. Own enterprise entitlement systems powering licensing, renewals, contract mapping, and access controls across SAP and Salesforce ecosystems.',
+                text: 'As a business operations analyst on the Enterprise Monetization Systems team, I managed software orders, licensing and renewals across SAP and Salesforce.',
               },
               {
                 type: 'bullets',
-                title: 'What I Do',
+                title: 'What I worked on',
                 items: [
-                  'Own enterprise entitlement systems for licensing, renewals, and contract mapping',
+                  'Served as the team’s go-to person for AI and built a tool that summarized cases for review',
+                  'Built a Python tool that let teammates process sales orders independently in 30 minutes instead of two hours',
                   'Built executive dashboards tracking entitlement accuracy, escalation rates, processing latency, and revenue impact',
-                  'Identified workflow bottlenecks and implemented system improvements reducing manual intervention',
-                  'Partner cross-functionally with engineering, finance, and support on pricing logic and compliance integrity',
+                  'Worked with engineering, finance and support on pricing and compliance',
                 ],
               },
               {

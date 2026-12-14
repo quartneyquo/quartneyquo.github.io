@@ -262,9 +262,10 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">02 &nbsp; / &nbsp; Business analyst</div>
               <h2>NVIDIA</h2>
-              <p>My teammates needed a specialist to turn a license request into a sales order. I built a Python tool so they could do it themselves in 30 minutes, down from two hours.</p>
+              <p>I managed software orders and was my team’s go-to person for AI. One of the tools I built used AI to summarize cases for faster review.</p>
+              <p>I also automated order processing with Python. Teammates could turn a license request into a sales order on their own in 30 minutes, down from two hours.</p>
               <div className="stats"><div><strong>75%</strong>less time per order</div><div><strong>3+</strong>teammates using it</div></div>
-              <button className="link out" data-open="workflow">See the workflow</button>
+              <button className="link out" data-open="workflow">See how I automated orders</button>
             </div>
             <div className="comparison">
               <div className="chart">
@@ -485,10 +486,10 @@ export default function Portfolio() {
         <button className="close" aria-label="Close story">×</button>
         <div className="eyebrow">NVIDIA &nbsp; / &nbsp; Business analyst</div>
         <h2 id="flow-title">From two hours to 30 minutes</h2>
-        <p>Processing sales orders depended on a handful of specialists. I worked with the team to map how they translated each request into the fields our systems needed.</p>
-        <h3>01 &nbsp; Collect the request</h3><p>I built a form where teammates could enter the details of a sales order themselves.</p>
-        <h3>02 &nbsp; Structure the data</h3><p>My Python workflow turned the details from each request into a consistent set of inputs for processing.</p>
-        <h3>03 &nbsp; Hand it over</h3><p>At least three teammates could process sales orders independently. Each order took 30 minutes, down from two hours.</p>
+        <p>Only a few specialists knew how to turn a software license request into a sales order. I worked with them to map each detail in a request to the right field in our systems.</p>
+        <h3>01 &nbsp; Collect the request</h3><p>I built a form so teammates could enter the license details themselves.</p>
+        <h3>02 &nbsp; Automate the data entry</h3><p>My Python tool converted those details into the format our order system needed.</p>
+        <h3>03 &nbsp; Process the order</h3><p>At least three teammates could process orders without waiting for a specialist. Each order took 30 minutes, down from two hours.</p>
         <button id="calculate" className="link">Try the time calculator</button>
       </dialog>
       <dialog id="planning" aria-labelledby="product-title">

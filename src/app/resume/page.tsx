@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Link from 'next/link';
 import { Plane, ArrowLeft, ChevronDown } from 'lucide-react';
 
 type Category = 'All' | 'AI' | 'Product' | 'Enterprise' | 'Community' | 'Developer';
@@ -47,11 +46,10 @@ const FLIGHTS: Flight[] = [
     status: 'Current',
     categories: ['AI', 'Enterprise'],
     bullets: [
-      'Identified high-friction manual workflows and built automation solutions to improve operational scalability across internal enterprise processes.',
-      'Built an end-to-end automation system with a self-serve UI, reducing processing time from 2 hours to 30 minutes and enabling 3+ team members to complete the workflow independently.',
-      'Developed Python workflows that transform unstructured request data into structured operational inputs, improving consistency and reducing manual effort.',
-      'Created AI-powered case summarization workflows that helped accelerate investigation and resolution workflows.',
-      'Partnered with cross-functional stakeholders to translate operational pain points into adopted internal tools.',
+      'Managed software orders, licensing and renewals across SAP and Salesforce.',
+      'Served as the team’s go-to person for AI and built a tool that summarized cases to speed up reviews.',
+      'Built a self-service Python tool that automated sales order processing, cutting time per order by 75% from 2 hours to 30 minutes.',
+      'Enabled 3+ teammates to turn license requests into sales orders without relying on a specialist.',
     ],
   },
   {
@@ -181,13 +179,13 @@ export default function ResumePage() {
     <div className="min-h-screen bg-blush-50">
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 py-5 max-w-5xl mx-auto">
-        <Link
+        <a
           href="/"
           className="flex items-center gap-1.5 text-plum-400 hover:text-plum-800 transition-colors text-sm font-semibold"
         >
           <ArrowLeft size={14} />
           Back
-        </Link>
+        </a>
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-blush-200 shadow-soft">
             <img src="/profile.jpeg" alt="Courtney" className="w-full h-full object-cover" />
