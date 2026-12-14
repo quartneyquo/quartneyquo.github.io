@@ -16,4 +16,15 @@ export default defineSchema({
   })
     .index("by_run", ["run"])
     .index("by_key_rankValue_tieBreak", ["key", "rankValue", "tieBreak"]),
+  rallyTimes: defineTable({
+    map: v.number(),
+    cc: v.union(v.literal(50), v.literal(100), v.literal(150)),
+    run: v.string(),
+    name: v.string(),
+    driver: v.number(),
+    online: v.boolean(),
+    time: v.number(),
+  })
+    .index("by_run", ["run"])
+    .index("by_map_cc_time", ["map", "cc", "time"]),
 });
