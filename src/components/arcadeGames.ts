@@ -17,7 +17,7 @@ export const games = [
   },
   {
     id: 'island-rally', title: 'Yoshi’s Kart', label: 'Island Rally',
-    description: 'Pick one of eight drivers, including Koopa Troopa. Race solo or invite up to seven friends to take on all seven courses.',
+    description: 'Race solo or with up to seven friends on eight courses. Glide between the cliffs of Yoshi’s Island and dodge rolling eggs.',
     detail: '1–8 players · Keyboard or touch · Opens in a new tab',
     image: '/arcade/games/island-rally/cover.jpg',
     href: '/arcade/games/island-rally/',
