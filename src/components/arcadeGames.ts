@@ -1,5 +1,13 @@
 export const games = [
   {
+    id: 'clover-cove', title: 'Clover Cove', label: 'A village for your daily routines',
+    description: 'Turn real-life routines into coins. Team up with Mallow and the neighbors, explore the village, and build a cottage of your own.',
+    detail: 'Daily routines · Keyboard or touch · Game account required',
+    image: '/arcade/games/clover-cove/cover.webp',
+    href: '/arcade/games/clover-cove/',
+    launchInNewTab: true,
+  },
+  {
     id: 'opaca-math-trail', title: 'Opaca’s Math Trail', label: 'Quick math, tiny hooves',
     description: 'Each correct answer moves Opaca closer to the flag. Race through 20 problems or see how many you can solve in 60 seconds.',
     detail: 'Mental math · Keyboard, pen or touch · Opens in a new tab',

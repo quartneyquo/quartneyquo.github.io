@@ -1,0 +1,77 @@
+#life{display:flex;position:absolute;left:0;top:88px;gap:8px}
+#life button{display:flex;align-items:center;gap:6px;font:600 17px var(--display);color:#68482e;padding:8px 14px 11px;border:2px solid #ffffec}
+#life button svg{color:#ca6245}
+#life button+button svg{color:#8468b6}
+#modal:has(.fitting) .cap{margin-bottom:6px}
+.pickItem{background:#f6eacf;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;min-height:69px;border:2px solid transparent;padding:4px 0}
+.pickItem>img{width:76%;height:clamp(34px,5.6dvh,58px)}
+.pickItem b{font:550 14px var(--display)}
+.pickItem .cost{font-size:12px;line-height:1;gap:2px;position:absolute;top:0;right:0;min-height:19px;background:#fffae7;border-radius:9px;padding:2px 4px}
+.pickItem .cost img{width:14px;height:14px}
+.inRoom{position:absolute;right:1px;top:1px;border-radius:100%;color:white;background:#4da686;width:16px;height:16px;display:grid;place-items:center}
+.building,.doll{position:relative;isolation:isolate;display:grid;place-items:center;background:linear-gradient(#abe3e5,#fff9df 76%,#aedc85 76%);overflow:hidden;border-radius:22px}
+.building:before,.doll:before{content:"";position:absolute;z-index:-1;background:#7cc27588;width:96%;height:27%;top:75%;border-radius:50%}
+.building canvas{width:min(91%,34dvh);max-width:300px;margin-bottom:6%}
+.buildInfo{display:grid;gap:4px;margin:12px 0}
+.material{display:flex;gap:7px;margin:9px 0}
+.choiceBtn{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;border:2px solid transparent;background:#f5ebd6;border-radius:14px;flex-direction:column;font:550 15px var(--display);padding:9px 3px}
+.choiceBtn i{width:23px;height:23px;border-radius:50%;box-shadow:inset 0 -2px #7550242b,0 0 0 2px white}
+.chosen{border-color:#389875;background:#daf2d8;color:#28745b}
+.fitting{text-align:left}
+.doll{background:radial-gradient(ellipse at 50% 40%,#fffcd9 0%,#f5f1d29c 43%,transparent 77%),linear-gradient(155deg,#e7f5d4,#afe3ce);margin-bottom:14px}
+.doll:before{height:10%;top:83.4%;width:35%;background:radial-gradient(ellipse,#734d2b47,#9674511f 48%,transparent 72%)}
+.doll canvas{width:min(72%,29dvh);max-width:235px}
+.lookOptions{display:grid;gap:12px}
+.lookOptions .choice>.row{margin:0 2px 7px;font-size:16px}
+.swatches{display:flex;align-items:center;justify-content:space-between;padding:1px 4px 4px;gap:6px}
+.swatch{width:clamp(32px,9.6vw,43px);aspect-ratio:1;border-radius:50%;background:var(--paint);color:white;box-shadow:inset 0 -3px #6729112b,0 0 0 2px white,0 2px 4px #65502230}
+.swatch[aria-pressed=true]{box-shadow:inset 0 -3px #6729112b,0 0 0 2px #fff,0 0 0 5px #449978}
+.swatch svg{filter:drop-shadow(0 1px 1px #54322294)}
+.hats button{font-size:15px}
+.neighborArt i{background-image:url(assets/neighbors.webp);background-size:500% 200%}
+@media(max-width:1000px),(max-height:675px){#life{top:78px}#life button{padding:7px 12px 10px;font-size:16px}}
+@media(max-width:760px),(max-height:530px){#life{top:68px;gap:6px}#life button{padding:7px 10px 10px;gap:4px;font-size:15px}#life button svg{width:16px;height:16px}.hats button{font-size:14px}}
+@media(max-height:720px){.pickItem{min-height:58px}.furnish{gap:4px}.lookOptions{gap:9px}.lookOptions .choice>.row{margin-bottom:5px}.doll{margin-bottom:9px}.choiceBtn{font-size:13px}}
+@media(max-height:530px) and (min-width:550px){
+ #modal:has(.fitting){width:min(758px,95vw)}
+ .fitting{display:grid;grid-template-columns:minmax(220px,1fr) minmax(270px,1fr);align-items:center;gap:15px}
+ .doll canvas{width:min(100%,58dvh)}
+ .swatch{width:30px}.choice>.row>b,.hats button{font-size:14px}.lookOptions{gap:4px}
+ }
+@media(max-width:355px){.hats button{font-size:13px}.pickItem b{font-size:12px}.furnish{gap:4px}.choiceBtn{font-size:12px}#life button{padding-inline:8px}}
+.interest{display:block;font-size:14px;font-weight:900;margin:2px 0}
+.friend .meta{display:block;font-size:13px}
+.conversation .identity{gap:17px;margin:2px 3px 16px}
+.identity b{font:600 22px/1.08 var(--display);color:var(--accent)}
+.identity .sub{margin-top:3px}
+.face{position:relative;display:block}
+.face .portrait{height:94px;width:94px;border:3px solid var(--tint);box-shadow:0 0 0 3px #fff}
+.face i{animation:nod .55s ease-out}
+@keyframes nod{0%,100%{transform:none}35%{transform:translateY(-5%) rotate(-5deg)}75%{transform:rotate(3deg)}}
+.emblem,.gain,.reply,.sceneNote{display:flex;align-items:center;gap:6px}
+.emblem{position:absolute;bottom:-1px;right:-3px;background:#fffdf0;color:var(--accent);width:32px;height:32px;justify-content:center;border-radius:50%;box-shadow:0 2px 5px #79563244}
+.gain{margin-top:5px;color:#b44d64;font-size:14px;font-weight:900}
+.words .talk{background:color-mix(in srgb,var(--tint) 47%,white);padding:15px 17px;border-radius:22px;line-height:1.42;font-size:18px;position:relative;isolation:isolate}
+.words .talk:first-child:before{content:'';position:absolute;left:40px;top:-7px;width:20px;height:20px;background:inherit;transform:rotate(45deg);z-index:-1}
+.sceneNote{font-size:14px;color:var(--accent);margin:4px 3px 8px;overflow-wrap:anywhere}
+.words .link{padding:12px 5px 3px;color:var(--accent)}
+.replies{display:grid;gap:8px;margin-top:12px}
+.reply{font-size:16px;text-align:left;gap:9px;padding:10px 12px;min-height:46px;border-radius:16px;border:2px solid var(--tint);box-shadow:0 2px var(--tint);background:#fffefa}
+.reply svg{color:var(--accent)}
+.reply:hover{background:color-mix(in srgb,var(--tint) 35%,white)}
+@media(max-width:370px),(max-height:630px){
+ .face .portrait{width:74px;height:74px}
+ .identity b{font-size:19px}
+ .words .talk{font-size:16px;padding:12px 14px}
+ .reply{font-size:15px;padding:7px 10px;min-height:43px}
+}
+@media(max-height:530px) and (min-width:560px){
+ #modal:has(.conversation){width:min(750px,95vw)}
+ .conversation{display:grid;grid-template-columns:26% 1fr;gap:12px;align-items:center}
+ .conversation .identity{flex-direction:column;text-align:center;gap:8px;margin:0}
+ .gain{justify-content:center}
+ .conversation .talk:first-child:before{display:none}
+ .conversation .replies{margin-top:7px;gap:6px}
+ .conversation .reply{min-height:39px}
+ #modal:has(.conversation) .cap{margin-bottom:6px}
+}

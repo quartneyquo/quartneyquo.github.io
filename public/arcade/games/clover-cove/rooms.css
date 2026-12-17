@@ -1,0 +1,61 @@
+#tiles{position:absolute;inset:0;pointer-events:none}
+#roomUI,.indoors :is(#summary,nav,#life,.clock,#crossing,#mapButton,#settings),.editing :is(#stick,#targets){display:none!important}
+.indoors #roomUI{display:block!important}
+.indoors #stick{bottom:4px}
+.entryway,.roomOptions,.roomActions{display:flex;gap:11px;position:absolute;align-items:center;left:0;top:0}
+.doorLink,.roomOptions button{display:flex;align-items:center;text-align:left;font:600 19px/1.1 var(--display);gap:8px;padding:10px 18px 12px 12px}
+.doorLink small{display:block;color:var(--quiet);font:800 13px Nunito}
+.doorLink svg{color:var(--green)}
+.indoorTask{width:50px;height:50px}
+.indoorTask img{width:31px;height:32px}
+.roomOptions{top:76px;gap:7px}
+.roomOptions button{font-size:16px;gap:5px;padding:8px 13px 11px}
+.roomOptions button svg{color:#bd6c45}
+.roomOptions button+button svg{color:#9167bb}
+.roomActions{inset:auto 0 4px auto}
+.indoorMap{height:57px;width:57px}
+.indoorMap svg{height:37px;width:37px}
+.roomActions .decorate{min-height:54px;padding-inline:22px;border:3px solid #fff8e5;box-shadow:0 3px #82503155,inset 0 -4px #2c8968}
+#decorTray{pointer-events:auto;position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:11px 17px 15px;width:min(100%,785px);border-radius:28px}
+.arrangeLine{padding:0 3px 9px;font:600 20px var(--display)}
+.arrangeLine button{font-size:16px;min-height:36px}
+.arrangeLine .action{padding:6px 17px 9px}
+.furnish{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#daba83 transparent;padding:1px 0 4px}
+.furnish .pickItem{min-width:78px;flex:1}
+.furnish .pickItem.chosen{background:#c8ebce;border-color:#4bae86}
+.floorPick{position:absolute;display:grid;place-items:center;pointer-events:auto;width:clamp(40px,8vw,55px);aspect-ratio:1;border-radius:50%;color:white;border:2px solid white;background:#388a71dc;box-shadow:0 3px 5px #5e2e1159;translate:-50% -50%}
+.floorPick[data-do^="spot"]{background:#fef5dced;color:#946241}
+.floorPick svg{pointer-events:none}
+@media(max-width:760px),(max-height:530px){
+ .entryway{gap:6px}.doorLink{padding:7px 11px 9px 7px;gap:6px;font-size:16px}
+ .doorLink small{font-size:12px}.doorLink svg{width:17px}
+ .indoorTask{width:42px;height:42px}.indoorTask img{width:25px;height:27px}
+ .roomOptions{top:62px}.roomOptions button{font-size:15px;padding:7px 10px 10px;gap:5px}
+ .roomOptions button svg{width:16px}
+ .roomActions{gap:7px}.roomActions .decorate{padding:8px 13px 11px;font-size:16px;gap:6px;min-height:47px}
+ .roomActions .decorate svg{width:19px}
+ .indoorMap{height:48px;width:48px}.indoorMap svg{width:31px;height:31px}
+ #decorTray{padding:9px 10px 10px}
+ .arrangeLine{font-size:18px}
+ .furnish .pickItem{min-width:72px}
+}
+@media(max-width:366px){
+ .indoors .money{min-width:59px;padding-inline:5px;font-size:15px;gap:2px}
+ .indoors .money img{width:21px}
+ .entryway .indoorTask{display:none}
+ .roomActions .decorate{padding-inline:11px}
+ .roomActions .decorate svg{display:none}
+}
+@media(max-height:530px){
+ .roomOptions{top:58px}
+ .roomOptions button{font-size:14px;padding:5px 10px 8px}
+ .furnish .pickItem{min-height:53px;min-width:64px}
+ .furnish .pickItem img{height:29px}
+ .furnish .pickItem b{font-size:12px}
+ .arrangeLine{font-size:16px;padding-bottom:6px}
+ .arrangeLine button{min-height:29px;font-size:14px;padding:4px 12px}
+ #decorTray{padding:6px 12px}
+ .floorPick{width:34px}
+}
+#village{position:fixed;overflow:clip;isolation:isolate}
+#tiles,#targets{overflow:clip}
