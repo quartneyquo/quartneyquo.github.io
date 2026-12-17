@@ -880,7 +880,7 @@ window.Avatar = (() => {
 
   function image(path) {
     const im = new Image()
-    im.src = typeof packed === 'undefined' ? path : packed[path]
+    im.src = typeof packed === 'undefined' ? path+'?v=2' : packed[path]
     return im.decode().then(() => im)
   }
 
@@ -1241,6 +1241,7 @@ function lifeAction(act,id){
  case 'wear':
   state.look=lookDraft;G.save();playfield.setLook()
   closePanel()
+  playfield.celebrate(false)
   audio.play('done');flash('Look saved!');break
  case 'house':playfield.visitHome();break
  case 'outside':playfield.leave();break
@@ -1940,7 +1941,8 @@ const playfield=(()=>{
  const clamp=(n,min,max)=>Math.min(max,Math.max(n,min))
  const assets={},keys=new Set(),particles=[]
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
- const hero={id:'me',x:0,y:2.07,k:1.24,angle:0,stride:0,moving:false}
+ const hero={id:'me',x:0,y:2.07,k:1.33,angle:0,stride:0,moving:false}
+ let pendingCheer=0,cheerStart=-Infinity
  let w,h,u,camX=0,camY=0,l,t,tx,ty,prior=0,placing=null,walk=null,mx=0,my=0,hover=false
  const X=x=>l+x*u,Y=z=>t+z*K*u
  function resize(){
@@ -2443,26 +2445,59 @@ const playfield=(()=>{
   }
   return {lift,tilt,rest}
  }
+ // Several checks in the journal share one cheer when the village is visible.
+ function celebrate(big){
+  if(!reduced)pendingCheer=Math.max(pendingCheer,big?45:16)
+ }
+ function happyHop(age){
+  if(age<0||age>.7)return null
+  const t=clamp((age-.1)/.43,0,1)
+  const dip=Math.sin(Math.PI*clamp(age/.1,0,1))**2
+  const land=Math.sin(Math.PI*clamp((age-.53)/.17,0,1))**2
+  return {lift:1.06*t*(1-t)-.033*dip-.04*land,tilt:-.084*Math.sin(t*Math.PI),rest:age>.07&&age<.52}
+ }
+ function hearts(age,k,x,y){
+  // Stagger the pop and the upward drift, then let each heart fade.
+  for(const [delay,side,height,size,color] of [[.09,-.79,1.27,.146,'#ff6483'],[.19,.78,1.44,.17,'#ff7391'],[.34,-.44,1.86,.11,'#ff9cb1']]){
+   const t=(age-delay)/.88
+   if(t<=0||t>=1)continue
+   const radius=clamp(k*size,6,19)*Math.sin(Math.min(1,t*5)*Math.PI/2)*(1-.33*t)
+   c.save()
+   c.translate(x+k*(side+.102*Math.sin(t*5)*Math.sign(side)),y-k*(height+.91*t))
+   c.rotate(.33*side+.1*Math.sin(t*5))
+   c.scale(radius,radius)
+   c.globalAlpha*=Math.min(1,4*(1-t))
+   c.beginPath();c.moveTo(0,.91)
+   c.bezierCurveTo(-.32,.66,-1,.17,-1,-.36)
+   c.bezierCurveTo(-1,-1.01,-.29,-1.08,0,-.54)
+   c.bezierCurveTo(.29,-1.08,1,-1.01,1,-.36)
+   c.bezierCurveTo(1,.17,.32,.66,0,.91)
+   c.closePath();c.lineWidth=.2;c.lineJoin='round';c.strokeStyle='#fff6dd';c.stroke();c.fillStyle=color;c.fill()
+   oval(-.57,-.47,.16,.12,'#fffbeb')
+   c.restore()
+  }
+ }
  function sprite(p,time){
   const main=p===hero,k=u*p.k
   const x=X(p.x),y=Y(p.y)-(!lane&&p.x>6.74?.24*u:0)
-  const gesture=main||reduced?null:mannerism(p,time)
+  const gesture=reduced?null:main?happyHop(time-cheerStart):mannerism(p,time)
   const blinking=!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
   const col=main?Math.abs(p.angle):p.i>=5?p.i-5:5+p.i%2
   const row=main?(p.moving?1+Math.floor(p.stride*3.2)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
   const bob=reduced?0:p===buddy&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
-  shadow(x+k*.066,y-k*.032,k*(main?.54:.56))
+  shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
   c.save();c.translate(x,y);if(main&&p.angle<0)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
   c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*224,row*224,224,224,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
   c.restore()
   if(main&&!placing){
    const a=clamp(u*.146,7,13)
-   c.save();c.translate(x,y-k*1.89+Math.sin(time*3.7)*2)
+   c.save();c.translate(x,y-k*((state.look.hat===2?2.02:1.94)+(gesture?.lift||0))+Math.sin(time*3.7)*2)
    c.lineWidth=3;c.lineJoin='round';c.strokeStyle='#ffffeb';c.fillStyle='#ffb531'
    c.shadowColor='#9b592b80';c.shadowBlur=3;c.shadowOffsetY=2
    c.beginPath();c.moveTo(-a,-a*.53);c.lineTo(0,a*.57);c.lineTo(a,-a*.53);c.closePath();c.stroke();c.fill()
    c.restore()
+   if(time-cheerStart<1.23)hearts(time-cheerStart,k,x,y)
   }
  }
  function decor(id,x,y){
@@ -2516,6 +2551,10 @@ const playfield=(()=>{
   else if(hero.moving||walk||keys.size||steering.power)stop()
   follow(dt)
   camera(dt)
+  if(pendingCheer&&!modal.open&&!openingStory.active&&!editing&&!placing&&time-cheerStart>.72){
+   if(!hero.moving)hero.angle=0
+   cheerStart=time;burst(hero.x,hero.y,pendingCheer);pendingCheer=0
+  }
   if(indoors)drawRoom(time)
   else{
    c.drawImage(lane?assets.lane:assets.world,l-16*u,t-12*u,32*u,24*u)
@@ -2574,7 +2613,7 @@ const playfield=(()=>{
  start().catch(err=>{$('#startup').textContent='Couldn’t load the village. Please reload.';console.error(err)})
  return {stop,place,welcome,paintMap,previewBuilding(canvas,frame){
   canvas.getContext('2d').drawImage(assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,0,0,528,528)
- },navigate,travel,setLook,inLane:()=>lane,visitHome,enter,leave,greet,decorate,celebrate:(big)=>burst(hero.x,hero.y,big?45:16)}
+ },navigate,travel,setLook,inLane:()=>lane,visitHome,enter,leave,greet,decorate,celebrate}
 })()
 
 };

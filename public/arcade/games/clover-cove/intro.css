@@ -39,7 +39,7 @@ body[data-story-focus="arrive"] #world{transform:scale(1.055);filter:blur(4px)}
 .ic-custom p{text-align:center;font-size:14px;color:#826349;margin-top:10px}
 .ic-looks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .ic-look{display:grid;position:relative;background:#f9eace;border:3px solid transparent;border-radius:21px;font:600 19px var(--display);padding:6px 0 11px;justify-items:center;box-shadow:inset 0 -4px #653b130c}
-.ic-look canvas{display:block;width:min(100%,24dvh);pointer-events:none}
+.ic-look canvas{display:block;width:min(100%,24dvh);pointer-events:none;transform:scale(1.09)}
 .ic-look[aria-pressed="true"]{border-color:#339b78;background:linear-gradient(155deg,#eaf8c6,#bdebd3);color:#1c694f}
 .ic-look svg{position:absolute;right:6px;top:6px;border-radius:50%;background:#338f72;color:#fff;padding:4px;width:25px;height:25px;display:none}
 .ic-look[aria-pressed="true"] svg{display:block}
