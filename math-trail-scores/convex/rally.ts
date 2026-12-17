@@ -19,7 +19,7 @@ const result = {
 
 // Island Rally's course lengths rounded down, in menu order. Speeds are in
 // course units per second. Cutting a corner can multiply boost speed by 1.24.
-const lengths = [709, 784, 885, 764, 950, 1091, 952, 1179];
+const lengths = [709, 784, 885, 764, 950, 1091, 952, 1179, 1213];
 const boost = { 50: 37.5, 100: 54, 150: 66 };
 const validMap = (map: number) => Number.isInteger(map) && map >= 0 && map < lengths.length;
 
