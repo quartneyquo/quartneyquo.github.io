@@ -28,7 +28,7 @@ export const submit = mutation({
   args: { ...division, ...result, run: v.string(), laps: v.array(v.number()) },
   returns: v.union(v.id("rallyTimes"), v.literal("invalid"), v.literal("busy")),
   handler: async (ctx, { map, cc, run, name, driver, time, laps, online }) => {
-    if (!validMap(map) || !Number.isInteger(driver) || driver < 0 || driver > 7 ||
+    if (!validMap(map) || !Number.isInteger(driver) || driver < 0 || driver > 8 ||
         !/^[a-f0-9]{32}$/.test(run) || !/^[A-Z0-9]{1,3}$/.test(name) ||
         !Number.isSafeInteger(time) || time <= 0 || time > 8640000 || laps.length !== 3) {
       return "invalid";

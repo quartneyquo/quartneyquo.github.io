@@ -17,8 +17,8 @@ export const games = [
   },
   {
     id: 'island-rally', title: 'Yoshi’s Kart', label: 'Island Rally',
-    description: 'Race solo or with up to seven friends on eight courses. Glide between the cliffs of Yoshi’s Island and dodge rolling eggs.',
-    detail: '1–8 players · Keyboard or touch · Opens in a new tab',
+    description: 'Pick Baby Yoshi or one of eight other drivers. Race solo or with up to five friends across eight courses.',
+    detail: '1–6 players · Keyboard or touch · Opens in a new tab',
     image: '/arcade/games/island-rally/cover.jpg',
     href: '/arcade/games/island-rally/',
     launchInNewTab: true,
