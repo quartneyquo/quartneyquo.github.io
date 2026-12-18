@@ -2365,6 +2365,8 @@ const playfield=(()=>{
   w=canvas.clientWidth;h=canvas.clientHeight
   canvas.width=w*d;canvas.height=h*d
   c.setTransform(d,0,0,d,0,0)
+  // Resizing resets the canvas state. Filter reduced-size scenery as the camera pans.
+  c.imageSmoothingQuality='medium'
   u=Math.max(w/31.9,h/19,Math.min(Math.max(w/18.9,h/14.6),h/11.3))
   if(w/h<1)u=Math.max(h/19.6,Math.min(w/8.65,h/12.2))
   if(placing)u=Math.max(w/31.8,h/23.8,Math.min(u,w/14.6))
@@ -2634,6 +2636,7 @@ const playfield=(()=>{
  }
  function paintMap(mapCanvas,next){
   const ctx=mapCanvas.getContext('2d'),scale=mapCanvas.width/22
+  ctx.imageSmoothingQuality='high'
   const x0=next?11:9,z0=7.04
   ctx.scale(scale,scale);ctx.translate(x0,z0)
   ctx.drawImage(next?assets.lane:assets.world,-16,-12,32,24)
@@ -3018,7 +3021,7 @@ const playfield=(()=>{
  async function start(){
   await Promise.all(['world','figures','neighbors','homestead','lane',...roomAssets,...Object.keys(catalog)].map(async id=>{
    const im=assets[id]=new Image()
-   im.src='assets/'+id+'.webp'
+   im.src='assets/'+id+'.webp'+(["world","lane","homestead","threshold","interior","sky","lilac","studio","bed","sofa","rug","table","books","plant","lamp","plush","rack","mirror","wardrobe","mat"].includes(id)?'?v=5':'')
    await im.decode()
   }))
   await Promise.all([Avatar.load(),setLook()])

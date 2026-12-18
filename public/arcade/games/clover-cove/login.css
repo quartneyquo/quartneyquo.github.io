@@ -10,7 +10,7 @@
   content: "";
   position: fixed;
   inset: -6px;
-  background: linear-gradient(160deg, #4057314d, transparent 46%, #672e1852), url(assets/world.webp) 38% 50% / cover;
+  background: linear-gradient(160deg, #4057314d, transparent 46%, #672e1852), url(assets/world.webp?v=5) 38% 50% / cover;
   filter: blur(2px);
   pointer-events: none;
 }
