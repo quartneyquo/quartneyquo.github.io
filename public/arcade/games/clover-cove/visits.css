@@ -1,0 +1,77 @@
+#visitBox{
+ position:absolute;left:50%;translate:-50% 0;z-index:3;
+ animation:guestArrival .3s ease-out
+}
+@keyframes guestArrival{from{opacity:0;transform:translateY(14px) scale(.96)}}
+#visitBox[hidden],body:has(#modal[open]) #visitBox,:is(.editing,.placing,.telling) #visitBox{display:none}
+.invitation{
+ width:min(428px,calc(100% - 28px));bottom:calc(max(var(--edge),env(safe-area-inset-bottom)) + 119px);
+ padding:16px 19px 21px;border-radius:30px
+}
+.inviteText,.fromFriend,.inviteActions,.guestBar,.visitTalk{display:flex;align-items:center;gap:12px}
+.inviteText .portrait{box-shadow:0 0 0 3px #fffdf7,0 3px 4px #592b222b}
+.fromFriend{flex-wrap:wrap;gap:2px 10px;font:800 13px Nunito;color:var(--quiet)}
+.fromFriend b{font:600 22px/1.15 var(--display);color:var(--accent)}
+.inviteText p{font:800 16px/1.32 Nunito;margin-top:5px;overflow-wrap:anywhere;text-wrap:pretty}
+.inviteActions{justify-content:center;gap:10px;margin-top:14px}
+.inviteActions .action{flex:1 0 auto;font-size:16px;padding:8px 10px}
+.inviteActions .action svg{flex-shrink:0}
+.guestBar{
+ bottom:calc(max(var(--edge),env(safe-area-inset-bottom)) + 12px);gap:16px;padding:5px 12px 8px 6px
+}
+.visitTalk{gap:8px;text-align:left;font:600 18px/1 var(--display)}
+.visitTalk .portrait{height:45px;width:45px}
+.visitTalk small{display:block;font:800 13px Nunito;color:var(--green);white-space:nowrap}
+.endVisit{padding:10px 14px;background:#f7eacc;color:#815736;border-radius:23px;font-size:14px;white-space:nowrap}
+:is(.visiting,.calling) .nameTag{opacity:1;font-size:14px;background:#a8574af5}
+:is(.visiting,.calling) .asideLine{
+ pointer-events:none;position:absolute;bottom:calc(100% + 9px);translate:-50% 0;
+ background:#fff9e8;color:#69472e;width:max-content;max-width:min(218px,56vw);
+ padding:9px 14px;font:800 15px/1.25 Nunito;border-radius:20px;
+ box-shadow:0 3px 0 #9a5f3540,0 3px 12px #69432636;z-index:1
+}
+:is(.visiting,.calling) .asideLine::after{
+ content:"";position:absolute;top:100%;left:var(--tail,calc(50% - 8px));border:8px solid transparent;border-top-color:#fff9e8
+}
+:is(.visiting,.calling):has(.asideLine) .bubble{display:none}
+.hasInvite .calling .bubble{opacity:1}
+@media(min-width:1190px) and (pointer:fine){
+ #visitBox.invitation{left:46%;bottom:max(var(--edge),env(safe-area-inset-bottom))}
+}
+@media(min-width:761px) and (max-width:1189px) and (min-height:561px){
+ .hasInvite #summary{visibility:hidden}
+ #visitBox.invitation{left:var(--edge);translate:none;bottom:var(--edge);width:min(410px,46vw)}
+}
+@media(max-width:760px), (pointer:coarse) and (orientation:portrait){
+ .invitation{bottom:auto;top:calc(max(18px,env(safe-area-inset-top)) + 119px);padding:13px 14px 18px}
+ .inviteText .portrait{width:53px;height:53px}
+ .inviteText p{font-size:15px}
+ .guestBar{bottom:calc(max(var(--edge),env(safe-area-inset-bottom)) + 106px)}
+}
+@media(max-width:370px){
+ .inviteActions .action{font-size:14px;padding:6px}
+ .inviteText{gap:9px}
+ .inviteText .portrait{height:42px;width:42px}
+ .fromFriend b{font-size:19px}
+ .fromFriend span{font-size:12px}
+}
+@media(max-width:760px) and (max-height:720px) and (orientation:portrait){
+ .invitation{top:calc(max(18px,env(safe-area-inset-top)) + 62px);padding:9px 12px 14px}
+ .inviteText p{font-size:14px;margin-top:2px}
+ .inviteActions{margin-top:8px}
+ .hasInvite :is(#life,.roomOptions){visibility:hidden}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #visitBox{left:auto;right:12px;translate:none}
+ .invitation{top:auto;bottom:12px;width:min(49vw,385px);padding:12px 14px 17px}
+ .inviteText .portrait,.fromFriend span{display:none}
+ .inviteText p,.inviteActions .action{font-size:14px}
+ .inviteActions .action{padding:6px}
+ .hasInvite #hud :is(nav,#mapButton,#summary){visibility:hidden}
+ .indoors #visitBox{bottom:82px}
+}
+@media(min-width:620px) and (max-height:560px) and (orientation:landscape){
+ .indoors #visitBox.guestBar{right:215px;bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){#visitBox{animation:none}}
+@media(min-width:365px){.fitSamples{grid-template-columns:repeat(4,minmax(0,1fr))}}

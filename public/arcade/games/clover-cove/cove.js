@@ -942,7 +942,7 @@ window.Avatar = (() => {
   const swatches = entries => entries.map(([name, color]) => ({name, color}))
   const choices = {
     body: [{name:'Girl'},{name:'Boy'}],
-    style: ['Braids','Side part','Waves','Tousle','Bookworm','Puffs'].map(name=>({name})),
+    style: ['Braids','Side part','Waves','Tousle','Bookworm','Puffs','Petal','Finch'].map(name=>({name})),
     skin: swatches([
       ['Peach', '#ffc698'], ['Porcelain', '#ffe0ca'], ['Honey', '#e9a36c'],
       ['Amber', '#c77e50'], ['Chestnut', '#9c5a39'], ['Cocoa', '#713e31']
@@ -991,7 +991,7 @@ window.Avatar = (() => {
   const valid=(i,n,alt=0)=>Number.isInteger(i)&&i>=0&&i<n?i:alt
   function parts(look={}){
     const body=valid(look.body,2), cut=valid(look.cut,7)
-    return {style:valid(look.style,6,body), suit:cut?cut+1:body, hat:valid(look.hat,3), tall:!!look.tall,
+    return {style:valid(look.style,choices.style.length,6+body), suit:cut?cut+1:body, hat:valid(look.hat,3), tall:!!look.tall,
         skin:valid(look.skin,6),hair:valid(look.hair,6),outfit:valid(look.outfit,6)}
   }
   const pair=base=>Promise.all(['','_masks'].map(s=>image('assets/'+base+s+'.webp')))
@@ -1080,7 +1080,8 @@ window.Avatar = (() => {
   }
   function portrait(look){
     const p=parts(look)
-    const head=paintPart(portraits[0],p.hat*512,p.style*512,512,512,p)
+    const extra=p.style>=6
+    const head=paintPart(portraits[extra?2:0],p.hat*512,(extra?p.style-6:p.style)*512,512,512,p)
     const clothes=paintPart(portraits[1],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p)
     return compose(head,clothes,2,p.tall)
   }
@@ -1096,7 +1097,7 @@ window.Avatar = (() => {
     return sheet
   }
   async function load(){
-    loading??=Promise.all([pair('styles'),pair('suits')])
+    loading??=Promise.all([pair('styles'),pair('suits'),pair('stylespair')])
     portraits=await loading
   }
   return {choices,load,paint,portrait}
@@ -1445,7 +1446,7 @@ const furniture={
 }
 let lookDraft,houseDraft
 function setupVillage(){
- state.look??={skin:0,hair:0,outfit:0,hat:0}
+ state.look??=sampleLook(0)
  state.look.body??=0
  state.look.style??=state.look.body
  state.look.tall??=false
@@ -1492,6 +1493,8 @@ const tailoring=[
  ['Berry pinafore',90],['Trail jacket',120],['Café apron',85]
 ]
 const lookbook=[
+ {name:'Petal',tall:true,body:0,style:6,hat:1,skin:0,hair:0,outfit:0,cut:0},
+ {name:'Finch',tall:true,body:1,style:7,hat:0,skin:2,hair:1,outfit:1,cut:0},
  {name:'Honey',tall:true,body:0,style:2,hat:1,skin:1,hair:0,outfit:5,cut:1},
  {name:'Sky',tall:false,body:1,style:3,hat:2,skin:2,hair:1,outfit:2,cut:2},
  {name:'Pearl',tall:true,body:0,style:4,hat:1,skin:0,hair:5,outfit:0,cut:3},
@@ -1499,6 +1502,10 @@ const lookbook=[
  {name:'Cedar',tall:true,body:1,style:1,hat:0,skin:3,hair:2,outfit:1,cut:5},
  {name:'Maple',tall:false,body:0,style:0,hat:1,skin:2,hair:0,outfit:0,cut:6}
 ]
+function sampleLook(i){
+ const {name,...look}=lookbook[i]
+ return look
+}
 const ownsCut=id=>id===0||state.closet.includes(id)
 const outfitName=look=>look.cut?tailoring[look.cut][0]:look.body?'Star shirt':'Overalls'
 const tabsFor=(act,labels,active)=>'<div class="tabs rail">'+labels.map((label,i)=>btn(act+':'+i,label,i===active?'on':'',label,'aria-pressed="'+(i===active)+'"')).join('')+'</div>'
@@ -1532,8 +1539,8 @@ function wardrobe(reset=true,cut,back=''){
    '<p class="sub center">Try any look. Faces are free. Each outfit includes all six colors.</p>'
  }else if(fittingTab===1){
   detail+='<div class="fitShape">'+tabsFor('person',['Girl','Boy'],d.body)+tabsFor('shape',['Toy','Tall'],Number(d.tall))+'</div>'
-  detail+='<div class="fitSamples faceTiles">'+Avatar.choices.style.map(({name},i)=>
-   tile('color:style-'+i,name,{...d,style:i,hat:1},i===d.style,'',true)).join('')+'</div>'
+  detail+='<div class="fitSamples faceTiles">'+[6,7,0,1,2,3,4,5].map(i=>
+   tile('color:style-'+i,Avatar.choices.style[i].name,{...d,style:i,hat:1},i===d.style,'',true)).join('')+'</div>'
   detail+=swatchLine('skin','Skin tone')+swatchLine('hair','Hair color')
  }else{
   detail+='<div class="wardrobeCuts">'+tailoring.map(([name,price],i)=>
@@ -1586,12 +1593,11 @@ function boutiqueAction(act,id,plan=null){
  const h=state.house,d=lookDraft
  switch(act){
  case 'sampleLook':{
-  const {name,...look}=lookbook[+id]
-  lookDraft=look;break
+  lookDraft=sampleLook(+id);break
  }
  case 'fittingTab':fittingTab=+id;break
  case 'tryCut':d.cut=+id;break
- case 'person':d.body=+id;d.style=+id;break
+ case 'person':d.body=+id;d.style=6+d.body;break
  case 'shape':d.tall=!!+id;break
  case 'headpiece':d.hat=+id;break
  case 'color':{
@@ -1881,7 +1887,7 @@ window.openingStory=(()=>{
    stage.querySelector('input').value=name
    const buttons=stage.querySelectorAll('.ic-look')
    buttons.forEach((el,i)=>{
-    const art=Avatar.portrait({...state.look,body:i,style:i})
+    const art=Avatar.portrait(arrivalLook(i))
     art.setAttribute('aria-hidden','true')
     el.prepend(art)
    })
@@ -1890,6 +1896,10 @@ window.openingStory=(()=>{
   }else audio.speak(scene[0])
   stage.querySelector('.ic-next').focus({preventScroll:true})
   panel.scrollTop=0
+ }
+ function arrivalLook(which){
+  if(which===state.look.body)return state.look
+  return state.introSeen?{...state.look,body:which,style:6+which}:sampleLook(which)
  }
  function select(which){
   body=which
@@ -1914,9 +1924,9 @@ window.openingStory=(()=>{
    state.name=panel.querySelector('input').value.trim()
    if(body!==state.look.body){
     const old=state.look
-    state.look={...old,body,style:body}
+    state.look=arrivalLook(body)
     playfield.setLook().catch(()=>{
-     if(state.look.body===body&&state.look.style===body){
+     if(state.look.body===body&&state.look.style===6+body){
       state.look=old;G.save();flash('Couldn’t load that look. Try again in Look.')
      }
     })
@@ -2867,7 +2877,7 @@ const outings={
  const tier=id=>levels.filter(([min])=>(state.friendship[id]||0)>=min).at(-1)[1]
  const name=id=>record(id)?.nickname||state.name||''
  const walking=id=>playfield.walkingWith()===id
- const status=id=>walking(id)?'Walking together':tier(id)
+ const status=id=>playfield.visits.visiting()===id?'Visiting you':walking(id)?'Walking together':tier(id)
  let backTopic='',personalTopic=''
  function followUp(id){
   const saved=record(id)
@@ -2942,7 +2952,8 @@ const outings={
   const finish=topic==='palOut'||topic.startsWith('palDone')
   let footer=finish?btn('palHang',icon('Smile',18)+'Catch up','action light'):
    btn('palOut',icon(villagers[id].symbol,18)+esc(outings[id].label),'action light')
-  if(id!=='biscuit')footer+=btn('palWalk',icon('Footprints',18)+(walking(id)?'End walk':'Walk together'))
+  if(playfield.visits.visiting()===id)footer+=btn('visitBye','Say goodbye')
+  else if(id!=='biscuit')footer+=btn('palWalk',icon('Footprints',18)+(walking(id)?'End walk':'Walk together'))
   else footer+=btn('palBack','Back to chat')
   return footer
  }
@@ -2960,8 +2971,9 @@ const outings={
   const score='<div class="row">'+portrait(id)+'<div class="grow"><h3>'+v.name+' · '+tier(id)+'</h3><p class="sub">'+summary+'</p></div>'+heart(points)+'</div>'
   const form='<form id="palName"><label>What should '+v.name+' call you?<input maxlength="16" autocomplete="off" id="palInput" value="'+esc(saved?.nickname||'')+'" placeholder="'+esc(state.name||'A nickname just for us')+'"></label></form>'
   const intro='<h3 class="palMementos">Keepsakes</h3>'
+  const visit=saved?.visit?'<article class="palMemory"><h3>'+icon('House',18)+'At your cottage<time>'+esc(new Date(saved.visit.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</time></h3><p>“'+esc(saved.visit.line)+'”</p></article>':''
   const fallback='<p class="sub">Choose “'+esc(entry.label)+'” when you hang out to save a memory together.</p>'
-  page('album',icon('BookOpen',23)+'Our story','<section class="palAlbum stack" style="--tint:'+v.color+';--accent:'+v.accent+'">'+score+form+intro+(pieces||fallback)+'</section>',
+  page('album',icon('BookOpen',23)+'Our story','<section class="palAlbum stack" style="--tint:'+v.color+';--accent:'+v.accent+'">'+score+form+intro+visit+(pieces||fallback)+'</section>',
     btn('palRead','Go back','action light')+'<button form="palName" class="action">Save name</button>','palRead')
   $('#palName').onsubmit=e=>{
    e.preventDefault()
@@ -3011,8 +3023,427 @@ const outings={
   if(action==='palAgain')return chatPage('palOut')
   if(['palOut','palHang','palHug','palDay'].includes(action))chatPage(action)
  }
- return {followUp,badge,status,scene,controls,act,name}
+ return {followUp,badge,status,scene,controls,act,name,beginInvite(){backTopic='small0';personalTopic='palOut'}}
 })()
+
+;
+// Each invitation leads into the friend's existing outing or a cottage visit.
+const callers={
+ mallow:{
+  hello:['Oh! There you are.','Psst… hi!'],
+  hang:[
+   'I saved the softest wool for us. Would you knit a pair of mittens with me?',
+   'I keep picturing us in matching mittens. Could we start them together?'
+  ],
+  visit:[
+   'I practiced asking all the way here… could I come sit with you at your cottage?',
+   'I’d love a little quiet company. Is now a good time to come over?'
+  ],
+  home:['Oh, I like the way our voices sound in here.','I made it all the way in without getting my wool caught!'],
+  bye:'I’ll be humming all the way home.',
+  no:'That’s all right. I’m glad I got to say hi.'
+ },
+ miso:{
+  hello:['Psst. Still awake?','Wait. I’m up.'],
+  hang:[
+   'My pillow fort is missing one essential thing… you. Care to help me rebuild?',
+   'The village paper needs a review of a pillow fort for two. Shall we build one?'
+  ],
+  visit:[
+   'I’m curious where the sun lands on your floor. May I come over and investigate?',
+   'I’ve got a gap between naps. Could I spend it at your place?'
+  ],
+  home:['I like it here. You can tell by the slow blink.','Excellent acoustics. Listen to that purr.'],
+  bye:'Five stars for the company. You may quote me.',
+  no:'Of course. My backup plan involves a very good box.'
+ },
+ sprig:{
+  hello:['Co-pilot!','Incoming! Hi!'],
+  hang:[
+   'A gust just stole my sketchbook page! Want to fold the next one into a plane with me?',
+   'Co-pilot, I’ve got a sheet of paper big enough for two. Wanna make a plane?'
+  ],
+  visit:[
+   'I know your roof by heart from up there. Could I come see the inside?',
+   'Permission to land at your cottage for a visit?'
+  ],
+  home:['Wings tucked, tail tucked… oh! I fit!','Look at us! Two pilots on a perfectly good floor.'],
+  bye:'I’ll wiggle my wings when I fly over!',
+  no:'Copy that, co-pilot! Catch you on the next lap.'
+ },
+ pip:{
+  hello:['Just a moment!','Ah, perfect timing!'],
+  hang:[
+   'I’ve penciled in a tea break for two. Would you join me?',
+   'I’ve measured that cinnamon bun three times. Shall we split it over tea?'
+  ],
+  visit:[
+   'I’d love to see how you’ve arranged your cottage. Could I pop by now?',
+   'The shop can spare me for a bit. Would you like some company at home?'
+  ],
+  home:['For once I can admire everything without counting it.','You’ve got a good eye. I’d trust you with my shop window.'],
+  bye:'I’m putting this visit in the good part of my ledger.',
+  no:'Of course. I’ll leave the date open.'
+ },
+ poppy:{
+  hello:['Darling! Over here!','My favorite face!'],
+  hang:[
+   'I’ve been rehearsing my royal wave. Shall we make ourselves flower crowns?',
+   'The flowers have voted to make us royalty, darling. Will you weave crowns with me?'
+  ],
+  visit:[
+   'I’d quite like an audience of one today. May I come over to your cottage?',
+   'Darling, I have the afternoon free! Could I spend a little of it at your place?'
+  ],
+  home:['What an entrance! I nearly turned around to do it again.','I could spend a whole act here just chatting with you.'],
+  bye:'A little curtsy for my lovely host!',
+  no:'Another time, darling. Enjoy your day!'
+ },
+ mochi:{
+  hello:['Psst. A word?','There’s my coauthor.'],
+  hang:[
+   'I’ve got a story for your eyes only. Would you write the ending with me?',
+   'The tide left me the start of a mystery. Want to write a secret tale together?'
+  ],
+  visit:[
+   'I’d like to hear what your floorboards sound like. May I come in for a visit?',
+   'I’ve spent all day with imaginary people. Can I come over and see a real friend?'
+  ],
+  home:['There’s a story in here somewhere. I can hear it breathing.','I like this little chapter. Just you and me.'],
+  bye:'I’m putting a bookmark right here.',
+  no:'Let’s save it for another chapter.'
+ },
+ fern:{
+  hello:['Quick, come see!','Fellow explorer!'],
+  hang:[
+   'I spotted two fireflies blinking in time. Would you watch them with me?',
+   'I keep missing the second flash when I look down to write. Want to watch fireflies together?'
+  ],
+  visit:[
+   'Does the birdsong sound different inside your cottage? Could I come over and listen?',
+   'I’ve been out in the field all day. Would you mind a visit from a slightly muddy friend?'
+  ],
+  home:['Oh! The view from this window belongs in my field book.','First observation. I’m very glad I came.'],
+  bye:'I’m drawing a little star beside today’s date.',
+  no:'No hurry. I’m happy to wander a little longer.'
+ },
+ sunny:{
+  hello:['Hey, teammate!','There’s my champ!'],
+  hang:[
+   'We’ve got the team, we’ve got the spirit… wanna invent our very own cheer?',
+   'I’ve warmed up my loudest quack. Can we make up a team cheer together?'
+  ],
+  visit:[
+   'Timeout, champ! Can I come hang out at your cottage?',
+   'My feet are dry and I’ve got my indoor voice ready. Can I come over?'
+  ],
+  home:['And the crowd goes… shhh. See? Indoor voice!','I like being on your home turf, champ.'],
+  bye:'High wing on the way out!',
+  no:'You got it, champ. See you around the pond!'
+ },
+ hazel:{
+  hello:['Got a minute?','Hey, neighbor.'],
+  hang:[
+   'Found a bit of driftwood on the bank. Fancy carving a keepsake together?',
+   'I saved a smooth little piece of wood for us. Want to carve something to remember today?'
+  ],
+  visit:[
+   'I’d like to see that cottage with you settled in it. Mind if I come by?',
+   'I left the toolbox at home for once. Would a visit from a friend suit you now?'
+  ],
+  home:['I remember laying these boards. They feel like home now.','Hear that? A good, solid floor under the two of us.'],
+  bye:'Thanks for the company. I needed that.',
+  no:'Sure thing. I’ll let you get on with your day.'
+ }
+}
+
+// Any visiting friend can notice one of the pieces the player placed.
+const furnitureRemarks={
+ bed:'I’d have to count every daisy on that quilt before I fell asleep.',
+ rug:'That rug makes me feel like a tiny bug in a daisy.',
+ plant:'That plant has a new leaf all curled up like a little secret.',
+ plush:'Your teddy looks like a very good listener.',
+ sofa:'A toast pillow! Now I want breakfast.',
+ lamp:'That lamp makes everything look like warm honey.',
+ table:'Tea and a book. You’ve got a whole afternoon right there.',
+ books:'I see a tiny bear guarding the books!',
+ fishbowl:'Did your fish just wave a fin at me?',
+ lilychair:'So that’s how a bee feels when it lands on a flower.',
+ pony:'That little pony has the best hair in the village.',
+ bureau:'A feather pen! I’d write all my letters with extra loops.',
+ tub:'Your rubber duck is winning at hide-and-seek.',
+ gramophone:'I bet that gramophone sounds lovely on a rainy day.',
+ vanity:'That mirror makes the whole room look twice as sunny.',
+ cakecart:'I’ve picked a favorite cake three times already.',
+ hideaway:'I see two little ears peeking out of your tent!',
+ fireside:'I could sit by that fire until the clock forgot to tick.',
+ cooker:'I keep imagining what’s bubbling in that red pot.',
+ piano:'I know a duet if you don’t mind a few wrong notes.',
+ wardrobe:'I wonder which outfit is your favorite.'
+}
+
+;
+// Invitations run on active play time. A villager walks over before asking.
+// Only the history is saved. Closing the game never leaves a guest stuck.
+function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,visible}) {
+ const box=document.createElement('section')
+ box.id='visitBox'
+ box.setAttribute('aria-live','polite')
+ box.hidden=true
+ $('#village').append(box)
+ let event=null,quiet=0
+ let wait=Math.max(9,Math.min(120,((state.invites?.after||0)-Date.now())/1000))
+ const choose=items=>items[Math.floor(Math.random()*items.length)]
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ const visiting=()=>event?.phase==='inside'?event.id:''
+ const clear=()=>{box.hidden=true;box.innerHTML='';document.body.classList.remove('hasInvite')}
+ function bubble(p,line,seconds){
+  p.el.querySelector('.asideLine')?.remove()
+  if(!line)return
+  const label=document.createElement('span')
+  label.className='asideLine'
+  label.textContent=line
+  p.el.append(label)
+  event.speech=seconds
+ }
+ function later(seconds){
+  wait=seconds
+  state.invites??={}
+  state.invites.after=Date.now()+Math.round(seconds*1000)
+  G.save()
+ }
+ function dismiss(){
+  clear()
+  if(!event)return
+  const {actor,original}=event
+  if(actor){
+   actor.el.classList.remove('calling','visiting')
+   actor.el.querySelector('.asideLine')?.remove()
+   const locals=people(),index=locals.indexOf(actor)
+   if(index>=0){
+    if(original){locals[index]=original;original.lastCSS=null}
+    else{locals.splice(index,1);actor.el.hidden=true}
+   }
+  }
+  event=null
+ }
+ function retreat(line){
+  clear()
+  if(!event?.original){if(line)flash(line);return dismiss()}
+  const e=event
+  e.phase='return';e.elapsed=0
+  e.pause=line?2.1:0
+  bubble(e.actor,line,2.8)
+  e.path=route(e.actor,e.original)
+ }
+ function show(){
+  const e=event,v=villagers[e.id],name=pals.name(e.id)
+  const history=state.invites??={}
+  const firstName=name&&name.length<=14?name:''
+  const prompt=callers[e.id][e.kind][(history.counts?.[e.id+e.kind]||0)%2]
+  const heading=e.door?'At your door':e.kind==='visit'?'A little house call':'Time together'
+  const yes=e.kind==='hang'?'Let’s hang out':e.door?'Come in!':'Come over!'
+  const greet=firstName&&Math.random()<.5?esc(firstName)+'! '+esc(prompt):esc(prompt)
+  const actions=btn('visitLater','Another time','action light')+btn('visitYes',icon(e.kind==='hang'?'Heart':'House',17)+yes)
+  box.className='invitation surface'
+  box.style.setProperty('--accent',v.accent)
+  box.innerHTML='<div class="inviteText">'+portrait(e.id)+'<div><div class="fromFriend"><b>'+v.name+'</b><span>'+heading+'</span></div><p>'+greet+'</p></div></div><div class="inviteActions">'+actions+'</div>'
+  box.hidden=false
+  document.body.classList.add('hasInvite')
+  e.phase='offer';e.elapsed=0
+  if(e.actor)bubble(e.actor,'')
+  history.recent=[e.id,...(history.recent||[]).filter(id=>id!==e.id)].slice(0,3)
+  history.last=e.kind
+  history.counts??={}
+  const key=e.id+e.kind
+  history.counts[key]=(history.counts[key]||0)+1
+  later(85+Math.random()*45)
+  audio.speak(e.id)
+ }
+ function begin(){
+  const door=indoors?.id==='house'
+  const history=state.invites||{}
+  const locals=door?roster:people().filter(p=>Object.hasOwn(callers,p.id))
+  if(!locals.length)return
+  // Rotate neighbours, with a small preference for a familiar face.
+  const score=p=>{
+   const recent=history.recent?.indexOf(p.id)??-1
+   return (recent<0?0:(4-recent)*3)+(door?0:visible(p)?0:1.5)
+    -Math.min(5,state.friendship[p.id]||0)*.13+Math.random()*2.6
+  }
+  const original=locals.map(p=>[p,score(p)]).sort((a,b)=>a[1]-b[1])[0][0]
+  const id=original.id
+  const kind=door||state.house.phase===3&&history.last!=='visit'?'visit':'hang'
+  if(door){
+   event={id,kind,door}
+   show()
+   return
+  }
+  const actor={...original,lastCSS:null,moving:false}
+  people()[people().indexOf(original)]=actor
+  actor.el.classList.add('calling')
+  event={id,kind,original,actor,phase:'approach',elapsed:0,next:0,side:actor.x<hero.x?-1:1}
+  bubble(actor,choose(callers[id].hello),2.7)
+ }
+ function step(e,dt,speed){
+  const p=e.actor,q=e.path?.[0]
+  p.moving=false
+  if(!q)return true
+  const d=distance(p,q),n=Math.min(d,dt*speed)
+  if(d>.00001){p.x+=(q.x-p.x)*n/d;p.y+=(q.y-p.y)*n/d;p.moving=d>.025}
+  if(d<=n+.00001)e.path.shift()
+  if(!e.path.length)p.moving=false
+  return !e.path.length
+ }
+ function inviteInside(){
+  const {id}=event
+  dismiss()
+  stop()
+  const arriving=indoors?.id!=='house'
+  if(arriving)visitHome()
+  const actor={...roster.find(p=>p.id===id),...indoors.routes.nearest(0,5.54),moving:false,lastCSS:null}
+  event={id,actor,phase:'inside',elapsed:0,seen:[],phaseTime:0,arriving}
+  addGuest()
+  box.className='guestBar surface'
+  box.innerHTML=btn('talk:'+id,portrait(id)+'<span>'+villagers[id].name+'<small>Visiting · Chat</small></span>','visitTalk')+btn('visitBye','Say goodbye','endVisit')
+  box.hidden=false
+  const first=G.talk(id)
+  refreshHomeBadge()
+  state.conversations??={}
+  const note=state.conversations[id]??={next:0,answers:{}}
+  const bond=note.bond??={}
+  bond.visit={date:state.date,line:choose(callers[id].home)}
+  G.save()
+  if(first)playfield.celebrate(false)
+  event.hello=bond.visit.line
+ }
+ function addGuest(){
+  const e=event,p=e.actor
+  if(!people().includes(p))people().push(p)
+  p.el.hidden=false;p.el.classList.add('visiting');p.lastCSS=null
+  Object.assign(p,indoors.routes.nearest(p.x,p.y))
+  e.path=indoors.routes.route(p,meet(p.x<hero.x?-1:1,p))
+  if(!e.path.length)Object.assign(p,indoors.routes.nearest(0,5.54))
+  e.phaseTime=0;e.inspect=''
+ }
+ function visit(dt){
+  const e=event,p=e.actor
+  if(e.elapsed>115)return goodbye()
+  // Let the host clear the doormat before choosing the spot beside them.
+  if(e.arriving){
+   if(e.elapsed<.65)return
+   e.arriving=false
+   addGuest()
+  }
+  if(!step(e,dt,2.55))return
+  if(e.hello){
+   bubble(p,e.hello,4.9)
+   audio.speak(e.id)
+   e.hello=''
+  }
+  if(e.inspect){
+   const line=furnitureRemarks[e.inspect]
+   e.seen.push(e.inspect);e.inspect=''
+   bubble(p,line,6)
+   if(e.seen.length===1){
+    state.conversations[e.id].bond.visit.line=line
+    G.save()
+   }
+   audio.speak(e.id)
+  }
+  e.phaseTime+=dt
+  if(e.phaseTime<(e.seen.length?12:5.5))return
+  e.phaseTime=0
+  // Only admire objects the visitor can reach in this actual layout.
+  const items=indoors.props.filter(q=>furnitureRemarks[q.object]&&!e.seen.includes(q.object))
+  while(items.length&&e.seen.length<3){
+   const q=choose(items)
+   items.splice(items.indexOf(q),1)
+   const goal=indoors.routes.nearest(q.x,q.y+roomLayout.shape(q.object,q).h+.48)
+   if(!goal||distance(goal,hero)<1.15||distance(goal,q)>2.5)continue
+   const path=indoors.routes.route(p,goal)
+   if(!path.length)continue
+   e.path=path;e.inspect=q.object
+   return
+  }
+  e.path=indoors.routes.route(p,meet(p.x<hero.x?-1:1,p))
+ }
+ function goodbye(){
+  if(!visiting())return
+  const e=event
+  clear();e.phase='goodbye';e.elapsed=0
+  bubble(e.actor,callers[e.id].bye,3.5)
+  e.actor.moving=false
+  e.path=indoors.routes.route(e.actor,{x:0,y:5.55})
+  audio.speak(e.id)
+  later(100)
+ }
+ function refresh(){
+  // Scene changes rebuild the visible cast. Resume a visit after decorating.
+  if(!event)return
+  if(visiting()&&indoors?.id==='house'&&!walkMate())addGuest()
+  else dismiss()
+ }
+ function answer(yes){
+  if(event?.phase!=='offer'||modal.open)return
+  const {id,kind}=event
+  if(!yes)return retreat(callers[id].no)
+  if(kind==='visit'&&state.house.phase===3)return inviteInside()
+  retreat()
+  talk(id,false,true)
+ }
+ function toggle(){
+  state.quietVisits=!state.quietVisits
+  if(state.quietVisits&&event&&!visiting())retreat()
+  if(!state.quietVisits)wait=9
+  G.save()
+  const button=$('[data-do="visitToggle"]')
+  button.textContent=state.quietVisits?'Off':'On'
+  button.classList.toggle('light',!!state.quietVisits)
+  button.setAttribute('aria-pressed',String(!state.quietVisits))
+ }
+ function tick(dt){
+  if(document.hidden||modal.open||openingStory.active||editing)return
+  if(!event){
+   if(state.quietVisits||walkMate()||indoors&&(indoors.id!=='house'||state.house.phase!==3))return
+   quiet=hero.moving?0:quiet+dt
+   wait=Math.max(0,wait-dt)
+   if(!wait&&quiet>1.2)begin()
+   return
+  }
+  const e=event,p=e.actor
+  e.elapsed+=dt
+  if(e.speech>0&&(e.speech-=dt)<=0)bubble(p,'')
+  if(e.phase==='inside')return visit(dt)
+  if(e.phase==='goodbye'){
+   if(e.elapsed>1.7&&step(e,dt,2.4)&&e.elapsed>3.5)dismiss()
+   return
+  }
+  if(e.phase==='return'){
+   if(e.elapsed>=e.pause&&(step(e,dt,2.95)||e.elapsed>10))dismiss()
+   return
+  }
+  if(e.phase==='offer'){
+   if(e.elapsed>36||p&&distance(hero,p)>4.7)retreat()
+   return
+  }
+  if(e.elapsed>11){wait=22;return retreat()}
+  if((e.next-=dt)<=0){
+   e.next=.36
+   e.path=route(p,meet(e.side,p))
+   e.speed??=Math.min(2.35,Math.max(.75,distance(p,e.path.at(-1)||hero)/1.25))
+   if(hero.moving)e.speed=2.35
+  }
+  if(step(e,dt,e.speed)&&!hero.moving&&distance(p,hero)<3.5&&e.elapsed>1.9)show()
+ }
+ return {tick,answer,goodbye,refresh,visiting,toggle,
+  isCaller:p=>p===event?.actor,
+  tap(id){
+   if(event?.id!==id||event.phase!=='offer')return false
+   box.querySelector('[data-do=visitYes]')?.focus({preventScroll:true})
+   return true
+  },cancelOffer(){if(event&&!visiting()&&event.phase!=='goodbye')dismiss()}}
+}
 
 ;
 const $=selector=>document.querySelector(selector)
@@ -3221,13 +3652,15 @@ function friends(){
 // A villager can recall each of the player's answers on a later visit.
 // A conversation only reads the daily counts, never private task titles.
 let chatBack='',currentTopic=''
-function talk(id,more=false){
+function talk(id,more=false,invite=false){
+ if(!modal.open&&!invite&&playfield.visits.tap(id))return
  if(!more)chatBack=view==='friends'?view:''
  lastFriend=id
  const first=G.talk(id)
  refreshHomeBadge()
  state.conversations??={}
  const notes=state.conversations[id]??={next:0,answers:{}}
+ if(invite){pals.beginInvite();return chatPage('palOut',first)}
  let moment=more?'':pals.followUp(id)
  if(!moment&&!more&&notes.pending!=null){
   moment='memory'+notes.pending
@@ -3316,6 +3749,7 @@ function settings(){
  <form class="stack" id="settingsForm">
  <label>Your name<input id="playername" maxlength="25" value="${esc(state.name)}" placeholder="What should friends call you?"></label>
  <div class="row tile"><span class="grow">Music &amp; sounds</span>${btn('sound',state.sound?'On':'Off','action '+(state.sound?'':'light'),'Toggle music and sounds')}</div>
+ <div class="row tile"><span class="grow">Neighbor invitations</span>${btn('visitToggle',state.quietVisits?'Off':'On',state.quietVisits?'action light':'action','Toggle neighbor invitations','aria-pressed="'+!state.quietVisits+'"')}</div>
  ${btn('guide',icon('CircleHelp')+' How to play','link')}
  ${btn('intro',icon('BookOpen')+' Replay opening story','link')}
  ${window.coveAccount?btn('signout','Sign out','action light'):''}
@@ -3326,6 +3760,7 @@ function home(back=false){
  const tips=[
   ['Footprints','Explore','Tap to walk or drag the joystick to steer. Pick a stop on the map to visit it. You can also use WASD or the arrow keys.'],
   ['MessageCircleMore','Meet the neighbors','Tap Hang out to check in, go for a walk or spend time together. You’ll earn a heart for your first activity together each day. Open Our story to pick a nickname and revisit keepsakes.'],
+  ['Heart','Invitations','Neighbors sometimes walk over to ask you to hang out. Once your cottage is built, they can ask to come over too. Say “Another time” whenever you like. You can pause invitations in Settings.'],
   ['House','Blossom Lane','Open Home to plan your cottage. Each task earns a plank, your daily gift adds two, and your first chat with each neighbor that day earns a heart. Finish the roof after six active days. They can be weeks apart.'],
   ['Heart','Share a golden apple','Pick sparkling apples between the shops in the square. Give one to a friend in a chat for an extra heart. Three grow each day.'],
   ['House','Step inside','Tap a cottage to enter. Walk around, tap a neighbor to chat, or use Decorate in your own home. Walk onto the clover mat to go outside.'],
@@ -3353,6 +3788,10 @@ function actions(cmd){
    toggle.textContent=state.sound?'On':'Off';toggle.classList.toggle('light',!state.sound)
   }
   break
+ case 'visitYes':playfield.visits.answer(true);break
+ case 'visitLater':playfield.visits.answer(false);break
+ case 'visitBye':if(view==='talk')closePanel();playfield.visits.goodbye();break
+ case 'visitToggle':playfield.visits.toggle();break
  case 'settings':settings();break
  case 'intro':closePanel();openingStory.start(true);break
  case 'signout':window.coveAccount?.signOut();break
@@ -3469,7 +3908,7 @@ const playfield=(()=>{
   if(w/h<1)u=Math.max(h/19.6,Math.min(w/8.65,h/12.2))
   if(placing)u=Math.max(w/31.8,h/23.8,Math.min(u,w/14.6))
   for(const p of mainFriends){
-   const initial=defs[p.i][1],narrow=[-2.77,-1.7,2.74,2.95][p.i]
+   const initial=defs[p.i][1],narrow=[-2.77,-1.7,2.74,3.18][p.i]
    p.x=narrow+(initial-narrow)*clamp((w/u-8.7)/3,0,1)
   }
   if(w/h>2.25)u=Math.max(w/31.8,h/9.8)
@@ -3564,6 +4003,11 @@ const playfield=(()=>{
  // A visitor borrows their resident's sprite and hit target. Leave their
  // normal map location intact so ending a walk returns them home.
  let partner=null,outingTime=0,remark=0
+ const visits=neighborVisits({
+  hero,roster:[...mainFriends,...laneFriends],people:()=>people,walkMate:()=>partner,
+  meet:togetherSpot,route:outdoorRoute,visitHome,stop,
+  visible:p=>X(p.x)>24&&X(p.x)<w-24&&Y(p.y)>80&&Y(p.y)<h-70
+ })
  const walkLines={
   mallow:['Let’s match our steps. Left, left… oops!','That sky would make a lovely scarf.','Can we take the long way back?'],
   miso:['Slow stroll today?','I’m saving that sunbeam for later.','I like our quiet walks.'],
@@ -3606,6 +4050,7 @@ const playfield=(()=>{
    people.push(buddy)
   }
   for(const p of people){p.el.hidden=false;p.lastCSS=null}
+  visits.refresh()
  }
  function walkWith(id){
   const next=[...mainFriends,...laneFriends].find(p=>p.id===id)
@@ -3692,7 +4137,14 @@ const playfield=(()=>{
    const line=el.querySelector('.asideLine')
    if(line){
     const a=line.offsetWidth/2+7
-    line.style.left=width/2+clamp(X(p.x),a,w-a)-X(p.x)+'px'
+    const center=clamp(X(p.x),a,w-a)
+    line.style.left=width/2+center-X(p.x)+'px'
+    if(visits.isCaller(p)){
+     const near=Math.abs(center-X(hero.x))<a+u*.47
+     const lift=near?clamp(top-Y(hero.y)+2.7*u,0,Math.max(0,top-line.offsetHeight-85)):0
+     line.style.bottom='calc(100% + '+(9+lift)+'px)'
+     line.style.setProperty('--tail',clamp(a-15+X(p.x)-center,12,2*a-38)+'px')
+    }
    }
    if(css!==p.lastCSS){el.style.cssText=css;p.lastCSS=css}
   }
@@ -3948,7 +4400,9 @@ const playfield=(()=>{
    const im=assets[id],ratio=1.4/Math.max(im.width,im.height)
    ctx.drawImage(im,p.x-im.width*ratio*.5,p.y*K-im.height*ratio,im.width*ratio,im.height*ratio)
   }
-  const neighbors=(next?laneFriends:mainFriends).filter(p=>p.id!==partner?.id)
+  const caller=people.find(visits.isCaller)
+  const neighbors=(next?laneFriends:mainFriends).filter(p=>p.id!==partner?.id&&p.id!==caller?.id)
+  if(caller&&next===lane)neighbors.push(indoors?{...caller,x:stops[indoors.id][1]+1,y:.25}:caller)
   if(partner&&next===lane)neighbors.push(indoors?{...partner,x:stops[indoors.id][1]+1,y:.25}:partner)
   for(const p of neighbors){
    const i=p.i>=5?p.i-5:5+p.i%2,j=p.i>=5?0:Math.floor(p.i/2)*2
@@ -3966,7 +4420,7 @@ const playfield=(()=>{
  }
 
  function place(id){
-  stop();if(id)changeArea(false);placing=id;hover=false;resize()
+  stop();if(id){visits.cancelOffer();changeArea(false)}placing=id;hover=false;resize()
   document.body.classList.toggle('placing',!!id)
   $('#placing').hidden=!id
   if(id)$('#placing').innerHTML='<div class="surface place-card">'+img(id)+'Tap an open spot</div>'+btn('cancel','Cancel','action light')
@@ -4219,7 +4673,7 @@ const playfield=(()=>{
   const facing=main&&speaker?Math.sign(speaker.x-hero.x):p.angle
   const col=main?Math.abs(facing):p.i>=5?p.i-5:5+p.i%2
   const row=main?(p.moving?1+Math.floor(p.stride*3.2)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
-  const bob=reduced?0:(p===buddy||p===partner)&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
+  const bob=reduced?0:(p===buddy||p===partner||visits.isCaller(p))&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
   c.save();c.translate(x,y);if(main&&facing<0)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
@@ -4283,9 +4737,10 @@ const playfield=(()=>{
   }
  }
  function frame(ms){
-  const dt=Math.min(.066,(ms-prior)/1000),time=ms/1000;prior=ms
+  const elapsed=Math.max(0,(ms-prior)/1000),dt=Math.min(.066,elapsed),time=ms/1000;prior=ms
   if(!modal.open)move(dt)
   else if(hero.moving||walk||keys.size||steering.power)stop()
+  if(!placing)visits.tick(Math.min(.2,elapsed))
   follow(dt)
   camera(dt)
   if(pendingCheer&&!modal.open&&!openingStory.active&&!editing&&!placing&&time-cheerStart>.72){
@@ -4360,7 +4815,7 @@ const playfield=(()=>{
   if(!G.persistent)flash('Storage unavailable. Progress will last for this session.')
  }
  start().catch(err=>{$('#startup').textContent='Couldn’t load the village. Please reload.';console.error(err)})
- return {stop,place,welcome,walkWith,walkingWith:()=>partner?.id||"",paintMap,previewBuilding(canvas,frame){
+ return {stop,place,welcome,walkWith,visits,walkingWith:()=>partner?.id||"",paintMap,previewBuilding(canvas,frame){
   canvas.getContext('2d').drawImage(assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,0,0,528,528)
  },navigate,travel,setLook,inLane:()=>lane,visitHome,planRoom,objectAt,ground,drawSwatch,enter,leave,greet,decorate,celebrate}
 })()
