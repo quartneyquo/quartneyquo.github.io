@@ -1,0 +1,78 @@
+.canBuild :is(#life [data-do=house],.roomOptions [data-do=remodel]){position:relative}
+.canBuild :is(#life [data-do=house],.roomOptions [data-do=remodel])::after{content:'✓';position:absolute;right:-6px;top:-7px;width:18px;height:18px;display:grid;place-items:center;background:#329f78;border-radius:100%;font:900 13px/1 Nunito;color:#fff;border:2px solid var(--cream)}
+.buildBook{display:grid;gap:11px}
+.buildSteps button{display:flex;gap:3px;align-items:center;justify-content:center;color:#76543b;min-height:36px}
+.buildSteps svg{color:#278264}
+.buildScene{height:clamp(135px,24dvh,211px);background:linear-gradient(165deg,#acdee9 3%,#fffbdb 83%);isolation:isolate}
+.buildScene:before,.buildScene:after{content:'';position:absolute;inset:64% auto auto -28%;width:111%;height:66%;border-radius:50%;background:#b9df84;z-index:-1}
+.buildScene:after{inset:68% -25% auto auto;background:#9dd989}
+.buildScene img{position:absolute;top:7%;left:6%;width:16%;max-height:30%;z-index:-1}
+.buildScene canvas{height:96%;width:auto;position:absolute;bottom:3%;margin:0;filter:drop-shadow(0 5px 2px #96562929)}
+.buildScene.step0 canvas{height:131%;bottom:3%}
+.buildBook .material{margin:0}
+.buildBook .choiceBtn{padding:7px 2px;flex-direction:row;flex-wrap:wrap;min-height:45px}
+.buildBook [data-do="finish:wall-0"]{flex:1.65}
+.buildBook .choiceBtn i{width:19px;height:19px}
+.hazelNote,.renovationCard,.workItem{display:flex;align-items:center;gap:10px;text-align:left}
+.hazelNote{background:#fbebc6;border-radius:18px;padding:9px 11px}
+.hazelNote .portrait{width:46px;height:46px}
+.hazelNote p{font:800 14px/1.32 Nunito;color:#704928}
+.workItem{width:100%;min-height:52px;gap:8px;padding:6px 2px}
+.workItem+.workItem{border-top:1px dashed var(--line)}
+.workItem i{display:grid;place-items:center;width:28px;flex-shrink:0;color:#388466}
+.workItem:nth-child(3) i{color:#ee7780}
+.workItem img{width:25px}
+.workItem>svg,.renovationCard>svg{color:#a5835e}
+.workItem strong,.renovationCard b{display:block;font:600 17px/1.1 var(--display)}
+.workItem small,.renovationCard small{display:block;font:800 13px/1.25 Nunito;color:#886549;margin-top:3px}
+.workItem b{padding:5px 9px;border-radius:20px;font:600 15px var(--display);display:flex;align-items:center;gap:3px;background:#f5e7c7;color:#825931}
+.workItem b.enough{background:#dcf1db;color:#2b7452}
+#paper:has(.buildBook) .cap{margin-bottom:12px}
+#paper:has(.buildBook) .foot{padding-top:12px}
+#paper:has(.buildBook) .cost{color:inherit;font-weight:600;font-size:17px}
+#paper:has(.buildBook) .action:disabled{background:#efe4cc;color:#836646}
+.renovationCard{background:#f7ecd2;border:2px solid #f0deb6;border-radius:18px;padding:9px 11px;margin-top:2px;width:100%}
+.renovationCard img{height:56px;width:55px}
+.renovation>img{height:clamp(95px,20dvh,167px)}
+@media(max-width:400px),(max-height:745px){
+ .buildBook{gap:8px}
+ .buildBook .choiceBtn{font-size:14px}
+ .workItem{gap:5px;padding:5px 0;min-height:49px}
+ .workItem b{font-size:14px;padding:5px 7px}
+ .workItem strong{font-size:16px}
+ .workItem small{font-size:12px}
+ .hazelNote{padding:7px 9px}
+ .buildSteps button{font-size:15px;padding:6px 2px}
+ .buildScene{height:clamp(112px,21dvh,178px)}
+}
+@media(max-width:355px){
+ .buildBook .choiceBtn,.buildSteps button{font-size:13px}
+ .workItem i{width:22px}
+ .workItem>svg{display:none}
+}
+@media(max-height:710px){
+ .buildBook{gap:6px}
+ .buildSteps button{min-height:32px;padding:5px 2px}
+ .buildScene{height:clamp(94px,calc(100dvh - 543px),151px)}
+ .buildBook .choiceBtn{min-height:40px}
+ .hazelNote{padding:5px 7px;gap:7px}
+ .hazelNote .portrait{width:40px;height:40px}
+ .hazelNote p{font-size:13px;line-height:1.24}
+ .workItem{min-height:44px;padding:4px 0}
+ .workItem small{margin-top:1px}
+ .renovation.empty{padding:6px;gap:12px}
+}
+@media(max-height:530px) and (min-width:640px){
+ #modal:has(.buildBook){width:min(750px,95vw)}
+ .buildBook{grid-template-columns:45% 1fr;align-items:center}
+ .buildScene{grid-column:1;height:clamp(96px,29dvh,155px)}
+ .buildSteps{grid-column:1}
+ .buildBook .material{grid-column:1}
+ .workList{grid-area:2 / 2 / span 2}
+ .hazelNote,.renovationCard{grid-area:1 / 2}
+ .workItem{min-height:40px;padding:2px 0}
+ .buildBook:has(.step3) .buildScene{grid-row:1 / span 3;align-self:stretch;height:100%}
+ .buildBook:has(.step3) .material{grid-column:2}
+ #paper:has(.buildBook) .cap{margin-bottom:7px}
+ #paper:has(.buildBook) .foot{padding-top:7px}
+}

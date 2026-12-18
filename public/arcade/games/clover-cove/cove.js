@@ -472,6 +472,86 @@ window.GameSave = (() => {
   state.imported = [...new Set([...history(state.imported), ...state.tasks.filter(t => t.source).map(t => t.id)])]
   state.dismissed = [...new Set(history(state.dismissed))].filter(id => !state.imported.includes(id))
 
+  // Work is cumulative. Only the price of the step being built is spent.
+  // Keep these fields outside read()'s required keys for existing villages.
+  const stages = [
+    { days: 1, planks: 2, hearts: 1, price: 40 },
+    { days: 3, planks: 8, hearts: 3, price: 100 },
+    { days: 6, planks: 18, hearts: 6, price: 180 }
+  ]
+  const goal = stages[stages.length - 1]
+  const house = state.house ??= {
+    phase:0, wall:0, roof:0, owned:['bed','rug','plant','plush'], inside:{}, spot:9
+  }
+  function newProject(phase) {
+    const previous = stages[phase - 1]
+    return {
+      phase, wall:house.wall, roof:house.roof, stamps:[],
+      days:previous?.days ?? 0, planks:previous?.planks ?? 0, hearts:previous?.hearts ?? 0
+    }
+  }
+  function contribute(planks, hearts) {
+    const p = house.project
+    if (!p) return
+    if (planks && p.days < goal.days && !p.stamps.includes(state.date)) {
+      p.stamps.push(state.date)
+      p.days++
+    }
+    p.planks = Math.min(goal.planks, p.planks + planks)
+    p.hearts = Math.min(goal.hearts, p.hearts + hearts)
+  }
+  if (house.phase < 3 && !house.project) {
+    // Credit the old village's existing work once, even if the last session
+    // ended before midnight and the daily counters are about to roll over.
+    house.project = newProject(house.phase)
+    contribute(state.earned.length + (state.claimed ? 2 : 0), state.talked.length)
+  }
+  function startRenovation() {
+    checkDay()
+    if (house.phase !== 3 || house.project || house.owned.includes('wardrobe')) return false
+    house.project = newProject(0)
+    contribute(state.earned.length + (state.claimed ? 2 : 0), state.talked.length)
+    write()
+    return true
+  }
+  function readyToBuild() {
+    const p = house.project, step = stages[p?.phase]
+    return !!step && state.coins >= step.price && p.days >= step.days &&
+      p.planks >= step.planks && p.hearts >= step.hearts
+  }
+  const validFinish = n => Number.isInteger(n) && n >= 0 && n <= 2
+  function construct(phase, wall, roof) {
+    checkDay()
+    if (!validFinish(wall) || !validFinish(roof)) return false
+    if (phase === 3 && house.phase === 3) {
+      Object.assign(house, {wall, roof})
+      write()
+      return true
+    }
+    const p = house.project
+    if (!p || phase !== p.phase || !readyToBuild()) return false
+    state.coins -= stages[phase].price
+    if (phase === 1) p.wall = wall
+    if (phase === 2) p.roof = roof
+    p.phase++
+    // A renovation leaves the original room and its contents usable until
+    // the new roof is ready. Never replace a player's own arrangement.
+    const renovation = house.phase === 3
+    if (!renovation || p.phase === 3) {
+      Object.assign(house, {phase:p.phase, wall:p.wall, roof:p.roof})
+    }
+    if (p.phase === 3) {
+      if (renovation) {
+        if (!house.owned.includes('wardrobe')) house.owned.push('wardrobe')
+      } else if (!Object.keys(house.inside).length) {
+        house.inside = {bed:0, plush:2, plant:3, rug:5}
+      }
+      delete house.project
+    }
+    write()
+    return true
+  }
+
   function write() {
     try {
       if (account) account.save(JSON.stringify(state))
@@ -582,6 +662,7 @@ window.GameSave = (() => {
         state.earned.push(id)
         reward = 20
         state.coins += reward
+        contribute(1, 0)
       }
     }
     write()
@@ -593,6 +674,7 @@ window.GameSave = (() => {
     state.claimed = true
     state.biscuit = true
     state.coins += 50
+    contribute(2, 0)
     write()
     return true
   }
@@ -601,6 +683,7 @@ window.GameSave = (() => {
     if (state.talked.includes(id)) return false
     state.talked.push(id)
     state.friendship[id] = (state.friendship[id] || 0) + 1
+    contribute(0, 1)
     write()
     return true
   }
@@ -631,7 +714,7 @@ window.GameSave = (() => {
   return {
     state, get persistent() { return persistent },
     save, checkDay, today, add, edit, remove, toggle, claim, talk, buy, place, store,
-    accept, dismiss, restore
+    accept, dismiss, restore, stages, readyToBuild, construct, startRenovation
   }
 })()
 
@@ -853,12 +936,13 @@ function villageMap(lane=playfield.inLane()){
 }
 
 ;
-// The three wardrobes share a rig, lighting setup and pose order. In each
-// 5 × 6 sheet a 224px cell holds one direction and step of the walk cycle.
+// Each style has three hats. The eight sets of clothes share the same
+// joints and the same 5 directions × 6 poses as the heads.
 window.Avatar = (() => {
   const swatches = entries => entries.map(([name, color]) => ({name, color}))
   const choices = {
     body: [{name:'Girl'},{name:'Boy'}],
+    style: ['Braids','Side part','Waves','Tousle','Bookworm','Puffs'].map(name=>({name})),
     skin: swatches([
       ['Peach', '#ffc698'], ['Porcelain', '#ffe0ca'], ['Honey', '#e9a36c'],
       ['Amber', '#c77e50'], ['Chestnut', '#9c5a39'], ['Cocoa', '#713e31']
@@ -876,18 +960,10 @@ window.Avatar = (() => {
     ])
   }
   const overalls = ['#4d80b9', '#7c563b', '#356193', '#55548f', '#844669', '#497f64']
-  let pending
-
   function image(path) {
     const im = new Image()
-    im.src = typeof packed === 'undefined' ? path+'?v=3' : packed[path]
+    im.src = typeof packed === 'undefined' ? path : packed[path]
     return im.decode().then(() => im)
-  }
-
-  function load() {
-    return pending ??= Promise.all([
-      poses.init(''), closeups.init('_portrait')
-    ])
   }
 
   function channels(color){
@@ -910,80 +986,120 @@ window.Avatar = (() => {
     return share*((shade-base)*solid + (1-solid)*light*material.delta[k])
   }
 
-  // Each atlas stores three hats side by side. Only re-read its material
-  // channels when the selected body or hat changes.
-  function atlas(width, height) {
-    let sources, layers, previous
-    async function init(suffix) {
-      sources=await Promise.all(['avatar','avatar_boy'].map(base=>{
-        const name='assets/'+base+suffix
-        return Promise.all([image(name+'.webp'),image(name+'_masks.webp')])
-      }))
-    }
-    function sheet() {
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
-      return canvas
-    }
-    function readLayers(body,hat) {
-      const ctx = sheet().getContext('2d', {willReadFrequently: true})
-      const [lit, mask] = sources[body].map(source => {
-        ctx.drawImage(source, hat * width, 0, width, height, 0, 0, width, height)
-        const pixels = ctx.getImageData(0, 0, width, height).data
-        ctx.clearRect(0, 0, width, height)
-        return pixels
-      })
-      return {body, hat, lit, mask}
-    }
-
-    function paint(look = {}) {
-      const index = key => Number.isInteger(look?.[key]) && choices[key][look[key]] ? look[key] : 0
-      const body = index('body'), skin = index('skin'), hair = index('hair'), outfit = index('outfit'), hat = index('hat')
-      if (previous && previous.body === body && previous.skin === skin && previous.hair === hair &&
-          previous.outfit === outfit && previous.hat === hat) return previous.canvas
-      const canvas = sheet()
-      const ctx = canvas.getContext('2d')
-      if (!skin && !hair && !outfit) {
-        ctx.drawImage(sources[body][0], hat * width, 0, width, height, 0, 0, width, height)
-      } else {
-        if (layers?.body !== body || layers.hat !== hat) layers = readLayers(body,hat)
-        const {lit, mask} = layers
-        const face = palette(choices.skin[0].color, choices.skin[skin].color)
-        const locks = palette(choices.hair[0].color, choices.hair[hair].color)
-        const fabric = palette(choices.outfit[0].color, choices.outfit[outfit].color)
-        const denim = palette(overalls[0], overalls[outfit])
-        const frame = ctx.createImageData(width, height)
-        const pixels = frame.data
-        pixels.set(lit)
-        for (let i = 0; i < pixels.length; i += 4) {
-          if (!pixels[i+3]) continue
-          const alpha = mask[i+3] / 255
-          const a = mask[i] * alpha, b = mask[i+1] * alpha, c = mask[i+2] * alpha, d = 255 - mask[i+3]
-          const total = a + b + c + d
-          if (!total) continue
-          const brightness = Math.sqrt((605**2*a + 218**2*b + 462**2*c + 390**2*d) / total)
-          const light = Math.min(1.38,Math.max(.28,(lit[i]+lit[i+1]+lit[i+2])/brightness))
-          const coverage = Math.max(total, pixels[i+3])
-          const skinAmount = a/coverage * (1 + .75*(1-a/coverage))
-          for (let k=0;k<3;k++) {
-            const base=lit[i+k]
-            pixels[i+k] += Math.min(light,1.09)*skinAmount*face.delta[k]
-               + dye(base,locks,light,b/coverage,k)
-               + dye(base,fabric,light,c/coverage,k)
-               + dye(base,denim,light,d/coverage,k)
-          }
-        }
-        ctx.putImageData(frame, 0, 0)
-      }
-      previous = {body, skin, hair, outfit, hat, canvas}
-      return canvas
-    }
-    return {init,paint}
+  const animations = new Map()
+  let portraits, loading, previous
+  const valid=(i,n,alt=0)=>Number.isInteger(i)&&i>=0&&i<n?i:alt
+  function parts(look={}){
+    const body=valid(look.body,2), cut=valid(look.cut,7)
+    return {style:valid(look.style,6,body), suit:cut?cut+1:body, hat:valid(look.hat,3), tall:!!look.tall,
+        skin:valid(look.skin,6),hair:valid(look.hair,6),outfit:valid(look.outfit,6)}
   }
-
-  const poses=atlas(224*5,224*6), closeups=atlas(512,512)
-  return {choices, load, paint:poses.paint, portrait:closeups.paint}
+  const pair=base=>Promise.all(['','_masks'].map(s=>image('assets/'+base+s+'.webp')))
+  // Keep a small number of decoded animation sheets on phones. A fitting
+  // uses only the portrait sheets, so trying on a garment downloads nothing.
+  async function animation(key){
+    if(animations.has(key)){
+      const item=animations.get(key)
+      animations.delete(key);animations.set(key,item)
+      return item
+    }
+    const entry=pair(key)
+    animations.set(key,entry)
+    if(animations.size>4)animations.delete(animations.keys().next().value)
+    try{return await entry}catch(e){
+      if(animations.get(key)===entry)animations.delete(key)
+      throw e
+    }
+  }
+  function canvas(w,h){
+    const out=document.createElement('canvas')
+    out.width=w;out.height=h
+    return out
+  }
+  function paintPart([litSource,maskSource],x,y,w,h,{skin,hair,outfit}){
+    const out=canvas(w,h),ctx=out.getContext('2d',{willReadFrequently:true})
+    ctx.drawImage(litSource,x,y,w,h,0,0,w,h)
+    if(!skin&&!hair&&!outfit)return out
+    const frame=ctx.getImageData(0,0,w,h)
+    const pixels=frame.data
+    ctx.clearRect(0,0,w,h)
+    ctx.drawImage(maskSource,x,y,w,h,0,0,w,h)
+    const mask=ctx.getImageData(0,0,w,h).data
+    const face = palette(choices.skin[0].color, choices.skin[skin].color)
+    const locks = palette(choices.hair[0].color, choices.hair[hair].color)
+    const fabric = palette(choices.outfit[0].color, choices.outfit[outfit].color)
+    const denim = palette(overalls[0], overalls[outfit])
+    for(let i=0;i<pixels.length;i+=4){
+      if(!pixels[i+3])continue
+      const alpha=mask[i+3]/255
+      const a=mask[i]*alpha,b=mask[i+1]*alpha,c=mask[i+2]*alpha,d=255-mask[i+3]
+      const total=a+b+c+d
+      if(!total)continue
+      const brightness=Math.sqrt((605**2*a+218**2*b+462**2*c+390**2*d)/total)
+      const light=Math.min(1.38,Math.max(.28,(pixels[i]+pixels[i+1]+pixels[i+2])/brightness))
+      const coverage=Math.max(total,pixels[i+3])
+      const skinAmount=a/coverage*(1+.75*(1-a/coverage))
+      for(let k=0;k<3;k++){
+        const base=pixels[i+k]
+        pixels[i+k]+=Math.min(light,1.09)*skinAmount*face.delta[k]
+          +dye(base,locks,light,b/coverage,k)+dye(base,fabric,light,c/coverage,k)+dye(base,denim,light,d/coverage,k)
+      }
+    }
+    ctx.putImageData(frame,0,0)
+    return out
+  }
+  // In the taller fit the body grows upwards from the sole and the head
+  // sits on the new shoulder line. Each part keeps its original aspect ratio.
+  function fitted(part,cell,size,anchor,shift){
+    const out=canvas(part.width,part.height),ctx=out.getContext('2d')
+    ctx.imageSmoothingQuality='high'
+    for(let y=0;y<out.height;y+=cell)for(let x=0;x<out.width;x+=cell){
+      ctx.save();ctx.beginPath();ctx.rect(x,y,cell,cell);ctx.clip()
+      ctx.drawImage(part,x,y,cell,cell,x+cell*(1-size)*.5,y+cell*(anchor*(1-size)+shift),cell*size,cell*size)
+      ctx.restore()
+    }
+    return out
+  }
+  function compose(head,garment,scale,tall){
+    if(tall){
+      const cell=scale===1?192:512
+      head=fitted(head,cell,.85,.54,-.04)
+      garment=fitted(garment,cell,1.13,.87,0)
+    }
+    const ctx=garment.getContext('2d')
+    ctx.save()
+    // Clip the soft shadow at the garment's edges.
+    ctx.globalCompositeOperation='source-atop'
+    ctx.shadowColor='rgba(83,39,25,.27)'
+    ctx.shadowBlur=scale*3.5
+    ctx.shadowOffsetY=scale*3
+    ctx.drawImage(head,0,0)
+    ctx.restore()
+    ctx.drawImage(head,0,0)
+    return garment
+  }
+  function portrait(look){
+    const p=parts(look)
+    const head=paintPart(portraits[0],p.hat*512,p.style*512,512,512,p)
+    const clothes=paintPart(portraits[1],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p)
+    return compose(head,clothes,2,p.tall)
+  }
+  async function paint(look){
+    const p=parts(look),key=JSON.stringify(p)
+    if(previous?.key===key)return previous.sheet
+    const [heads,suits]=await Promise.all([animation('style'+p.style),animation('suit'+p.suit)])
+    const w=5*192,h=6*192
+    const head=paintPart(heads,p.hat*w,0,w,h,p)
+    const clothes=paintPart(suits,0,0,w,h,p)
+    const sheet=compose(head,clothes,1,p.tall)
+    previous={key,sheet}
+    return sheet
+  }
+  async function load(){
+    loading??=Promise.all([pair('styles'),pair('suits')])
+    portraits=await loading
+  }
+  return {choices,load,paint,portrait}
 })();
 
 ;
@@ -1073,6 +1189,13 @@ const floorRoutes=(bounds,obstacles=[])=>{
 ;
 // Interior floor positions share the village's 32° camera and actor rig.
 // Slot numbers preserve the furniture in existing saves.
+const extraFurniture={
+ fishbowl:['Fish bowl',35,14],lilychair:['Petal chair',55,19],pony:['Rocking pony',65,19],
+ bureau:['Writing desk',75,21],tub:['Bubble bath',85,22],gramophone:['Gramophone',95,15],
+ vanity:['Vanity',105,19],cakecart:['Cake cart',115,20],hideaway:['Play tent',125,22],
+ fireside:['Fireplace',140,23],cooker:['Kitchen',160,23],piano:['Piano',180,22],
+ wardrobe:['Wardrobe',0,24]
+}
 const roomDefs={
  house:{name:'My home',art:'interior',hosts:{}},
  west:{name:'Lilac house',art:'lilac',hosts:{poppy:5,sunny:6},layout:{bed:0,books:2,plush:1,plant:3,rug:10,lamp:8}},
@@ -1083,6 +1206,10 @@ const roomDefs={
 const propSizes={
  bed:[2.1,.74,2.65],rug:[2.95,.5,0],plant:[1.46,.89,1.32],plush:[1.33,.85,1.2],
  sofa:[2.38,.78,1.76],lamp:[1.38,.93,.86],table:[1.95,.75,1.46],books:[2.04,.89,1.12],
+ fishbowl:[1.38,.895,1.21],lilychair:[2.09,.864,1.43],pony:[1.88,.902,1.13],
+ bureau:[2.08,.739,2.04],tub:[2.25,.846,1.39],gramophone:[1.39,.882,1.12],
+ vanity:[1.83,.807,1.95],cakecart:[2.01,.862,1.23],hideaway:[2.05,.835,1.85],
+ fireside:[2.33,.86,1.34],cooker:[2.28,.856,1.36],piano:[2.19,.876,1.26],
  wardrobe:[2.25,.921,1.27],rack:[2.64,.922,.95],mirror:[1.4,.935,1],mat:[2.78,.573,0]
 }
 const roomAssets=['threshold',...Object.keys(propSizes),...Object.values(roomDefs).map(r=>r.art)]
@@ -1128,13 +1255,20 @@ function roomToolbar(){
  tools+=btn(selection?'deselect':'finishDecor',selection?'Cancel':'Done','action')+'</div>'
  const list=Object.entries(furniture).map(([id,[label,price]])=>{
   const owned=h.owned.includes(id)
+  if(id==='wardrobe'&&!owned)return ''
   return btn((owned?'choose:':'purchase:')+id,img(id)+'<b>'+label+'</b>'+(owned?(id in h.inside?'<span class="inRoom">'+icon('Check',12)+'</span>':''):cost(price)),
-    'pickItem '+(id===selection?'chosen':''),(owned?'Select ':'Buy ')+label)
+    'pickItem '+(id===selection?'chosen':''),owned?'Select '+label:'Buy '+label+' for '+price+' coins')
  }).join('')
  ui.innerHTML='<div id="decorTray" class="surface">'+tools+'<div class="furnish">'+list+'</div></div>'
  const bar=$('.furnish')
  bar.scrollLeft=indoors.scroll||0
- bar.onscroll=()=>{if(indoors)indoors.scroll=bar.scrollLeft}
+ const currentItem=bar.querySelector('.chosen')
+ if(currentItem){
+  const item=currentItem.getBoundingClientRect(),tray=bar.getBoundingClientRect()
+  if(item.left<tray.left||item.right>tray.right)bar.scrollLeft+=item.left-tray.left-(tray.width-item.width)/2
+ }
+ indoors.scroll=bar.scrollLeft
+ bar.onscroll=()=>{if(indoors&&bar.isConnected)indoors.scroll=bar.scrollLeft}
  targets.innerHTML=Array.from({length:12},(_,i)=>{
   const current=Object.keys(h.inside).find(id=>h.inside[id]===i)
   if(!selection&&!current)return ''
@@ -1154,14 +1288,26 @@ function placeIndoors(i){
  G.save();audio.play('pickup');playfield.decorate(true)
 }
 function useObject(id){
- if(['wardrobe','mirror','rack'].includes(id))return wardrobe()
+ if(['wardrobe','mirror','rack','vanity'].includes(id))return wardrobe()
+ if(id==='bureau')return actions('tasks')
  if(id==='lamp'){indoors.lit=!indoors.lit;audio.play('tap');return}
  const lines={
   bed:'A soft quilt and a quiet moment.',books:'Mochi left a bookmark in chapter four.',
   sofa:'The cushions are still warm. Miso was here!',plush:'A little bear hug for you!',
-  plant:'You gave the leaves a gentle mist.',table:'There’s a warm cup of tea for you.'
+  plant:'You gave the leaves a gentle mist.',table:'There’s a warm cup of tea for you.',
+  fishbowl:'You sprinkled in a few flakes. The goldfish did a loop!',
+  lilychair:'You curled up in the petals. They smell like honey.',
+  pony:'Off for a gallop down Blossom Lane!',
+  tub:'The rubber duck just disappeared under the bubbles.',
+  gramophone:'You put on Pip’s favorite record.',
+  cakecart:'A slice of strawberry cake for you and one for Mallow.',
+  hideaway:'You found a little bunny asleep in your tent.',
+  fireside:'You added a log. The fire crackles softly.',
+  cooker:'The rolls are ready. Mind the hot tray!',
+  piano:'You played the first few bars of the village waltz.'
  }
- audio.play('pickup');playfield.celebrate(false);flash(lines[id])
+ audio.play(id==='piano'?'day':id==='gramophone'?'done':'pickup')
+ playfield.celebrate(false);flash(lines[id])
 }
 
 ;
@@ -1171,13 +1317,17 @@ const roofNames=['Coral','Mint','Lilac']
 const paintColors=['#ffe5ac','#ffa8b7','#9ad7df'],roofColors=['#fa746c','#61d9b2','#ae91e7']
 const furniture={
  bed:['Bed',0,21],rug:['Rug',0,25],plant:['Plant',0,14],plush:['Teddy',0,14],
- sofa:['Sofa',45,23],lamp:['Lamp',20,14],table:['Table',30,19],books:['Bookshelf',50,19]
+ sofa:['Sofa',45,23],lamp:['Lamp',20,14],table:['Table',30,19],books:['Bookshelf',50,19],
+ ...extraFurniture
 }
 let lookDraft,houseDraft
 function setupVillage(){
- state.house??={phase:0,wall:0,roof:0,owned:['bed','rug','plant','plush'],inside:{},spot:9}
  state.look??={skin:0,hair:0,outfit:0,hat:0}
  state.look.body??=0
+ state.look.style??=state.look.body
+ state.look.tall??=false
+ state.look.cut??=0
+ state.closet??=[]
  $('#life').innerHTML=btn('house',icon('House',18)+' Home','surface','My home')+btn('boutique',icon('Shirt',18)+' Look','surface','Change my look')
 }
 function homeFrame(o=state.house){
@@ -1192,94 +1342,319 @@ function palette(key,choices,selected){
  return '<div class="swatches">'+choices.map(({name,color},i)=>btn('color:'+key+'-'+i,
   i===selected?icon('Check',18):'','swatch',name,`style="--paint:${color}" title="${name}" aria-pressed="${i===selected}"`)).join('')+'</div>'
 }
-function wardrobe(reset=true){
- if(reset)lookDraft={...state.look}
- let detail='<div class="fitting"><div class="doll"><canvas id="doll" width="512" height="512"></canvas></div><div class="lookOptions">'
- for(const [k,title] of [['body','Character'],['skin','Skin tone'],['hair','Hair'],['outfit','Outfit'],['hat','Headwear']]){
-  const options=Avatar.choices[k],pick=lookDraft[k]
-  detail+='<div class="choice"><div class="row"><b class="grow">'+title+'</b>'+(k!=='hat'&&k!=='body'?'<span class="sub">'+options[pick].name+'</span>':'')+'</div>'
-  if(k==='hat'||k==='body')detail+='<div class="tabs hats">'+options.map((v,i)=>btn('color:'+k+'-'+i,v.name,pick===i?'on':'',v.name,'aria-pressed="'+(pick===i)+'"')).join('')+'</div>'
-  else detail+=palette(k,options,pick)
-  detail+='</div>'
- }
- detail+='</div></div>'
- page('look',icon('Shirt',26)+'My look',detail,btn('shuffle','Surprise me','action light')+btn('wear','Save look'),'',!reset)
- previewAvatar($('#doll'),lookDraft)
-}
-function homeBuilder(remodel=false,keep=false){
- const h=state.house
- if(!keep)houseDraft={...h}
- const phase=h.phase
- const titles=['Lay the foundation','Choose your walls','Choose your roof','Change the exterior']
- const next=['Lay foundation','Build walls','Finish home','Save changes']
- let output='<div class="building"><canvas width="528" height="528" id="buildPreview"></canvas></div>'
- output+='<div class="center buildInfo"><span class="sub">'+(remodel?'Blossom Lane':'Step '+(phase+1)+' of 3 · Blossom Lane')+'</span><h2>'+titles[phase]+'</h2></div>'
- if(!phase){
-  output+='<p class="center sub">Hazel saved you a plot on Blossom Lane. Your neighbors have donated all the materials!</p>'
- }else{
-  for(const k of ['wall','roof']){
-   if(!remodel&&((phase===1)!==(k==='wall')))continue
-   const labels=k==='wall'?paintNames:roofNames,colors=k==='wall'?paintColors:roofColors
-   output+='<div class="material">'+labels.map((n,i)=>btn('finish:'+k+'-'+i,'<i style="background:'+colors[i]+'"></i>'+n,
-    houseDraft[k]===i?'choiceBtn chosen':'choiceBtn',n,'aria-pressed="'+(houseDraft[k]===i)+'"')).join('')+'</div>'
-  }
- }
- page('build',icon('House',26)+'My home',output,btn('construct',next[phase]+icon('ArrowRight',18)),remodel?'close':'',keep)
- playfield.previewBuilding($('#buildPreview'),homeFrame({...houseDraft,phase:Math.min(3,phase+1)}))
-}
 function lifeAction(act,id){
  const h=state.house
  switch(act){
  case 'boutique':wardrobe();break
- case 'shuffle':
-  for(const k of Object.keys(Avatar.choices))lookDraft[k]=Math.floor(Math.random()*Avatar.choices[k].length)
-  wardrobe(false);audio.play('tap');break
- case 'color':{
-  const [k,v]=id.split('-')
-  lookDraft[k]=+v;wardrobe(false);audio.play('tap');break
- }
- case 'wear':
-  state.look=lookDraft;G.save();playfield.setLook()
-  closePanel()
-  playfield.celebrate(false)
-  audio.play('done');flash('Look saved!');break
  case 'house':playfield.visitHome();break
  case 'outside':playfield.leave();break
  case 'greet':playfield.greet();break
  case 'decorate':case 'deselect':playfield.decorate(true);break
  case 'finishDecor':playfield.decorate(false);break
  case 'remodel':homeBuilder(true);break
- case 'finish':{
-  const [k,v]=id.split('-')
-  houseDraft[k]=+v;homeBuilder(h.phase===3,true);audio.play('tap');break
- }
- case 'construct':{
-  const before=h.phase
-  Object.assign(h,{phase:Math.min(3,before+1),wall:houseDraft.wall,roof:houseDraft.roof})
-  G.save();audio.play(before===2?'day':'done')
-  if(h.phase===3){
-   closePanel()
-   if(before===2){
-    if(!Object.keys(h.inside).length){h.inside={bed:0,plush:2,plant:3,rug:5};G.save()}
-    playfield.enter('house')
-   }
-   flash(before===2?'Welcome home!':'Exterior updated!')
-  }else homeBuilder()
-  break
- }
  case 'choose':playfield.decorate(true,id===selection?'':id);audio.play('tap');break
  case 'putaway':delete h.inside[selection];G.save();playfield.decorate(true);audio.play('pickup');break
  case 'spot':placeIndoors(+id);break
- case 'purchase':{
-  const [title,price]=furniture[id]
-  if(state.coins<price){flash('Earn '+(price-state.coins)+' more coins to buy this.');break}
-  page('confirmBuy','Buy '+title.toLowerCase()+'?', '<div class="stack center empty">'+img(id)+'<p>Keep this piece in your home collection.</p></div>',btn('close','Cancel','action light')+btn('buyHome:'+id,'Buy '+cost(price),'action gold'))
+ default:
+  if(!boutiqueAction(act,id))buildingAction(act,id)
+ }
+}
+
+// Buying one cut unlocks it on every character and in all six fabrics.
+const tailoring=[
+ ['Starter',0],['Daisy dress',60],['Bear hoodie',75],['Sailor dress',100],
+ ['Berry pinafore',90],['Trail jacket',120],['Café apron',85]
+]
+const lookbook=[
+ {name:'Honey',tall:true,body:0,style:2,hat:1,skin:1,hair:0,outfit:5,cut:1},
+ {name:'Sky',tall:false,body:1,style:3,hat:2,skin:2,hair:1,outfit:2,cut:2},
+ {name:'Pearl',tall:true,body:0,style:4,hat:1,skin:0,hair:5,outfit:0,cut:3},
+ {name:'Berry',tall:false,body:0,style:5,hat:1,skin:4,hair:1,outfit:4,cut:4},
+ {name:'Cedar',tall:true,body:1,style:1,hat:0,skin:3,hair:2,outfit:1,cut:5},
+ {name:'Maple',tall:false,body:0,style:0,hat:1,skin:2,hair:0,outfit:0,cut:6}
+]
+const ownsCut=id=>id===0||state.closet.includes(id)
+const outfitName=look=>look.cut?tailoring[look.cut][0]:look.body?'Star shirt':'Overalls'
+const tabsFor=(act,labels,active)=>'<div class="tabs rail">'+labels.map((label,i)=>btn(act+':'+i,label,i===active?'on':'',label,'aria-pressed="'+(i===active)+'"')).join('')+'</div>'
+let fittingTab=0,returnShop='',savingLook=false
+function swatchLine(key,label){
+ const list=Avatar.choices[key],n=lookDraft[key]
+ return '<div class="choice"><div class="row"><b class="grow">'+label+'</b><span class="sub">'+list[n].name+'</span></div>'+palette(key,list,n)+'</div>'
+}
+function wardrobe(reset=true,cut,back=''){
+ if(reset){
+  fittingTab=cut==null?0:2
+  lookDraft={...state.look}
+  returnShop=back
+  if(cut!=null)lookDraft.cut=cut
+ }
+ const d=lookDraft,art=[]
+ const selected=lookbook.findIndex(({name,...p})=>Object.keys(p).every(k=>p[k]===d[k]))
+ const owned=ownsCut(d.cut)
+ const tile=(action,name,look,chosen,meta='',face=false)=>{
+  art.push({look,face})
+  return btn(action,'<canvas width="220" height="200" aria-hidden="true"></canvas><b>'+name+'</b>'+meta+
+   (chosen?'<span class="choiceMark">'+icon('Check',13)+'</span>':''),
+   'styleTile'+(chosen?' chosen':''),name,'aria-pressed="'+chosen+'"')
+ }
+ const tools=tabsFor('fittingTab',['Samples','Face','Clothes'],fittingTab)
+ const chip=owned?'':cost(tailoring[d.cut][1])
+ let detail='<div class="fitting"><div class="doll"><canvas id="doll" width="512" height="512" aria-label="Outfit preview"></canvas>'+
+ '<span class="dollLabel">'+outfitName(d)+chip+'</span>'+cost(state.coins)+'</div><div class="lookOptions">'+tools
+ if(fittingTab===0){
+  detail+='<div class="fitSamples">'+lookbook.map((look,i)=>tile('sampleLook:'+i,look.name,look,i===selected,'<small>'+outfitName(look)+'</small>')).join('')+'</div>'+
+   '<p class="sub center">Try any look. Faces are free. Each outfit includes all six colors.</p>'
+ }else if(fittingTab===1){
+  detail+='<div class="fitShape">'+tabsFor('person',['Girl','Boy'],d.body)+tabsFor('shape',['Toy','Tall'],Number(d.tall))+'</div>'
+  detail+='<div class="fitSamples faceTiles">'+Avatar.choices.style.map(({name},i)=>
+   tile('color:style-'+i,name,{...d,style:i,hat:1},i===d.style,'',true)).join('')+'</div>'
+  detail+=swatchLine('skin','Skin tone')+swatchLine('hair','Hair color')
+ }else{
+  detail+='<div class="wardrobeCuts">'+tailoring.map(([name,price],i)=>
+    btn('tryCut:'+i,'<span>'+outfitName({...d,cut:i})+'</span>'+(ownsCut(i)?icon('Check',14):cost(price)),
+     'cutChip'+(i===d.cut?' chosen':''),name,'aria-pressed="'+(i===d.cut)+'"')).join('')+'</div>'
+  detail+=swatchLine('outfit','Fabric color')+'<div class="choice"><div class="row"><b>Headwear</b></div>'+tabsFor('headpiece',Avatar.choices.hat.map(v=>v.name),d.hat)+'</div>'
+ }
+ detail+='</div></div>'
+ const buy=btn('confirmCut','Buy & wear '+cost(tailoring[d.cut][1]),'action gold')
+ page('look',icon('Shirt',26)+'My look',detail,
+    btn('shuffle','Surprise me','action light')+(owned?btn('wear','Save look'):buy),returnShop,false)
+ previewAvatar($('#doll'),d)
+ modal.querySelectorAll('.styleTile canvas').forEach((canvas,i)=>{
+   const {face,look}=art[i],src=Avatar.portrait(look)
+   const ctx=canvas.getContext('2d')
+   if(face)ctx.drawImage(src,97,35,318,289,0,0,220,200)
+   else ctx.drawImage(src,20,28,472,429,0,0,220,200)
+ })
+}
+async function wearDraft(buying){
+ if(savingLook)return
+ const next={...lookDraft},cut=next.cut,price=tailoring[cut]?.[1]
+ if(!ownsCut(cut)&&(!buying||state.coins<price))return
+ const button=modal.querySelector(buying?'[data-do="payTailor"]':'[data-do="wear"]')
+ const draft=lookDraft
+ savingLook=true
+ const original=button.innerHTML
+ button.disabled=true;button.textContent='Trying on…'
+ try{
+  // Fetch the exact walking poses before spending any coins.
+  await Avatar.paint(next)
+  if(!button.isConnected||!modal.open||draft!==lookDraft)return
+  const pay=!ownsCut(cut)
+  if(pay){
+   if(!buying||state.coins<price)return
+   state.coins-=price;state.closet.push(cut)
+  }
+  state.look=next;G.save();hud()
+  await playfield.setLook()
+  closePanel();playfield.celebrate(false);audio.play(pay?'buy':'done')
+  flash(pay?outfitName(next)+' added to your wardrobe!':'Look saved!')
+ }catch{
+  flash('Couldn’t load this outfit. Please try again.')
+ }finally{
+  button.disabled=false;button.innerHTML=original;savingLook=false
+ }
+}
+let furnishingOrigin=''
+function boutiqueAction(act,id){
+ const h=state.house,d=lookDraft
+ switch(act){
+ case 'sampleLook':{
+  const {name,...look}=lookbook[+id]
+  lookDraft=look;break
+ }
+ case 'fittingTab':fittingTab=+id;break
+ case 'tryCut':d.cut=+id;break
+ case 'person':d.body=+id;d.style=+id;break
+ case 'shape':d.tall=!!+id;break
+ case 'headpiece':d.hat=+id;break
+ case 'color':{
+  const [key,n]=id.split('-')
+  if(!Avatar.choices[key]?.[+n])return true
+  d[key]=+n;break
+ }
+ case 'shuffle':{
+  const random=n=>Math.floor(Math.random()*n)
+  for(const [k,options] of Object.entries(Avatar.choices))d[k]=random(options.length)
+  d.cut=[0,...state.closet][random(state.closet.length+1)]
   break
  }
+ case 'wear':wearDraft(false);return true
+ case 'confirmCut':{
+  const [name,price]=tailoring[d.cut]
+  if(ownsCut(d.cut))return true
+  if(price>state.coins){flash('Earn '+(price-state.coins)+' more coins to buy this outfit.');return true}
+  page('tailor',icon('Shirt',23)+'Buy & wear?', '<div class="stack center"><div class="doll"><canvas width="512" height="512" id="doll"></canvas></div><h2>'+name+'</h2>'+
+    '<p>Keep all six colors for both characters. You’ll have '+(state.coins-price)+' coins left.</p></div>',
+    btn('fittingBack','Keep trying','action light')+btn('payTailor','Buy '+cost(price),'action gold'),'fittingBack')
+  previewAvatar($('#doll'),d);return true
+ }
+ case 'payTailor':wearDraft(true);return true
+ case 'fittingBack':break
+ case 'purchase':case 'furnishBuy':{
+  if(!Object.hasOwn(furniture,id))return true
+  const [name,price]=furniture[id]
+  if(!price||h.owned.includes(id))return true
+  if(state.coins<price){flash('Earn '+(price-state.coins)+' more coins to buy this.');return true}
+  furnishingOrigin=act==='purchase'?'close':'department:2'
+  page('confirmBuy','Buy '+name.toLowerCase()+'?', '<div class="stack center empty itemConfirm">'+img(id)+'<p>'+
+   (h.phase<3?'Keep it in your collection until your cottage is ready.':'You can move it anytime in Decorate.')+
+   '</p><p class="sub">You’ll have '+(state.coins-price)+' coins left.</p></div>',btn(furnishingOrigin,'Cancel','action light')+btn('buyHome:'+id,'Buy '+cost(price),'action gold'))
+  return true
+ }
  case 'buyHome':{
-  const price=furniture[id][1]
-  if(h.owned.includes(id)||price>state.coins)return
-  h.owned.push(id);state.coins-=price;G.save();hud();audio.play('buy');closePanel();playfield.decorate(true,id);break
+  if(view!=='confirmBuy'||!Object.hasOwn(furniture,id))return true
+  const [name,price]=furniture[id]
+  if(!price||h.owned.includes(id)||price>state.coins)return true
+  h.owned.push(id);state.coins-=price;G.save();hud();audio.play('buy')
+  if(furnishingOrigin==='close'&&indoors?.id==='house'){closePanel();playfield.decorate(true,id)}
+  else{shop(false,false,2);flash(name+' added to your collection!')}
+  return true
+ }
+ case 'placeFurniture':
+  if(h.owned.includes(id)&&h.phase===3){closePanel();playfield.visitHome();playfield.decorate(true,id)}
+  return true
+ default:return false
+ }
+ wardrobe(false);audio.play('tap')
+ return true
+}
+
+;
+// Three views share the same model. A first build changes the plot as it
+// grows, a renovation keeps the current cottage intact, and paint is free.
+const buildNames=['Foundation','Walls','Roof']
+let buildView=0
+
+function refreshHomeBadge(){
+ const ready=G.readyToBuild()
+ document.body.classList.toggle('canBuild',ready)
+ const home=$('#life [data-do="house"]')
+ if(home)home.setAttribute('aria-label',ready?'My home, ready to build':'My home')
+}
+
+function buildMaterials(key){
+ const labels=key==='wall'?paintNames:roofNames
+ const colors=key==='wall'?paintColors:roofColors
+ return '<div role="group" aria-label="'+(key==='wall'?'Wall paint':'Roof color')+'" class="material">'+
+  labels.map((name,i)=>btn('finish:'+key+'-'+i,'<i style="background:'+colors[i]+'"></i>'+name,
+   houseDraft[key]===i?'choiceBtn chosen':'choiceBtn',name,'aria-pressed="'+(houseDraft[key]===i)+'"')).join('')+'</div>'
+}
+
+function buildProgress(p,phase){
+ const step=G.stages[phase]
+ const paid=phase<p.phase
+ const today=p.stamps.includes(state.date)
+ // Each line is also a shortcut to the place where that resource is earned.
+ function item(action,art,title,n,goal,hint,price=false){
+  const settled=paid&&price
+  const complete=n>=goal||settled
+  const progress=settled?'Paid':price?n.toLocaleString():Math.min(n,goal)+' / '+goal
+  return btn(action,'<i>'+art+'</i><span class="grow"><strong>'+title+'</strong><small>'+hint+'</small></span>'+
+   '<b class="'+(complete?'enough':'')+'">'+(complete?icon('Check',14):'')+progress+'</b>'+icon('ChevronRight',15),'workItem')
+ }
+ const wood='<svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#aa6333" stroke-linecap="round" stroke-linejoin="round">'+
+  '<g transform="rotate(-21 16 16)"><path d="M3 11h26v13H3z" fill="#eda859"/><path d="M3 11l5-5h22l-1 5z" fill="#ffdc8e"/>'+
+  '<path d="M3 17.5h26M7 14h8m3 0h2M14 21h9" stroke-width="1.7"/></g></svg>'
+ const days=today?'Today’s stamp earned':'Check a task on a new day'
+ return '<div class="workList">'+
+  item('tasks',icon('CalendarCheck',23),'Active days',p.days,step.days,days)+
+  item('tasks',wood,'Planks',p.planks,step.planks,'1 per task, 2 per daily gift')+
+  item('friends',icon('Heart',22,true),'Friendship hearts',p.hearts,step.hearts,'First chat per friend each day')+
+  item('tasks',img('coin'),'Your coins',state.coins,step.price,'This step costs '+step.price,true)+'</div>'
+}
+
+function renovationCard(p){
+ const title=p?'Your renovation':'Renovate your cottage'
+ const note=p?(G.readyToBuild()?'Ready to build':'In progress')+' · '+buildNames[p.phase]:'Earn a wardrobe for your room'
+ return btn(p?'buildingPlan':'renovate',img('wardrobe')+'<span class="grow"><b>'+title+'</b><small>'+note+'</small></span>'+icon('ChevronRight',18),'renovationCard')
+}
+
+function homeBuilder(remodel=false,keep=false){
+ const h=state.house,p=h.project
+ if(!keep){
+  const source=remodel?h:p
+  houseDraft={wall:source.wall,roof:source.roof,phase:source.phase}
+  buildView=source.phase
+ }
+ const phase=buildView,active=phase===houseDraft.phase
+ const renovation=h.phase===3
+ const title=remodel?'Exterior':renovation?'Renovation':'My home'
+ let body='<section class="buildBook">'
+ if(!remodel){
+  body+='<div class="tabs buildSteps" aria-label="Building steps">'+buildNames.map((name,i)=>
+   btn('buildingStep:'+i,(i<p.phase?icon('Check',15):'')+name,i===phase?'on':'',name,'aria-pressed="'+(i===phase)+'"')).join('')+'</div>'
+ }
+ body+='<div class="building buildScene step'+phase+'">'+img('sun')+'<canvas width="528" height="528" id="buildPreview" aria-label="'+(buildNames[phase]||'Cottage')+' preview"></canvas></div>'
+ if(active&&(phase===1||remodel))body+=buildMaterials('wall')
+ if(active&&(phase===2||remodel))body+=buildMaterials('roof')
+ let footer
+ if(remodel){
+  if(!h.owned.includes('wardrobe'))body+=renovationCard(p)
+  footer=btn('construct','Save changes')
+ }else{
+  let tip
+  if(phase<p.phase)tip='All done! Your work counts toward the next step, too.'
+  else if(phase>p.phase)tip='A peek ahead. Finish the '+buildNames[p.phase].toLowerCase()+' first. Only coins are spent.'
+  else if(G.readyToBuild())tip=['I’ve marked out the corners. Let’s lay those boards!','The frame is ready. Which paint should I open?','Last step! Choose the roof and I’ll fetch the ladder.'][phase]
+  else if(p.days<G.stages[phase].days&&p.stamps.includes(state.date))tip='Check a task another day for your next stamp. Gaps are fine!'
+  else if(phase===0)tip='We’ll build over six active days. Take breaks anytime. Only coins are spent.'
+  else tip='Your days, planks and hearts carry over. Only coins are spent.'
+  body+='<div class="hazelNote">'+portrait('hazel')+'<p>'+tip+'</p></div>'+buildProgress(p,phase)
+  if(active){
+   const text=['Lay foundation','Build walls',renovation?'Finish renovation':'Finish home'][phase]
+   footer=btn('construct',text+cost(G.stages[phase].price),'action','',G.readyToBuild()?'':'disabled')
+  }else footer=btn('buildingStep:'+p.phase,icon('ArrowLeft',17)+'Back to '+buildNames[p.phase].toLowerCase())
+ }
+ page('build',icon('House',24)+title,body+'</section>',footer,renovation&&!remodel?'remodel':'',keep)
+ playfield.previewBuilding($('#buildPreview'),homeFrame({...houseDraft,phase:Math.min(3,phase+1)}))
+}
+
+function buildingAction(act,id){
+ const h=state.house
+ switch(act){
+ case 'buildingPlan':if(h.project)homeBuilder();break
+ case 'buildingStep':
+  if(!h.project||!G.stages[+id])return
+  buildView=+id;homeBuilder(false,true);audio.play('tap');break
+ case 'renovate':{
+  const goal=G.stages[G.stages.length-1],total=G.stages.reduce((n,s)=>n+s.price,0)
+  page('renovate',icon('House',24)+'Renovate',
+   '<div class="stack center empty renovation">'+img('wardrobe')+'<h2>Hazel’s wardrobe</h2>'+
+   '<p>Build a new exterior over '+goal.days+' active days to earn this wardrobe. Place it at home to change outfits.</p>'+
+   '<p>Earn '+goal.planks+' planks and '+goal.hearts+' friendship hearts. The three steps cost '+total+' coins in all. Pay as you build.</p>'+
+   '<p class="sub">Your home stays open and your furniture stays put. The new exterior goes up when you finish the roof.</p></div>',
+   btn('remodel','Back','action light')+btn('startRenovation','Start project'),'remodel')
+  break
+ }
+ case 'startRenovation':
+  if(G.startRenovation()){refreshHomeBadge();homeBuilder();audio.play('done')}
+  break
+ case 'finish':{
+  const [key,v]=id.split('-')
+  if(!['wall','roof'].includes(key)||![0,1,2].includes(+v))return
+  houseDraft[key]=+v;homeBuilder(houseDraft.phase===3,true);audio.play('tap');break
+ }
+ case 'construct':{
+  if(view!=='build'||!houseDraft||buildView!==houseDraft.phase)return
+  const {phase,wall,roof}=houseDraft,renovation=h.phase===3
+  if(!G.construct(phase,wall,roof))return
+  hud();audio.play(phase===2?'day':'done')
+  if(phase===3){closePanel();flash('Exterior updated!');break}
+  if(phase===2){
+   closePanel()
+   if(renovation){
+    playfield.decorate(true,'wardrobe')
+    flash('Renovation complete! Place your new wardrobe.')
+   }else{
+    playfield.enter('house')
+    flash('Welcome home!')
+   }
+  }else{
+   homeBuilder()
+   flash(phase===0?'Foundation laid!':'Walls complete!')
+  }
+  break
  }
  }
 }
@@ -1292,7 +1667,7 @@ window.openingStory=(()=>{
   ['mallow','Mail','Oh! Your letter arrived just in time. I’m Mallow. We saved you a sunny spot for a cottage on Blossom Lane, just across the bridge.'],
   ['pip','BookOpen','Pip here, village shopkeeper! I brought you a journal. Add your real routines under <strong>Tasks</strong>. Check each one off when you do it to earn <strong>20 coins</strong>.'],
   ['mallow','Heart','If getting started feels hard, come talk to me. Choose <strong>Ask for help</strong> before you start. We’ll take the first step together, and you’ll earn <strong>10 extra coins</strong> when you finish.'],
-  ['pip','House','Tap the ground to walk, drag to steer, or pick a stop on the <strong>Map</strong>. Tap <strong>Home</strong> to build your cottage for free. Save those coins for a cozy sofa!']
+  ['pip','House','Tap to walk or pick a stop on the <strong>Map</strong>. Open <strong>Home</strong> to build over six active days. Tasks earn planks, chats earn hearts, and coins pay for each step.']
  ]
  let panel=null,step=0,body=0,name=''
  const clover='<svg viewBox="0 0 70 70" aria-hidden="true">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 35 35)" fill="'+(a%180?'#57bb89':'#49a16a')+'" d="M33 33C23 34 3 30 5 17Q6 7 14 8 Q18 0 26 5Q35 9 33 33"/>').join('')+'<circle cx="35" cy="35" r="6" fill="#ffd765"/></svg>'
@@ -1371,7 +1746,7 @@ window.openingStory=(()=>{
    stage.querySelector('input').value=name
    const buttons=stage.querySelectorAll('.ic-look')
    buttons.forEach((el,i)=>{
-    const art=Avatar.portrait({...state.look,body:i})
+    const art=Avatar.portrait({...state.look,body:i,style:i})
     art.setAttribute('aria-hidden','true')
     el.prepend(art)
    })
@@ -1402,8 +1777,15 @@ window.openingStory=(()=>{
   if(!panel)return
   if(commit){
    state.name=panel.querySelector('input').value.trim()
-   state.look={...state.look,body}
-   playfield.setLook()
+   if(body!==state.look.body){
+    const old=state.look
+    state.look={...old,body,style:body}
+    playfield.setLook().catch(()=>{
+     if(state.look.body===body&&state.look.style===body){
+      state.look=old;G.save();flash('Couldn’t load that look. Try again in Look.')
+     }
+    })
+   }
   }
   state.introSeen=true
   G.save()
@@ -1621,6 +2003,7 @@ function hud(){
  $('#summary').innerHTML='<div class="row">'+quick+'</div>'+(folded?'':detail)
  $('#mapButton').innerHTML='<span class="round surface">'+mapArt+'</span>Map'
  $('nav').innerHTML=['tasks','bag','shop','friends','map'].map(id=>btn(id,`<span class="round surface">${id==='map'?mapArt:img(id)}${id==='tasks'?'<span class="badge">'+n+'/'+ts.length+'</span>':''}</span>${id[0].toUpperCase()+id.slice(1)}`,'menuItem')).join('')
+ refreshHomeBadge()
 }
 function page(id,title,body,footer='',back='',keep=false){
  const scroll=keep?$('.scroll')?.scrollTop:0
@@ -1697,25 +2080,53 @@ function saveTask(){
  audio.play('done')
  hud();journal();flash(changing?(once?'Task saved!':'Routine saved!'):'Task added!')
 }
-function shop(bag=false,keep=false){
- const items=bag?state.owned:Object.keys(catalog)
- let body=''
- if(!items.length){
-  body='<div class="stack center empty">'+img('bag')+'<h2>Your bag is empty</h2><p>Spend coins from your daily tasks on decorations for the village.</p>'+btn('shop','Visit the shop')+'</div>'
+function shop(bag=false,keep=false,section=0){
+ const dept=bag?'collection':'department'
+ const tools=tabsFor(dept,['Village','Clothes','Furniture'],section)
+ const h=state.house,art=[]
+ const desc=section===2?'For your cottage':section===1?'Outfits':'For the village'
+ let body='<div class="market">'+tools+'<div class="stack"><div class="balance"><span>'+desc+'</span>'+cost(state.coins)+'</div>'
+ let cards='',note=''
+ if(section===1){
+  for(const [id,[name,price]] of tailoring.entries()){
+   const owned=ownsCut(id)
+   if((bag&&!owned)||(!bag&&!id))continue
+   const look={...state.look,cut:id}
+   const action=(bag?'closetTry:':'shopTry:')+id
+   const label=outfitName(look)
+   art.push(look)
+   cards+='<button type="button" data-do="'+action+'" class="shopItem tryItem" aria-label="Try on '+label+'"><canvas width="320" height="292"></canvas><b>'+label+'</b>'+
+    (owned?'<span class="action">Wear</span>':'<span class="action gold">Try '+cost(price)+'</span>')+'</button>'
+  }
+  note='Try on any outfit. Buy it once to wear every color.'
+ }else if(section===2){
+  for(const [id,[name,price]] of Object.entries(furniture)){
+   const owned=h.owned.includes(id)
+   if(bag?!owned:!price)continue
+   const control=owned?(h.phase===3?btn('placeFurniture:'+id,'Place','action','Place '+name):'<span class="kept">'+icon('Check',14)+' Owned</span>'):
+     btn('furnishBuy:'+id,cost(price),'action gold','Buy '+name+' for '+price+' coins')
+   cards+='<div class="shopItem">'+img(id)+'<b>'+name+'</b>'+control+'</div>'
+  }
+  note=h.phase===3?'Arrange your furniture in Home → Decorate.':'Collect furniture now and arrange it when your cottage is ready.'
  }else{
-  body='<div class="stack"><div class="balance"><span>'+(bag?'Your decorations':'Village decorations')+'</span>'+cost(state.coins)+'</div><div class="grid">'
-  for(let id of items){
+  for(const id of bag?state.owned:Object.keys(catalog)){
    const item=catalog[id],owned=state.owned.includes(id),placed=!!state.placed[id]
    let control=''
    if(owned){
     control=btn('place:'+id,placed?'Move':'Place','action',(placed?'Move ':'Place ')+item.name)
     if(placed)control='<div class="row">'+control+btn('store:'+id,icon('Package',18),'round small','Put away '+item.name)+'</div>'
    }else control=btn('buy:'+id,img('coin')+' '+item.price,'action gold','Buy '+item.name+' for '+item.price+' coins')
-   body+='<div class="shopItem">'+img(id)+'<b>'+item.name+'</b>'+control+'</div>'
+   cards+='<div class="shopItem">'+img(id)+'<b>'+item.name+'</b>'+control+'</div>'
   }
-  body+='</div><p class="sub center">'+(bag?'Tap a decoration in the village to move it.':'Earn 20 coins per task, or 30 with a helper.')+'</p></div>'
+  note=bag?'Tap a decoration in the village to move it.':'Earn 20 coins per task, or 30 with a helper.'
  }
- page(bag?'bag':'shop',img(bag?'bag':'shop')+(bag?'My bag':'Pip’s shop'),body,items.length?btn(bag?'shop':'bag',bag?'Visit shop':'Open bag','action light')+btn('tasks','Daily tasks'):'','',keep)
+ body+=cards?'<div class="grid">'+cards+'</div><p class="sub center">'+note+'</p>':
+  '<div class="stack center empty">'+img('bag')+'<h2>No decorations yet</h2><p>Spend coins from your daily tasks on decorations for the village.</p></div>'
+ body+='</div></div>'
+ page(bag?'bag':'shop',img(bag?'bag':'shop')+(bag?'My bag':'Pip’s shop'),body,btn((bag?'department:':'collection:')+section,bag?'Visit shop':'Open bag','action light')+btn('tasks','Daily tasks'),'',keep)
+ modal.querySelectorAll('.tryItem canvas').forEach((canvas,i)=>{
+  canvas.getContext('2d').drawImage(Avatar.portrait(art[i]),20,28,472,429,0,0,320,292)
+ })
 }
 function friends(){
  let body='<div class="stack"><p class="sub">Say hello each day to earn a friendship heart.</p>'
@@ -1732,6 +2143,7 @@ function talk(id,more=false){
  if(!more)chatBack=view==='friends'?view:''
  lastFriend=id
  const first=G.talk(id)
+ refreshHomeBadge()
  state.conversations??={}
  const notes=state.conversations[id]??={next:0,answers:{}}
  let moment
@@ -1821,13 +2233,13 @@ function home(back=false){
  const tips=[
   ['Footprints','Explore','Tap to walk or drag the joystick to steer. Pick a stop on the map to visit it. You can also use WASD or the arrow keys.'],
   ['MessageCircleMore','Meet the neighbors','Choose a reply when a neighbor asks for help. They’ll remember what you said. Turn on sound to hear each one’s musical voice.'],
-  ['House','Blossom Lane','Walk across the bridge or tap Home. Build your cottage, decorate it and meet your new neighbors.'],
+  ['House','Blossom Lane','Open Home to plan your cottage. Each task earns a plank, your daily gift adds two, and your first chat with each neighbor that day earns a heart. Finish the roof after six active days. They can be weeks apart.'],
   ['House','Step inside','Tap a cottage to enter. Walk around, tap a neighbor to chat, or use Decorate in your own home. Walk onto the clover mat to go outside.'],
-  ['Shirt','Dress up','Tap Look to change your character, outfit, hair, skin tone and hat.'],
+  ['Shirt','Dress up','Try a sample in Look or mix your own face, hair, clothes and hat. All faces are free. Buying an outfit unlocks every color.'],
   ['ListChecks','Your real routine','Edit the example tasks in your journal. Check them off as you do them in real life to earn 20 coins each.'],
   ['PawPrint','Team up','Ask a neighbor for help before checking off a task. They’ll suggest a first step and you’ll earn 10 extra coins when you finish.'],
   ['Gift','Your daily gift','Finish today’s list and claim 50 extra coins. Your list refreshes at midnight.'],
-  ['Store','Decorate','Buy something from Pip’s shop. Open your bag, choose Place, then tap an open spot.']
+  ['Store','Decorate','Find clothes and furniture in Pip’s shop. Open Home → Decorate to arrange your room. Pick Exterior to start a renovation and earn a wardrobe. Outdoor decorations go in your bag.']
  ]
  page('home',img('sun')+'Clover Cove','<div class="stack">'+tips.map(([i,k,t])=>'<div><h3 class="row">'+icon(i,19)+k+'</h3><p>'+t+'</p></div>').join('')+'</div>',btn('tasks','My daily tasks'),back?'settings':'')
 }
@@ -1889,6 +2301,8 @@ function actions(cmd){
   page('delete','Remove task?','<p>This removes “'+esc(state.tasks.find(t=>t.id===changing).title)+'” from your game. You keep the coins you’ve earned.</p>',btn('edit:'+changing,'Cancel','action light')+btn('delete','Delete','action danger'));break
  case 'delete':G.remove(changing);hud();journal();flash('Task removed');break
  case 'shop':shop();break
+ case 'department':case 'collection':shop(act==='collection',false,+id);break
+ case 'closetTry':case 'shopTry':wardrobe(true,+id,act==='shopTry'?'department:1':'collection:1');break
  case 'bag':shop(true);break
  case 'friends':friends();break
  case 'talk':talk(id);break
@@ -2238,7 +2652,10 @@ const playfield=(()=>{
    ctx.strokeStyle='#fff';ctx.lineWidth=.15;ctx.stroke()
   }
  }
- function setLook(){avatarSheet=Avatar.paint(state.look)}
+ async function setLook(look=state.look){
+  const sheet=await Avatar.paint(look)
+  if(look===state.look)avatarSheet=sheet
+ }
 
  function place(id){
   stop();if(id)changeArea(false);placing=id;hover=false;resize()
@@ -2488,7 +2905,8 @@ const playfield=(()=>{
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
   c.save();c.translate(x,y);if(main&&p.angle<0)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
-  c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*224,row*224,224,224,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
+  const cell=main&&avatarSheet?192:224
+  c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
   c.restore()
   if(main&&!placing){
    const a=clamp(u*.146,7,13)
@@ -2603,7 +3021,7 @@ const playfield=(()=>{
    im.src='assets/'+id+'.webp'
    await im.decode()
   }))
-  await Avatar.load();setLook()
+  await Promise.all([Avatar.load(),setLook()])
   resize();window.addEventListener('resize',resize)
   requestAnimationFrame(frame)
   $('#startup').classList.add('loaded')

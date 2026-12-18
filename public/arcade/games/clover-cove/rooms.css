@@ -21,7 +21,8 @@
 .arrangeLine button{font-size:16px;min-height:36px}
 .arrangeLine .action{padding:6px 17px 9px}
 .furnish{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#daba83 transparent;padding:1px 0 4px}
-.furnish .pickItem{min-width:78px;flex:1}
+.furnish .pickItem{min-width:90px;flex:1}
+.furnish .pickItem b{white-space:nowrap}
 .furnish .pickItem.chosen{background:#c8ebce;border-color:#4bae86}
 .floorPick{position:absolute;display:grid;place-items:center;pointer-events:auto;width:clamp(40px,8vw,55px);aspect-ratio:1;border-radius:50%;color:white;border:2px solid white;background:#388a71dc;box-shadow:0 3px 5px #5e2e1159;translate:-50% -50%}
 .floorPick[data-do^="spot"]{background:#fef5dced;color:#946241}
@@ -37,9 +38,13 @@
  .indoorMap{height:48px;width:48px}.indoorMap svg{width:31px;height:31px}
  #decorTray{padding:9px 10px 10px}
  .arrangeLine{font-size:18px}
- .furnish .pickItem{min-width:72px}
+ .furnish .pickItem{min-width:86px}
+ .furnish .pickItem b{font-size:13px}
 }
 @media(max-width:366px){
+ .arrangeLine{gap:5px;padding-inline:0;font-size:15px;line-height:1.1;text-wrap:balance}
+ .arrangeLine button{font-size:14px}
+ .arrangeLine .action{padding-inline:11px}
  .indoors .money{min-width:59px;padding-inline:5px;font-size:15px;gap:2px}
  .indoors .money img{width:21px}
  .entryway .indoorTask{display:none}
@@ -49,8 +54,8 @@
 @media(max-height:530px){
  .roomOptions{top:58px}
  .roomOptions button{font-size:14px;padding:5px 10px 8px}
- .furnish .pickItem{min-height:53px;min-width:64px}
- .furnish .pickItem img{height:29px}
+ .furnish .pickItem{min-height:53px;min-width:80px}
+ .furnish .pickItem>img{height:29px}
  .furnish .pickItem b{font-size:12px}
  .arrangeLine{font-size:16px;padding-bottom:6px}
  .arrangeLine button{min-height:29px;font-size:14px;padding:4px 12px}

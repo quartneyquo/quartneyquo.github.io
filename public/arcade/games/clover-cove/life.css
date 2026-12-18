@@ -75,3 +75,107 @@
  .conversation .reply{min-height:39px}
  #modal:has(.conversation) .cap{margin-bottom:6px}
 }
+
+/* The fitting room keeps the same preview while switching catalogs. */
+.rail{width:100%}
+.rail button{font-size:15px;min-height:34px;line-height:1.1}
+.rail button[aria-pressed=true]{color:#25765a}
+.fitting .doll{margin-bottom:10px}
+.doll canvas{width:min(76%,27dvh);margin-block:-4px 7px}
+.doll>.cost,.dollLabel{position:absolute;display:flex;background:#fffcefdb;align-items:center;font:550 14px var(--display);padding:4px 9px;border-radius:18px;gap:5px;color:#775037}
+.doll>.cost{top:9px;right:9px}
+.dollLabel{bottom:7px;left:9px}
+.doll .cost img,.cutChip .cost img{width:16px;height:16px}
+.dollLabel .cost,.cutChip .cost{font-size:13px;gap:2px;color:#7c5535}
+.lookOptions{display:flex;flex-direction:column;gap:10px}
+.fitSamples{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.styleTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 0 6px;background:#f6edd6;border:2px solid transparent;border-radius:16px;line-height:1.05}
+.styleTile:nth-child(6n+2),.tryItem:nth-child(6n+2){background:#e2eff2}
+.styleTile:nth-child(6n+3),.tryItem:nth-child(6n+3){background:#efe7f7}
+.styleTile:nth-child(6n+4),.tryItem:nth-child(6n+4){background:#fae5e2}
+.styleTile:nth-child(6n+5),.tryItem:nth-child(6n+5){background:#e6efda}
+.styleTile canvas{display:block;width:min(100%,11dvh);filter:drop-shadow(0 2px 1px #96542818)}
+.styleTile b{font:550 15px/1.15 var(--display)}
+.styleTile small{font-size:12px;color:#745542}
+.styleTile.chosen{background:#d9f3db}
+.choiceMark{position:absolute;top:3px;right:3px;display:grid;place-items:center;background:#349976;color:#fff;border-radius:50%;width:18px;height:18px}
+.faceTiles .styleTile{overflow:hidden;padding-bottom:4px}
+.faceTiles canvas{width:min(100%,7.7dvh);margin-top:2px}
+.faceTiles b{font-size:14px}
+.wardrobeCuts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cutChip,.kept{display:flex;align-items:center;gap:4px;justify-content:space-between;font:500 14px/1.1 var(--display);border-radius:13px;padding:6px;min-height:38px;text-align:left}
+.cutChip{background:#f6ecd4;border:2px solid transparent}
+.cutChip.chosen{background:#dbf5dc;border-color:#44a381}
+.cutChip svg,.kept{color:#29835f}
+.kept{justify-content:center;font-size:16px}
+.itemConfirm>img{height:150px;width:100%;max-width:180px}
+.market>.tabs{position:sticky;top:-4px;z-index:2;box-shadow:0 -8px 0 5px #fffaea,0 3px 0 1px #fffaea;margin-bottom:10px}
+.market .stack{gap:8px}
+.market .grid{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:6px}
+.market .shopItem{grid-template-columns:minmax(0,1fr)}
+.market .shopItem>img{height:clamp(76px,11dvh,115px);width:92%}
+.market .tryItem{gap:5px;padding-top:4px}
+.tryItem canvas{width:min(95%,17dvh);filter:drop-shadow(0 2px 1px #71381319)}
+.market .action.gold .cost,.action.gold .cost{color:inherit}
+.market .grid .action{min-height:36px}
+#modal:has(.fitting) .foot{padding-top:12px}
+#modal:has(.fitting) .foot .action.gold{flex:1.25;padding-inline:5px;font-size:16px;gap:4px}
+#modal:has(.fitting) .foot .action .cost{font-size:15px;gap:1px}
+#modal:has(.fitting) .foot .action img{width:18px;height:18px}
+@media(min-width:720px) and (min-height:531px){
+ #modal:has(.fitting){width:min(788px,96vw)}
+ .fitting{display:grid;grid-template-columns:minmax(220px,1fr) minmax(345px,1.18fr);gap:18px;align-items:center}
+ .fitting .doll{height:100%;min-height:305px;margin:0}
+ .doll canvas{width:100%;max-width:360px}
+ .doll:before{top:calc(50% + 105px)}
+ .styleTile canvas{width:min(100%,14dvh)}
+ .faceTiles canvas{width:min(100%,9dvh)}
+}
+@media(min-width:640px){
+ #modal:has(.market){width:min(648px,95vw)}
+ .market .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .market .tryItem canvas{width:min(100%,21dvh)}
+}
+@media(max-height:750px){
+ .fitting .doll canvas{width:min(66%,22dvh)}
+ .fitting .doll{margin-bottom:6px}
+ .lookOptions{gap:7px}
+ .styleTile canvas{width:min(100%,10dvh)}
+ .faceTiles canvas{width:min(100%,6.5dvh)}
+ .styleTile b{font-size:14px}
+ .styleTile small{font-size:11px}
+ .cutChip{min-height:34px}
+ .dollLabel,.doll>.cost{font-size:12px;padding:3px 6px}
+}
+@media(max-width:370px){
+ .rail button,.cutChip,.styleTile b,.faceTiles b{font-size:13px}
+ .styleTile small{font-size:11px}
+ .market .grid{gap:7px}
+ .cutChip{padding:5px}
+}
+@media(max-height:530px) and (min-width:550px){
+ .fitting .doll{position:sticky;top:0;align-self:start}
+ .fitting .doll canvas{width:min(100%,52dvh)}
+ .styleTile canvas{width:min(100%,19dvh)}
+ .faceTiles canvas{width:min(100%,12dvh)}
+}
+.fitShape{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:719px) and (min-height:531px){
+ .fitting:has(.faceTiles) .doll canvas{width:clamp(110px,calc(100dvh - 655px),226px)}
+ .fitting:has(.wardrobeCuts) .doll canvas{width:clamp(110px,calc(100dvh - 586px),226px)}
+ .faceTiles canvas{width:min(90%,7dvh)}
+}
+@media(max-width:719px) and (max-height:758px){
+ .fitting:has(.faceTiles) .doll canvas,.fitting:has(.wardrobeCuts) .doll canvas{width:clamp(102px,calc(100dvh - 541px),185px)}
+ .fitting .choice>.row{margin-bottom:4px;font-size:14px}
+ .fitting .choice .sub{font-size:13px}
+ .fitShape .rail button{min-height:30px}
+ .faceTiles canvas{width:6dvh}
+ .fitting .swatch{width:clamp(29px,4.7dvh,34px)}
+ .fitting .doll>.cost{right:6px;top:6px}
+ .fitting .dollLabel{left:6px;bottom:5px}
+ .fitting .wardrobeCuts{gap:4px}
+}
+@media(max-width:370px) and (max-height:700px){
+ .fitting .lookOptions:has(.faceTiles){gap:5px}
+}
