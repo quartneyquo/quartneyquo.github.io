@@ -1103,66 +1103,123 @@ window.Avatar = (() => {
 })();
 
 ;
-// Floor coordinates are in world units. Furniture rectangles already include
-// clearance for the player. Their edges are safe to walk along.
+// Furniture bounds include clearance for a walker. The optional fifth
+// coordinate turns the footprint clockwise about its center, in radians.
+// Walking along an edge or grazing a corner is safe.
 const floorRoutes=(bounds,obstacles=[])=>{
  const [left,right,top,bottom]=bounds,eps=1e-9
- const legal=(x,y)=>x>=left&&x<=right&&y>=top&&y<=bottom&&
-  !obstacles.some(([l,r,t,b])=>x>l+eps&&x<r-eps&&y>t+eps&&y<b-eps)
  const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
- const xs=[left,right],ys=[top,bottom],corners=[]
- for(const [l,r,t,b] of obstacles){
-  xs.push(l,r);ys.push(t,b)
-  for(const x of [l,r])for(const y of [t,b])if(legal(x,y))corners.push({x,y})
+ const edges=[]
+ function rectangle([l,r,t,b,angle=0]){
+  const x=(l+r)/2,y=(t+b)/2,w=(r-l)/2,h=(b-t)/2
+  const c=Math.cos(angle),s=Math.sin(angle)
+  const vertex=(u,v)=>({x:x+c*u-s*v,y:y+s*u+c*v})
+  const p=[vertex(-w,-h),vertex(w,-h),vertex(w,h),vertex(-w,h)]
+  for(let i=0;i<4;i++){
+   const a=p[i],z=p[(i+1)%4]
+   edges.push({x:a.x,y:a.y,dx:z.x-a.x,dy:z.y-a.y})
+  }
+  return {x,y,w,h,c,s}
+ }
+ rectangle(bounds)
+ const boxes=obstacles.map(rectangle)
+ function legal(x,y){
+  if(x<left-eps||x>right+eps||y<top-eps||y>bottom+eps)return false
+  for(const box of boxes){
+   const dx=x-box.x,dy=y-box.y
+   if(Math.abs(dx*box.c+dy*box.s)<box.w-eps&&
+      Math.abs(dy*box.c-dx*box.s)<box.h-eps)return false
+  }
+  return true
+ }
+ // The exposed perimeter can include intersections where padded footprints
+ // overlap or extend past a wall. Compute those points once per layout.
+ let vertices
+ function corners(){
+  if(vertices)return vertices
+  vertices=[]
+  function add(x,y){
+   if(!legal(x,y))return
+   x=clamp(x,left,right);y=clamp(y,top,bottom)
+   if(!vertices.some(p=>Math.abs(p.x-x)<eps&&Math.abs(p.y-y)<eps))vertices.push({x,y})
+  }
+  for(let i=0;i<edges.length;i++){
+   const a=edges[i]
+   add(a.x,a.y)
+   for(let j=0;j<i;j++){
+    const b=edges[j],det=a.dx*b.dy-a.dy*b.dx
+    if(Math.abs(det)<eps)continue
+    const dx=b.x-a.x,dy=b.y-a.y
+    const u=(dx*b.dy-dy*b.dx)/det,v=(dx*a.dy-dy*a.dx)/det
+    if(u>0&&u<1&&v>0&&v<1)add(a.x+u*a.dx,a.y+u*a.dy)
+   }
+  }
+  return vertices
  }
  function nearest(x,y){
   x=clamp(x,left,right);y=clamp(y,top,bottom)
   if(legal(x,y))return {x,y}
-  // Include intersections of overlapping furniture and the walls.
   let best,score=Infinity
-  for(const px of [x,...xs])for(const py of [y,...ys]){
+  function consider(px,py){
    const d=(px-x)**2+(py-y)**2
-   if(d<score&&legal(px,py)){best={x:px,y:py};score=d}
+   if(d<score&&legal(px,py)){
+    best={x:clamp(px,left,right),y:clamp(py,top,bottom)}
+    score=d
+   }
+  }
+  for(const p of corners())consider(p.x,p.y)
+  for(const e of edges){
+   const t=((x-e.x)*e.dx+(y-e.y)*e.dy)/(e.dx*e.dx+e.dy*e.dy)
+   if(t>0&&t<1)consider(e.x+t*e.dx,e.y+t*e.dy)
   }
   return best
  }
- // Intersect the open x and y intervals along a segment. A single point
- // of contact (grazing a corner) does not obstruct the route.
- function trace({x,y},dx,dy){
-  let time=1,axis=''
-  for(const [l,r,t,b] of obstacles){
-   if(Math.max(x,x+dx)<=l+eps||Math.min(x,x+dx)>=r-eps||
-      Math.max(y,y+dy)<=t+eps||Math.min(y,y+dy)>=b-eps)continue
-   const ax=dx?((dx>0?l:r)-x)/dx:-Infinity
-   const bx=dx?((dx>0?r:l)-x)/dx:Infinity
-   const ay=dy?((dy>0?t:b)-y)/dy:-Infinity
-   const by=dy?((dy>0?b:t)-y)/dy:Infinity
+ // Transform the segment into each box's local axes. Overlapping open
+ // intervals on both axes give the portion passing through the interior.
+ function trace(from,dx,dy){
+  let time=1,hit=null
+  for(const box of boxes){
+   const {c,s,w,h}=box,ox=from.x-box.x,oy=from.y-box.y
+   const x=ox*c+oy*s,y=oy*c-ox*s,u=dx*c+dy*s,v=dy*c-dx*s
+   if(Math.max(x,x+u)<=-w+eps||Math.min(x,x+u)>=w-eps||
+      Math.max(y,y+v)<=-h+eps||Math.min(y,y+v)>=h-eps)continue
+   const ax=u?((u>0?-w:w)-x)/u:-Infinity
+   const bx=u?((u>0?w:-w)-x)/u:Infinity
+   const ay=v?((v>0?-h:h)-y)/v:-Infinity
+   const by=v?((v>0?h:-h)-y)/v:Infinity
    const enter=Math.max(0,ax,ay)
    if(enter>=Math.min(time,bx,by)-eps)continue
    time=enter
-   axis=(ax===ay?Math.abs(dx)<Math.abs(dy):ax>ay)?'x':'y'
+   const side=Math.abs(ax-ay)<eps?Math.abs(u)<Math.abs(v):ax>ay
+   hit=side?{time,nx:c,ny:s}:{time,nx:-s,ny:c}
   }
-  return {time,axis}
+  return hit
  }
  function step(from,dx,dy){
   const x=clamp(from.x+dx,left,right),y=clamp(from.y+dy,top,bottom)
   dx=x-from.x;dy=y-from.y
-  const {time,axis}=trace(from,dx,dy)
-  if(!axis)return {x,y}
+  const hit=trace(from,dx,dy)
+  if(!hit)return {x,y}
+  const {time,nx,ny}=hit
   const contact={x:from.x+time*dx,y:from.y+time*dy}
-  // Slide the remaining distance along the edge until the next collision.
-  dx=axis==='x'?0:x-contact.x;dy=axis==='y'?0:y-contact.y
-  const slide=trace(contact,dx,dy).time
-  return {x:contact.x+slide*dx,y:contact.y+slide*dy}
+  // Project the remaining movement onto the edge. A diagonal slide can
+  // reach a wall even when both endpoints of the original move are inside.
+  const along=(dy*nx-dx*ny)*(1-time)
+  dx=-ny*along;dy=nx*along
+  let slide=trace(contact,dx,dy)?.time??1
+  if(dx)slide=Math.min(slide,((dx>0?right:left)-contact.x)/dx)
+  if(dy)slide=Math.min(slide,((dy>0?bottom:top)-contact.y)/dy)
+  slide=Math.max(0,slide)
+  return {x:clamp(contact.x+slide*dx,left,right),y:clamp(contact.y+slide*dy,top,bottom)}
  }
- const clear=(a,b)=>!trace(a,b.x-a.x,b.y-a.y).axis
+ const clear=(a,b)=>!trace(a,b.x-a.x,b.y-a.y)
  function route(start,goal){
   const end=nearest(goal.x,goal.y)
-  if(!end)return []
+  if(!end||!legal(start.x,start.y))return []
   if(clear(start,end))return [end]
-  // The shortest detour bends only at exposed corners. Dijkstra over this
-  // tiny visibility graph runs on taps, never during normal walking.
-  const points=[start,end,...corners],n=points.length
+  // A shortest detour bends only at exposed corners. Search this small
+  // visibility graph on taps, never during normal walking.
+  const points=[start,end,...corners()],n=points.length
   const cost=Array(n).fill(Infinity),prev=[],seen=[]
   cost[0]=0
   for(;;){
@@ -1185,6 +1242,114 @@ const floorRoutes=(bounds,obstacles=[])=>{
  }
  return {legal,nearest,route,step}
 }
+
+;
+// Original 3D model views in 45-degree clockwise steps from the front.
+// x, y, w, h are atlas pixels. ox, oy are normalized floor anchors.
+const turns={"cell":224,"cols":14,"models":{"bed":[{"x":48,"y":22,"w":129,"h":180,"ox":0.49612,"oy":0.73772},{"x":230,"y":14,"w":212,"h":196,"ox":0.5069,"oy":0.71838},{"x":465,"y":37,"w":190,"h":150,"ox":0.52247,"oy":0.78537},{"x":678,"y":33,"w":212,"h":158,"ox":0.5069,"oy":0.6514},{"x":944,"y":39,"w":128,"h":146,"ox":0.5,"oy":0.67288},{"x":1126,"y":33,"w":212,"h":158,"ox":0.4931,"oy":0.6514},{"x":1361,"y":36,"w":190,"h":152,"ox":0.47753,"oy":0.78162},{"x":1574,"y":14,"w":212,"h":196,"ox":0.4931,"oy":0.71838}],
+"sofa":[{"x":1797,"y":39,"w":214,"h":146,"ox":0.5,"oy":0.85502},{"x":2022,"y":15,"w":211,"h":194,"ox":0.51299,"oy":0.76631},{"x":2295,"y":15,"w":114,"h":194,"ox":0.49554,"oy":0.76249},{"x":2470,"y":28,"w":211,"h":168,"ox":0.51299,"oy":0.72925},{"x":2693,"y":54,"w":214,"h":116,"ox":0.5,"oy":0.81823},{"x":2918,"y":28,"w":212,"h":168,"ox":0.48942,"oy":0.72925},{"x":55,"y":239,"w":114,"h":194,"ox":0.50446,"oy":0.76249},{"x":231,"y":239,"w":211,"h":194,"ox":0.48701,"oy":0.76631}],
+"rug":[{"x":454,"y":293,"w":212,"h":86,"ox":0.5,"oy":0.52434},{"x":691,"y":285,"w":186,"h":101,"ox":0.5,"oy":0.52567},{"x":928,"y":279,"w":160,"h":114,"ox":0.5,"oy":0.51836},{"x":1139,"y":286,"w":186,"h":100,"ox":0.5,"oy":0.52093},{"x":1350,"y":293,"w":212,"h":86,"ox":0.5,"oy":0.52434},{"x":1587,"y":286,"w":187,"h":100,"ox":0.49733,"oy":0.52093},{"x":1824,"y":279,"w":161,"h":114,"ox":0.49689,"oy":0.51836},{"x":2035,"y":286,"w":186,"h":100,"ox":0.5,"oy":0.52093}],
+"table":[{"x":2246,"y":262,"w":212,"h":148,"ox":0.5,"oy":0.79492},{"x":2470,"y":257,"w":212,"h":158,"ox":0.5,"oy":0.74411},{"x":2694,"y":262,"w":212,"h":148,"ox":0.5,"oy":0.79492},{"x":2918,"y":257,"w":212,"h":158,"ox":0.5,"oy":0.74411},{"x":6,"y":486,"w":212,"h":148,"ox":0.5,"oy":0.79492},{"x":230,"y":481,"w":212,"h":158,"ox":0.5,"oy":0.74411},{"x":454,"y":486,"w":212,"h":148,"ox":0.5,"oy":0.79733},{"x":678,"y":481,"w":212,"h":158,"ox":0.5,"oy":0.74411}],
+"books":[{"x":938,"y":477,"w":140,"h":167,"ox":0.5,"oy":0.93014},{"x":1168,"y":468,"w":128,"h":184,"ox":0.5,"oy":0.82762},{"x":1432,"y":463,"w":48,"h":194,"ox":0.5,"oy":0.82381},{"x":1616,"y":468,"w":129,"h":184,"ox":0.49612,"oy":0.82895},{"x":1834,"y":476,"w":140,"h":168,"ox":0.5,"oy":0.93236},{"x":2063,"y":458,"w":129,"h":204,"ox":0.50388,"oy":0.84306},{"x":2328,"y":454,"w":48,"h":212,"ox":0.5,"oy":0.83789},{"x":2511,"y":458,"w":130,"h":204,"ox":0.5,"oy":0.84456}],
+"plant":[{"x":2720,"y":455,"w":160,"h":210,"ox":0.48921,"oy":0.90813},{"x":2944,"y":458,"w":161,"h":204,"ox":0.50432,"oy":0.90954},{"x":32,"y":678,"w":160,"h":212,"ox":0.49593,"oy":0.9099},{"x":257,"y":679,"w":158,"h":210,"ox":0.49222,"oy":0.91022},{"x":480,"y":679,"w":160,"h":211,"ox":0.51079,"oy":0.9094},{"x":703,"y":679,"w":162,"h":210,"ox":0.49262,"oy":0.91022},{"x":928,"y":680,"w":160,"h":208,"ox":0.50407,"oy":0.91016},{"x":1153,"y":678,"w":158,"h":212,"ox":0.50778,"oy":0.91193}],
+"lamp":[{"x":1389,"y":678,"w":134,"h":212,"ox":0.5,"oy":0.90932},{"x":1612,"y":678,"w":136,"h":212,"ox":0.5,"oy":0.90915},{"x":1837,"y":678,"w":134,"h":212,"ox":0.5,"oy":0.90932},{"x":2061,"y":678,"w":134,"h":213,"ox":0.5,"oy":0.90488},{"x":2285,"y":678,"w":134,"h":212,"ox":0.5,"oy":0.90932},{"x":2509,"y":678,"w":134,"h":212,"ox":0.5,"oy":0.90915},{"x":2733,"y":678,"w":134,"h":212,"ox":0.5,"oy":0.90932},{"x":2957,"y":678,"w":134,"h":212,"ox":0.5,"oy":0.90915}],
+"plush":[{"x":43,"y":914,"w":139,"h":188,"ox":0.4964,"oy":0.89003},{"x":267,"y":902,"w":138,"h":213,"ox":0.55906,"oy":0.85706},{"x":503,"y":903,"w":114,"h":210,"ox":0.58584,"oy":0.88253},{"x":714,"y":918,"w":140,"h":180,"ox":0.55822,"oy":0.95118},{"x":939,"y":923,"w":139,"h":170,"ox":0.4964,"oy":0.95961},{"x":1162,"y":918,"w":140,"h":180,"ox":0.44178,"oy":0.95118},{"x":1399,"y":903,"w":114,"h":210,"ox":0.41416,"oy":0.88253},{"x":1611,"y":902,"w":139,"h":212,"ox":0.43776,"oy":0.86111}],
+"fishbowl":[{"x":1835,"y":908,"w":138,"h":200,"ox":0.5,"oy":0.89198},{"x":2058,"y":903,"w":141,"h":209,"ox":0.50481,"oy":0.85582},{"x":2281,"y":906,"w":142,"h":203,"ox":0.50884,"oy":0.88155},{"x":2506,"y":901,"w":141,"h":213,"ox":0.50481,"oy":0.85722},{"x":2731,"y":905,"w":138,"h":206,"ox":0.5,"oy":0.89424},{"x":2954,"y":902,"w":140,"h":212,"ox":0.49159,"oy":0.85532},{"x":41,"y":1131,"w":142,"h":203,"ox":0.49116,"oy":0.87781},{"x":265,"y":1127,"w":142,"h":209,"ox":0.49171,"oy":0.85582}],
+"lilychair":[{"x":454,"y":1147,"w":213,"h":170,"ox":0.52337,"oy":0.86067},{"x":687,"y":1145,"w":194,"h":174,"ox":0.44965,"oy":0.84139},{"x":937,"y":1145,"w":142,"h":174,"ox":0.5328,"oy":0.84377},{"x":1149,"y":1154,"w":167,"h":156,"ox":0.51169,"oy":0.81271},{"x":1350,"y":1171,"w":212,"h":122,"ox":0.47416,"oy":0.8051},{"x":1583,"y":1164,"w":194,"h":136,"ox":0.55035,"oy":0.79749},{"x":1832,"y":1151,"w":144,"h":162,"ox":0.46765,"oy":0.83549},{"x":2044,"y":1143,"w":167,"h":178,"ox":0.48831,"oy":0.83829}],
+"fireside":[{"x":2263,"y":1148,"w":178,"h":168,"ox":0.5,"oy":0.85605},{"x":2490,"y":1129,"w":172,"h":206,"ox":0.5,"oy":0.7795},{"x":2750,"y":1126,"w":99,"h":212,"ox":0.50505,"oy":0.79592},{"x":2933,"y":1131,"w":182,"h":201,"ox":0.5,"oy":0.78733},{"x":23,"y":1369,"w":178,"h":174,"ox":0.5,"oy":0.85709},{"x":250,"y":1353,"w":173,"h":206,"ox":0.49711,"oy":0.78067},{"x":511,"y":1350,"w":98,"h":212,"ox":0.5,"oy":0.7958},{"x":693,"y":1356,"w":182,"h":200,"ox":0.5,"oy":0.78489}],
+"bureau":[{"x":924,"y":1364,"w":168,"h":184,"ox":0.49675,"oy":0.73637},{"x":1147,"y":1370,"w":170,"h":172,"ox":0.54015,"oy":0.77483},{"x":1379,"y":1372,"w":153,"h":168,"ox":0.63427,"oy":0.77234},{"x":1593,"y":1380,"w":174,"h":152,"ox":0.5,"oy":0.77171},{"x":1820,"y":1379,"w":168,"h":154,"ox":0.50325,"oy":0.84682},{"x":2043,"y":1356,"w":171,"h":200,"ox":0.45716,"oy":0.80308},{"x":2276,"y":1350,"w":152,"h":212,"ox":0.36814,"oy":0.8189},{"x":2489,"y":1352,"w":174,"h":209,"ox":0.5,"oy":0.77917}],
+"cooker":[{"x":2699,"y":1372,"w":202,"h":168,"ox":0.5,"oy":0.85394},{"x":2919,"y":1354,"w":209,"h":205,"ox":0.50239,"oy":0.79221},{"x":48,"y":1575,"w":128,"h":210,"ox":0.53145,"oy":0.78321},{"x":238,"y":1584,"w":196,"h":192,"ox":0.5,"oy":0.76185},{"x":459,"y":1602,"w":202,"h":157,"ox":0.5,"oy":0.83924},{"x":679,"y":1588,"w":210,"h":184,"ox":0.5,"oy":0.77353},{"x":944,"y":1577,"w":128,"h":206,"ox":0.46855,"oy":0.77733},{"x":1134,"y":1574,"w":196,"h":212,"ox":0.5,"oy":0.78493}],
+"piano":[{"x":1376,"y":1589,"w":160,"h":182,"ox":0.4897,"oy":0.87256},{"x":1603,"y":1574,"w":154,"h":212,"ox":0.46598,"oy":0.80541},{"x":1852,"y":1575,"w":104,"h":211,"ox":0.44944,"oy":0.80078},{"x":2045,"y":1583,"w":166,"h":193,"ox":0.47358,"oy":0.80588},{"x":2272,"y":1600,"w":160,"h":161,"ox":0.5103,"oy":0.84579},{"x":2499,"y":1589,"w":154,"h":183,"ox":0.53402,"oy":0.76772},{"x":2748,"y":1584,"w":104,"h":192,"ox":0.55056,"oy":0.78217},{"x":2941,"y":1586,"w":167,"h":188,"ox":0.52327,"oy":0.80129}],
+"tub":[{"x":6,"y":1830,"w":212,"h":148,"ox":0.5,"oy":0.84032},{"x":256,"y":1820,"w":160,"h":168,"ox":0.50292,"oy":0.76915},{"x":500,"y":1813,"w":120,"h":182,"ox":0.49566,"oy":0.78705},{"x":691,"y":1818,"w":185,"h":172,"ox":0.5027,"oy":0.79012},{"x":902,"y":1820,"w":212,"h":168,"ox":0.5,"oy":0.86132},{"x":1152,"y":1809,"w":160,"h":190,"ox":0.49708,"oy":0.79258},{"x":1396,"y":1811,"w":120,"h":187,"ox":0.50434,"oy":0.79213},{"x":1588,"y":1814,"w":184,"h":180,"ox":0.5,"oy":0.7995}],
+"gramophone":[{"x":1844,"y":1804,"w":120,"h":199,"ox":0.47569,"oy":0.88124},{"x":2065,"y":1801,"w":125,"h":206,"ox":0.504,"oy":0.85345},{"x":2293,"y":1806,"w":118,"h":196,"ox":0.56381,"oy":0.86424},{"x":2512,"y":1806,"w":128,"h":196,"ox":0.5,"oy":0.85354},{"x":2740,"y":1803,"w":119,"h":202,"ox":0.52871,"oy":0.88202},{"x":2962,"y":1798,"w":124,"h":212,"ox":0.5,"oy":0.85908},{"x":53,"y":2026,"w":118,"h":204,"ox":0.43619,"oy":0.86924},{"x":272,"y":2027,"w":128,"h":202,"ox":0.5,"oy":0.85704}],
+"vanity":[{"x":488,"y":2022,"w":144,"h":212,"ox":0.5,"oy":0.80527},{"x":710,"y":2023,"w":148,"h":210,"ox":0.5,"oy":0.81486},{"x":945,"y":2029,"w":127,"h":198,"ox":0.65382,"oy":0.82991},{"x":1161,"y":2035,"w":142,"h":187,"ox":0.528,"oy":0.8176},{"x":1384,"y":2047,"w":144,"h":163,"ox":0.5,"oy":0.88094},{"x":1607,"y":2039,"w":147,"h":178,"ox":0.4966,"oy":0.83503},{"x":1841,"y":2031,"w":126,"h":195,"ox":0.34099,"oy":0.82233},{"x":2057,"y":2027,"w":142,"h":203,"ox":0.472,"oy":0.83188}],
+"cakecart":[{"x":2274,"y":2034,"w":156,"h":188,"ox":0.5,"oy":0.85909},{"x":2502,"y":2022,"w":148,"h":212,"ox":0.5,"oy":0.83068},{"x":2746,"y":2028,"w":108,"h":200,"ox":0.50296,"oy":0.8362},{"x":2942,"y":2031,"w":164,"h":194,"ox":0.5,"oy":0.82689},{"x":35,"y":2263,"w":155,"h":177,"ox":0.49677,"oy":0.85213},{"x":262,"y":2252,"w":148,"h":200,"ox":0.5,"oy":0.82266},{"x":506,"y":2248,"w":108,"h":207,"ox":0.49704,"oy":0.84445},{"x":702,"y":2249,"w":164,"h":206,"ox":0.5,"oy":0.83537}],
+"hideaway":[{"x":929,"y":2251,"w":158,"h":203,"ox":0.5,"oy":0.82977},{"x":1137,"y":2246,"w":190,"h":212,"ox":0.5,"oy":0.78605},{"x":1383,"y":2259,"w":146,"h":186,"ox":0.51662,"oy":0.7989},{"x":1587,"y":2248,"w":187,"h":209,"ox":0.49733,"oy":0.77834},{"x":1825,"y":2250,"w":158,"h":203,"ox":0.5,"oy":0.8347},{"x":2033,"y":2246,"w":190,"h":212,"ox":0.5,"oy":0.78605},{"x":2279,"y":2259,"w":146,"h":186,"ox":0.48338,"oy":0.7989},{"x":2483,"y":2248,"w":187,"h":208,"ox":0.49733,"oy":0.78209}],
+"pony":[{"x":2702,"y":2266,"w":195,"h":172,"ox":0.53121,"oy":0.89676},{"x":2932,"y":2251,"w":184,"h":202,"ox":0.50773,"oy":0.86995},{"x":62,"y":2470,"w":100,"h":212,"ox":0.51528,"oy":0.86221},{"x":256,"y":2472,"w":160,"h":208,"ox":0.5,"oy":0.85469},{"x":463,"y":2488,"w":195,"h":177,"ox":0.46879,"oy":0.89945},{"x":692,"y":2493,"w":184,"h":166,"ox":0.49227,"oy":0.84143},{"x":958,"y":2497,"w":100,"h":158,"ox":0.48472,"oy":0.81359},{"x":1152,"y":2496,"w":160,"h":160,"ox":0.5,"oy":0.81646}],
+"wardrobe":[{"x":1384,"y":2487,"w":143,"h":177,"ox":0.5035,"oy":0.91829},{"x":1608,"y":2470,"w":144,"h":212,"ox":0.5,"oy":0.85572},{"x":1863,"y":2470,"w":82,"h":212,"ox":0.57762,"oy":0.85439},{"x":2056,"y":2470,"w":144,"h":212,"ox":0.5,"oy":0.85572},{"x":2281,"y":2484,"w":142,"h":184,"ox":0.5,"oy":0.9222},{"x":2504,"y":2470,"w":144,"h":212,"ox":0.5,"oy":0.85572},{"x":2759,"y":2469,"w":82,"h":213,"ox":0.42238,"oy":0.85507},{"x":2952,"y":2470,"w":144,"h":212,"ox":0.5,"oy":0.85572}]}}
+
+;
+// A piece is anchored to its base in floor units. Old home saves and the
+// neighbours' fixed rooms still use the original numbered positions.
+const roomLayout=(()=>{
+ const point=value=>typeof value==='number'?{...tilePoint(value),turn:0}:
+  {x:value.x,y:value.y,turn:value.turn||0}
+ const at=id=>point(state.house.inside[id])
+ const angle=p=>(p.turn||0)*Math.PI/4
+ const floor={left:-6.38,right:6.38,back:-5.02,front:6.57}
+ const onFloor=({x,y})=>x>=floor.left-.18&&x<=floor.right+.18&&y>=floor.back-.24&&y<=floor.front+.27
+ // Dimensions refer to the base, so leaves, arms and bedding can overhang.
+ function shape(id,p){
+  const [width,,depth]=propSizes[id],a=angle(p)
+  const w=width*(id==='rug'?.49:.436),h=depth?depth*.44:1.27
+  const co=Math.cos(a),si=Math.sin(a)
+  return {x:p.x,y:p.y,w,h,co,si,ex:Math.abs(co)*w+Math.abs(si)*h,ey:Math.abs(si)*w+Math.abs(co)*h}
+ }
+ function barrier({object,...p}){
+  if(!propSizes[object][2])return []
+  const {x,y,w,h}=shape(object,p)
+  return [[x-w-.2,x+w+.2,y-h-.23,y+h+.23,angle(p)]]
+ }
+ const door={x:0,y:5.43,w:1.24,h:1.25,co:1,si:0}
+ // Test both local axes of each oriented rectangle. When two pieces just
+ // touch, the shortest separating vector lets them slide alongside each other.
+ function separation(a,b){
+  let size=Infinity,move
+  for(const box of [a,b])for(const [x,y] of [[box.co,box.si],[-box.si,box.co]]){
+   const radius=o=>o.w*Math.abs(x*o.co+y*o.si)+o.h*Math.abs(y*o.co-x*o.si)
+   const d=x*(a.x-b.x)+y*(a.y-b.y),overlap=radius(a)+radius(b)-Math.abs(d)
+   if(overlap<.0001)return null
+   if(overlap<size){
+    size=overlap
+    const k=(d<0?-1:1)*(size+.001)
+    move={x:x*k,y:y*k}
+   }
+  }
+  return move
+ }
+ function constrain(s){
+  s.x=Math.min(floor.right-s.ex,Math.max(floor.left+s.ex,s.x))
+  s.y=Math.min(floor.front-s.ey,Math.max(floor.back+s.ey,s.y))
+ }
+ const position=(s,turn)=>({x:+s.x.toFixed(4),y:+s.y.toFixed(4),turn})
+ function plan(id,want,allowSwap=false){
+  const layout=state.house.inside,seen=id in layout
+  const turn=want.turn??(seen?at(id).turn:0)
+  const s=shape(id,{...want,turn})
+  constrain(s)
+  const start=position(s,turn)
+  const blocks=[door]
+  let other
+  if(id!=='rug')for(const key of Object.keys(layout)){
+   if(key===id||key==='rug')continue
+   const q=at(key)
+   if(allowSwap&&!other&&Math.hypot(s.x-q.x,s.y-q.y)<.46)other=key
+   else blocks.push(shape(key,q))
+  }
+  let swap
+  if(other&&seen){
+   const old=at(id),otherTurn=at(other).turn
+   const target=shape(other,{...old,turn:otherTurn})
+   constrain(target)
+   if(separation(target,s)||blocks.some(b=>separation(target,b)))return {id,point:start,invalid:true}
+   swap=position(target,otherTurn)
+   blocks.push(target)
+  }
+  for(let i=0;i<7;i++){
+   let changed=false
+   for(const b of blocks){
+    const shift=separation(s,b)
+    if(!shift)continue
+    s.x+=shift.x;s.y+=shift.y;constrain(s);changed=true
+   }
+   if(!changed)break
+  }
+  if(blocks.some(b=>separation(s,b))||Math.hypot(s.x-start.x,s.y-start.y)>1.26)
+   return {id,point:start,invalid:true}
+  return {id,point:position(s,turn),other,swap}
+ }
+ return {point,at,angle,shape,barrier,onFloor,plan}
+})()
 
 ;
 // Interior floor positions share the village's 32° camera and actor rig.
@@ -1215,19 +1380,14 @@ const propSizes={
 const roomAssets=['threshold',...Object.keys(propSizes),...Object.values(roomDefs).map(r=>r.art)]
 const tilePoint=i=>({x:(i%4-1.5)*2.68,y:(Math.floor(i/4)-1)*3.14})
 let indoors=null,editing=false,selection=''
-function makeRoom(id){
+function makeRoom(id,guest=''){
  const def=roomDefs[id],hosts=Object.entries(def.hosts).map(([id,i])=>({id,...tilePoint(i)}))
  const layout=id==='house'?state.house.inside:def.layout
- const props=Object.entries(layout).map(([object,i])=>({object,...tilePoint(i)}))
+ const props=Object.entries(layout).map(([object,pos])=>({object,...roomLayout.point(pos)}))
  if(id==='boutique')props.find(p=>p.object==='rug').x=0
- const barriers=props.flatMap(({object,x,y})=>{
-  const [width,,depth]=propSizes[object]
-  if(!depth)return []
-  const half=Math.min(1.22,width*.44+.22)
-  return [[x-half,x+half,y-depth*.5-.13,y+depth*.5+.13]]
- })
- for(const p of hosts)barriers.push([p.x-.81,p.x+.81,p.y-.78,p.y+.78])
- return {id,...def,hosts,props,lit:true,routes:floorRoutes([-5.78,5.78,-4.58,5.65],barriers)}
+ const barriers=props.flatMap(roomLayout.barrier)
+ for(const p of hosts)if(p.id!==guest)barriers.push([p.x-.81,p.x+.81,p.y-.78,p.y+.78])
+ return {id,...def,hosts,props,lit:true,routes:floorRoutes([-5.92,5.92,-4.58,5.94],barriers)}
 }
 function roomToolbar(){
  const ui=$('#roomUI'),targets=$('#tiles')
@@ -1320,7 +1480,7 @@ function lifeAction(act,id){
  case 'remodel':homeBuilder(true);break
  case 'choose':playfield.decorate(true,id===selection?'':id);audio.play('tap');break
  case 'putaway':arrangement.move(selection,null);break
- case 'spot':arrangement.move(selection,+id);break
+ case 'rotatePiece':arrangement.rotate(+id);break
  default:
   if(!boutiqueAction(act,id))buildingAction(act,id)
  }
@@ -1421,8 +1581,8 @@ async function wearDraft(buying){
   button.disabled=false;button.innerHTML=original;savingLook=false
  }
 }
-let furnishingOrigin='',furnishingSlot=null
-function boutiqueAction(act,id,slot=null){
+let furnishingOrigin='',furnishingPlan=null
+function boutiqueAction(act,id,plan=null){
  const h=state.house,d=lookDraft
  switch(act){
  case 'sampleLook':{
@@ -1462,9 +1622,9 @@ function boutiqueAction(act,id,slot=null){
   const [name,price]=furniture[id]
   if(!price||h.owned.includes(id))return true
   if(state.coins<price){flash('Earn '+(price-state.coins)+' more coins to buy this.');return true}
-  furnishingSlot=slot
-  const other=slot==null?null:arrangement.occupant(slot)
-  const details=slot===null?'Drag it from the shelf to arrange your room.':
+  furnishingPlan=plan
+  const other=plan?.other
+  const details=plan===null?'Drag it from the shelf to arrange your room.':
    other?'This puts the '+furniture[other][0].toLowerCase()+' back on your shelf.':'It’ll go right where you dropped it.'
   furnishingOrigin=act==='purchase'?'close':'department:2'
   page('confirmBuy','Buy '+name.toLowerCase()+'?', '<div class="stack center empty itemConfirm">'+img(id)+'<p>'+
@@ -1479,7 +1639,7 @@ function boutiqueAction(act,id,slot=null){
   h.owned.push(id);state.coins-=price;audio.play('buy')
   if(furnishingOrigin==='close'&&editing){
    closePanel()
-   if(furnishingSlot!=null)arrangement.move(id,furnishingSlot)
+   if(furnishingPlan!=null)arrangement.move(id,furnishingPlan)
    else{G.save();playfield.decorate(true,id)}
   }else{G.save();shop(false,false,2);flash(name+' added to your collection!')}
   hud()
@@ -2229,18 +2389,22 @@ const orchard=(()=>{
 const arrangement=(()=>{
  const history=[]
  let drag=null,blockClick=false
- const occupant=slot=>Object.keys(state.house.inside).find(id=>state.house.inside[id]===slot)
+ let pendingTurn=0
+ const currentTurn=id=>id in state.house.inside?roomLayout.at(id).turn:(selection===id?pendingTurn:0)
  function draw(ui,tiles){
   const h=state.house
   const header=btn('undoDecor',icon('RotateCcw',19)+'Undo','undoMove','Undo last move',history.length?'':'disabled')+
    '<span class="grow">'+(h.phase<3?'Room plan':'Decorate')+'</span>'+cost(state.coins)+
    btn('finishDecor',icon('Check',18)+'Done')
-  let caption=selection?'<span>'+furniture[selection][0]+'</span>':'<span>Furniture</span>'
-  if(selection in h.inside)caption+=btn('putaway',icon('Package',17)+'Put away','storePiece')
-  else caption+='<small>'+(selection?'Tap a spot':'Drag or tap to place')+'</small>'
-  const controls=selection?btn('deselect','Cancel','stopChoosing'):
-    btn('shelf:-1',icon('ArrowLeft',19),'pageShelf','Previous furniture')+
-    btn('shelf:1',icon('ArrowRight',19),'pageShelf','More furniture')
+  const placed=selection in h.inside
+  const caption=selection?'<span>'+furniture[selection][0]+'</span>':
+   '<span>Furniture</span><small>Drag freely · Tap to rotate</small>'
+  const controls=selection?
+   btn('rotatePiece:1',icon('RotateCcw',18)+'Rotate','turnPiece','Rotate '+furniture[selection][0]+' clockwise by 45 degrees')+
+   (placed?btn('putaway',icon('Package',17)+'<span>Put away</span>','storePiece','Put away '+furniture[selection][0]):'<small>Tap the floor</small>')+
+   btn('deselect',icon('X',17),'stopChoosing','Clear selection'):
+   btn('shelf:-1',icon('ArrowLeft',19),'pageShelf','Previous furniture')+
+   btn('shelf:1',icon('ArrowRight',19),'pageShelf','More furniture')
   const cards=Object.keys(furniture).filter(id=>id!=='wardrobe'||h.owned.includes(id))
    .sort((a,b)=>Number(h.owned.includes(b))-Number(h.owned.includes(a)))
    .map(id=>{
@@ -2270,60 +2434,73 @@ const arrangement=(()=>{
   }
   sync()
   bar.onscroll=sync
-  tiles.classList.toggle('choosing',!!selection)
-  tiles.setAttribute('aria-label','Floor, four columns and three rows')
-  tiles.innerHTML=Array.from({length:12},(_,i)=>{
-   const id=occupant(i),name=id?furniture[id][0]:''
-   const attrs='data-slot="'+i+'"'+(id?' data-item="'+id+'"':'')
-   if(!selection&&!id)return '<i class="floorPick" '+attrs+'></i>'
-   const label=(selection?'Place '+furniture[selection][0]+(id?', replacing '+name:''):'Move '+name)+', row '+(1+Math.floor(i/4))+', column '+(1+i%4)
-   return btn(selection?'spot:'+i:'choose:'+id,selection?icon(id?'Repeat':'Plus',16):'',
-    'floorPick'+(id===selection?' chosen':''),label,attrs)
-  }).join('')
+  if(selection){
+   const item=bar.querySelector('.chosen')
+   const preview=document.createElement('canvas')
+   preview.width=170;preview.height=124
+   item.querySelector('img').replaceWith(preview)
+   playfield.drawSwatch(preview,selection,currentTurn(selection))
+   item.insertAdjacentHTML('beforeend','<span class="turnAmount">'+(currentTurn(selection)*45)+'°</span>')
+  }
+  tiles.removeAttribute('aria-label')
+  if(!placed&&selection)tiles.innerHTML='<div class="placeTip">'+icon('Hand',17)+'Tap the floor to place '+furniture[selection][0].toLowerCase()+'</div>'
  }
  function scroll(by){
   const bar=$('.furnish')
   bar.scrollBy({left:by*bar.clientWidth*.88,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }
- function finish(){
+ function finish(s=''){
   G.save()
   audio.play('pickup')
-  playfield.decorate(true)
+  playfield.decorate(true,s)
  }
- function move(id,slot){
+ function move(id,plan){
   const h=state.house,layout=h.inside
   if(!editing||!h.owned.includes(id))return
-  if(slot!==null&&(!Number.isInteger(slot)||slot<0||slot>=12))return
-  if((layout[id]??null)===slot)return playfield.decorate(true)
+  if(plan===null&&!(id in layout))return
+  if(plan?.invalid)return flash('A little more space here, please!')
+  if(plan&&plan.id!==id)return
+  if(plan&&id in layout){
+   const prev=roomLayout.at(id)
+   if(prev.turn===plan.point.turn&&Math.hypot(prev.x-plan.point.x,prev.y-plan.point.y)<.0005)return
+  }
   history.push({...layout})
-  if(history.length>30)history.shift()
-  if(slot===null)delete layout[id]
+  if(history.length>40)history.shift()
+  if(!plan)delete layout[id]
   else{
-   const other=occupant(slot)
-   if(other){
-    if(id in layout)layout[other]=layout[id]
-    else delete layout[other]
+   if(plan.other){
+    if(plan.swap)layout[plan.other]=plan.swap
+    else delete layout[plan.other]
    }
-   layout[id]=slot
+   layout[id]=plan.point
   }
-  finish()
-  if(slot!==null&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const tile=$('#tiles').children[slot]
-   tile.classList.add('landed')
-   tile.addEventListener('animationend',()=>tile.classList.remove('landed'),{once:true})
-  }
+  finish(plan?id:'')
  }
  function undo(){
   if(!editing||!history.length)return
   state.house.inside=history.pop()
-  finish()
+  finish(selection in state.house.inside?selection:'')
+ }
+ function rotate(step=1){
+  if(!editing||!selection||drag)return
+  const turn=(currentTurn(selection)+step+8)%8
+  if(selection in state.house.inside)move(selection,roomLayout.plan(selection,{...roomLayout.at(selection),turn}))
+  else{
+   pendingTurn=turn
+   audio.play('tap')
+   playfield.decorate(true,selection)
+  }
+ }
+ function tap(hit,x,y){
+  if(selection&&roomLayout.onFloor({x,y})&&(!hit||hit==='rug'&&selection!=='rug'||selection==='rug'&&hit!=='rug')){
+   move(selection,roomLayout.plan(selection,{x,y,turn:currentTurn(selection)}))
+  }else if(hit&&hit===selection)rotate()
+  else playfield.decorate(true,hit||'')
  }
  function start(e){
   if(!e.isPrimary||e.button!==0||drag)return
   blockClick=false
   if(!editing)return
-  // Capture a deliberate touch on a toolbar or purchase control as well.
-  // The browser can delay or omit the synthetic click after a fast swipe.
   if(e.pointerType==='touch'){
    const button=e.target.closest('#roomUI button:not([data-furniture]),#modal .foot button,#modal .cap button')
    if(button&&!button.disabled&&(!modal.open||view==='confirmBuy')){
@@ -2333,20 +2510,13 @@ const arrangement=(()=>{
    }
   }
   if(modal.open)return
-  const owner=e.target.closest('[data-furniture],.floorPick,#world')
+  const owner=e.target.closest('[data-furniture],#world')
   if(!owner)return
-  const card=owner.dataset.furniture
-  // A tall piece can extend above its footprint into the previous row.
-  const painted=!card&&playfield.objectAt(e)
-  const floor=owner.dataset.item
-  let id=card||floor||painted
-  if(painted&&floor&&painted!==floor){
-   const rect=owner.getBoundingClientRect()
-   if(e.clientY>rect.top+rect.height*.63)id=painted
-  }
-  if(!id&&!owner.dataset.do)return
-  const bar=$('.furnish')
-  drag={owner,pointer:e.pointerId,id,card,x:e.clientX,y:e.clientY,bar,left:bar.scrollLeft}
+  const card=owner.dataset.furniture,id=card||playfield.objectAt(e)
+  const bar=$('.furnish'),grab=playfield.ground(e)
+  const p=id&&!card?roomLayout.at(id):grab
+  drag={owner,pointer:e.pointerId,id,card,x:e.clientX,y:e.clientY,bar,left:bar.scrollLeft,
+   offsetX:p.x-grab.x,offsetY:p.y-grab.y}
   owner.setPointerCapture(e.pointerId)
  }
  function update(e){
@@ -2370,27 +2540,22 @@ const arrangement=(()=>{
    ghost.hidden=false
    document.body.classList.add('carrying')
    d.owner.classList.add('lifting')
-   d.tiles=[...$('#tiles').children].map(el=>({el,rect:el.getBoundingClientRect()}))
    d.placed=d.id in state.house.inside
    if(d.placed&&!d.card)$('.shelfReturn').replaceChildren(ghost.firstChild.cloneNode(),document.createTextNode('Drop to put away'))
    d.price=state.house.owned.includes(d.id)?0:furniture[d.id][1]
   }
   const contains=rect=>x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom
-  let tile=d.tiles.find(o=>contains(o.rect))?.el
-  if(!tile){
-   const item=playfield.objectAt(e)
-   if(item)tile=d.tiles[state.house.inside[item]]?.el
-  }
-  if(d.tile!==tile){
-   d.tile?.classList.remove('dropHere')
-   tile?.classList.add('dropHere')
-   d.tile=tile
-  }
+  const p=playfield.ground(e)
+  const target={x:p.x+d.offsetX,y:p.y+d.offsetY,turn:currentTurn(d.id)}
+  const onFloor=roomLayout.onFloor(target)&&y<tray.getBoundingClientRect().top
+  d.plan=onFloor?roomLayout.plan(d.id,target,true):null
   d.store=!d.card&&d.placed&&contains(tray.getBoundingClientRect())
   tray.classList.toggle('returning',d.store)
-  const other=tile?.dataset.item
-  const label=!tile?'':d.price?'Buy for '+d.price+' coins':
-    other&&other!==d.id?(d.placed?'Swap with ':'Store ')+furniture[other][0]:furniture[d.id][0]
+  ghost.classList.toggle('overFloor',onFloor)
+  const {other,swap,invalid}=d.plan||{}
+  const label=!onFloor?'':invalid?'Make some space':d.price?'Buy for '+d.price+' coins':
+   other?(swap?'Swap with ':'Store ')+furniture[other][0]:furniture[d.id][0]
+  ghost.classList.toggle('blocked',!!invalid)
   if(ghost.lastChild.textContent!==label){
    ghost.lastChild.textContent=label
    d.half=ghost.lastChild.offsetWidth/2+6
@@ -2404,7 +2569,6 @@ const arrangement=(()=>{
   drag=null
   if(d.owner.hasPointerCapture(d.pointer))d.owner.releasePointerCapture(d.pointer)
   d.owner.classList.remove('lifting')
-  d.tile?.classList.remove('dropHere')
   document.body.classList.remove('carrying')
   $('#decorTray')?.classList.remove('returning')
   const ghost=$('#carry')
@@ -2414,20 +2578,24 @@ const arrangement=(()=>{
   if(!drag||drag.pointer!==e.pointerId)return
   update(e)
   if(!drag)return
-  const {id,mode,store,tile,price,owner,control}=drag
+  const {id,mode,store,plan,price,owner,control}=drag
   cancel()
   // Resolve taps on release and consume any synthetic click for this pointer.
   if(!mode&&e.pointerType==='touch'&&editing&&(!modal.open||control)){
    blockClick=true
-   actions(owner.dataset.do||'choose:'+id)
+   if(owner.dataset.do)actions(owner.dataset.do)
+   else{
+    const {x,y}=playfield.ground(e)
+    tap(id,x,y)
+   }
    return
   }
   if(mode!=='move'||modal.open||!editing)return
   if(store)return move(id,null)
-  if(!tile)return
-  const slot=Number(tile.dataset.slot)
-  if(price)boutiqueAction('purchase',id,slot)
-  else move(id,slot)
+  if(!plan)return
+  if(plan.invalid)return flash('Try a little more space around it.')
+  if(price)boutiqueAction('purchase',id,plan)
+  else move(id,plan)
  }
  document.addEventListener('pointerdown',start,true)
  document.addEventListener('pointermove',update,true)
@@ -2444,8 +2612,406 @@ const arrangement=(()=>{
   if(!editing||modal.open)return
   if(e.key==='Escape'&&drag){e.preventDefault();e.stopImmediatePropagation();cancel()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();cancel();undo()}
+  else if(selection&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   const key=e.key.toLowerCase(),steps={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}
+   if(key==='r'){e.preventDefault();rotate(e.shiftKey?-1:1)}
+   else if(key==='delete'||key==='backspace'){e.preventDefault();move(selection,null)}
+   else if(Object.hasOwn(steps,key)||key==='enter'&&document.activeElement===document.body){
+    e.preventDefault()
+    const [dx,dy]=steps[key]||[0,0],d=e.shiftKey?.04:.18
+    const p=selection in state.house.inside?roomLayout.at(selection):{x:0,y:0}
+    move(selection,roomLayout.plan(selection,{x:p.x+dx*d,y:p.y+dy*d,turn:currentTurn(selection)}))
+   }
+  }
  },true)
- return {draw,scroll,move,occupant,undo,cancel,reset(){history.length=0},get moving(){return drag?.mode==='move'?drag.id:null}}
+ return {draw,scroll,move,tap,rotate,undo,cancel,reset(){history.length=0},
+  select(id){if(id!==selection)pendingTurn=0},
+  get preview(){return drag?.plan},get moving(){return drag?.mode==='move'?drag.id:null}}
+})()
+
+;
+// Hangouts and keepsakes belong to one friend in one player's save.
+// A check-in saves a choice number, never a journal entry or task text.
+const pals=(()=>{
+const outings={
+ mallow:{
+  label:'Knit together',
+  ask:'I’m making us matching mittens. Could we stitch something tiny inside each cuff? Just for us.',
+  choices:[
+   ['A pair of little hearts','Oh… yours leans left and mine leans right. Look what happens when we hold hands.','I turned up my cuff at the market and saw our little hearts. I felt brave enough to say hello first.','Two leaning hearts'],
+   ['A very silly face','One eye up here, one down there… oh dear. I’ve laughed so hard I’ve dropped a stitch.','I wore our silly mittens to knitting club. I had to keep my hooves under the table the whole time.','Goofy mitten face']
+  ],
+  welcome:'I saved you the soft chair@. How are you feeling today?',
+  moods:[
+   'Oh! You picked me to tell? I’m going to remember that bit for a long time.',
+   'Here, I’ve warmed a quilt by the stove. Tuck your toes under this end. I’ll get the light.',
+   'Sometimes I come out here hoping you’ll find me. I’m glad we found each other today.'
+  ]
+ },
+ miso:{
+  label:'Build a pillow fort',
+  ask:'I’ve smuggled six cushions out of the parlor. You and I could disappear for hours. What’s our fort missing?',
+  choices:[
+   ['A skylight for stargazing','Scoot over. See those three stars in a row? I call them Breakfast, Lunch and Dinner. You can name the moon.','Dinner came out early last night. I watched from our fort and wondered what you’d call the moon.','Three dinner stars'],
+   ['A secret knock','Tap, tap, scratch. Excellent. Now you can visit without the indignity of waking me up to ask.','I heard our secret knock in the rain. I got up to let you in. Yes, I got UP.','A secret knock']
+  ],
+  welcome:'There you are@. I’ve been saving this patch of sun. How’s your day going?',
+  moods:[
+   'That rumbling is me purring. You may tell exactly one person how pleased I am for you.',
+   'My nap schedule has an opening. From now until we feel like getting up.',
+   'I shall sit on your foot. That way, even with your eyes closed, you’ll know I’m here.'
+  ]
+ },
+ sprig:{
+  label:'Make paper planes',
+  ask:'Co-pilot! I drew us in the cockpit of this paper plane. What should we write on the wings?',
+  choices:[
+   ['Brave even when wobbly','That’s me on takeoff! Ready? Three, two… whoa! It wobbles just like I do. Look how far it got!','I said “brave even when wobbly” before my first solo flight. Felt like you were up there with me.','Wobbly wings'],
+   ['Save me a window seat','I’ll cut you a window with my claw. Oops. That’s a sunroof. We fly fancy now!','I saw a cloud through the sunroof of our plane. For one whole second it looked like you waving!','Paper sunroof']
+  ],
+  welcome:'How’s the weather inside your head today@?',
+  moods:[
+   'THAT’S MY CO-PILOT! Did you see my tail? It made a whole loop on its own!',
+   'Permission to land wherever looks soft. I’ll stand guard over the snacks.',
+   'Can I fold my wing around you? It’s warm under there. I’ve been saving you the good side.'
+  ]
+ },
+ pip:{
+  label:'Share a tea break',
+  ask:'I turned the sign to CLOSED a little early. Two cups, one last cinnamon bun. How shall we split it?',
+  choices:[
+   ['You get the gooey middle','You remembered my favorite bit. Just a moment. I seem to need another napkin.','I asked the baker for a bun with two middles. She knew right away who I wanted to share it with.','Cinnamon swirl'],
+   ['Unroll it from both ends','We’ve met in the middle! Oh, goodness. You’ve got icing on your nose. Have I got some too?','I found a streak of icing on my ledger after our tea. First smudge I’ve ever wanted to keep.','Icing fingerprint']
+  ],
+  welcome:'I was hoping you’d stop by@. How are things on your side of the counter?',
+  moods:[
+   'I keep a list of good things that happen to my friends. Yours gets the whole page today.',
+   'I’ll hang up the little bell so nobody interrupts us. How about a quiet tea break?',
+   'Here, pull up the other stool. It’s yours for as long as you like. I’ve cleared my afternoon.'
+  ]
+ },
+ biscuit:{
+  label:'Play shadow games',
+  ask:'Look! Our shadows are holding hands! What else can we make them do?',
+  choices:[
+   ['Make a two-headed beast','RAAAH! You’re the tall head. I’m the hungry head. Do you think we both get a snack?','I tried our monster all by myself. Only one head! Quick, stand right here!','Two-headed monster'],
+   ['Dance like jelly','Wibble wobble, wibble… oops! My shadow fell over. Oh. Me too!','I showed Mallow our jelly dance. Her wool kept dancing after she stopped!','Jelly dance']
+  ],
+  welcome:'Can I sit by you@? How’s your heart today?',
+  moods:[
+   'YOU did a happy! Now I’ve got one too! Is that how they spread?',
+   'You can have my teddy for a little sleep. He knows all the best dreams.',
+   'Here’s my hoof. You can hold it. I’ve got three more for standing!'
+  ]
+ },
+ poppy:{
+  label:'Make flower crowns',
+  ask:'A private coronation for two! Which flowers shall we weave into our crowns, darling?',
+  choices:[
+   ['Daisies with long stems','A twist here, a bow there… oh, we’ve woven our crowns together! We’ll have to bow at the same time.','I tried to bow alone today. No joy. Ever since our daisy coronation I keep leaning toward you.','Tangled daisies'],
+   ['Tiny blue forget-me-nots','Blue suits you beautifully. Will you tuck one behind my ear? The left one. It’s terribly shy.','I pressed a blue blossom from our coronation in my script. It’s right beside my favorite line, “Stay.”','Pressed blue blossom']
+  ],
+  welcome:'My favorite face in the front row! How’s life treating you@?',
+  moods:[
+   'I knew that sparkle meant something! A standing ovation, darling. Even the tulips are on tiptoe.',
+   'Let’s slip out the stage door. I know a shady spot where the roses smell like warm jam.',
+   'Come sit with me backstage. I can take off my glitter and you can tell me as much or as little as you like.'
+  ]
+ },
+ mochi:{
+  label:'Write a secret tale',
+  ask:'I’ve left the last line of our story blank. Two friends find a door at the bottom of the sea. Then what?',
+  choices:[
+   ['They knock. It purrs.','Of course. The whole ocean is a sleeping cat. That explains the tides. I’m putting your name first.','I put my ear to a shell after we wrote that ending. A very deep purr. I think we were onto something.','Purring seashell'],
+   ['They find their way home','There’s a lamp in the window. Two damp coats by the fire. I like how you know when the adventure’s over.','I drew the house from our last page. I caught myself drawing your coat next to mine.','A window left aglow']
+  ],
+  welcome:'I’m between chapters. How’s yours going@?',
+  moods:[
+   'I love a good twist. Especially when it happens to somebody I’m rooting for.',
+   'Let’s put a bookmark here. The rest of the story can wait.',
+   'I’ll read beside you. If you want to talk, I’ll listen. I’ve already read this page three times.'
+  ]
+ },
+ fern:{
+  label:'Watch fireflies',
+  ask:'Two fireflies keep blinking together. I’ve drawn them in my field journal. What do you think they’re saying?',
+  choices:[
+   ['“I’m here.” “Me too.”','I was going to write “signal interval, four seconds.” I like your translation better. Can you sign beside it?','I saw a single blink last night and whispered “me too.” Your translation has really stuck with me.','Two little lights'],
+   ['“Last one home is a slug!”','Oh! They’re off! The slug has a considerable head start. It appears to live here.','I checked our finish line at dawn. The slug won. I drew it a medal in the margin beside your name.','A medal for a slug']
+  ],
+  welcome:'Let’s rest here. What kind of day are you having@?',
+  moods:[
+   'Observation of the day. Hearing your good news made the tip of my tail wiggle. I didn’t know it could do that!',
+   'Even my daisies fold up for the evening. Let’s find a nice mossy place to rest.',
+   'I brought a magnifying glass. We can lie here together and watch a whole little world go by.'
+  ]
+ },
+ sunny:{
+  label:'Invent a team cheer',
+  ask:'Champ, every great duo needs a victory cheer. You start it and I’ll bring us home!',
+  choices:[
+   ['Two wings, four feet…','…ONE UNBEATABLE TEAM! Wait, do my feet count twice if I paddle really fast?','I heard “two wings, four feet” in my head on the last lap. You got me all the way to the dock!','Our team cheer'],
+   ['Whisper “quack”','…quack. Did we just invent the world’s tiniest cheer? I can hear us both trying not to laugh!','I tried our tiny quack at practice. The whole pond went quiet. Then a frog whispered back.','A whispered quack']
+  ],
+  welcome:'There’s my teammate! How’s it going out there@?',
+  moods:[
+   'YES! Bring it in for a high wing! I’ve been hoping for good news for you.',
+   'I’m calling a timeout. We can dangle our feet off the dock and let the fish do laps for a change.',
+   'I’ll turn off my commentator voice. Just us two on the dock, okay? I’ve got time.'
+  ]
+ },
+ hazel:{
+  label:'Carve a keepsake',
+  ask:'This piece of driftwood fits right in my palm. Let’s carve a little reminder of our time here. What do you see in it?',
+  choices:[
+   ['Two boats side by side','Good eye. That grain makes a fine wave. You take the first boat, I’ll take the one beside it.','I traced our little boats with my thumb while the kettle boiled. I’m glad we ended up in the same cove.','Driftwood boats'],
+   ['A heart with a knot in it','I’ll sand the edges. Leave the knot just as it is. See those rings? That’s where a branch grew.','I found a knot in a floorboard today. Took me straight back to carving that heart with you.','Knotted wooden heart']
+  ],
+  welcome:'Kettle’s on. How are you holding up@?',
+  moods:[
+   'Well now. That’s the best thing I’ve heard all day. Let’s break out the good biscuits.',
+   'Set that load down a minute. I’ll pour. You can sit there and watch the steam curl up.',
+   'I was going to mend the fence. It’s leaned that way for years. It’ll keep. Come sit with me.'
+  ]
+ }
+}
+ // What they share over time, from small anecdotes to confidences.
+ const voices={
+  mallow:{
+   hug:'Come here. Is it all right if we stay like this until the kettle whistles? I haven’t put it on yet.',
+   today:'I dropped a stitch on the way into town. Biscuit walked behind me looking for it all morning.',
+   secret:'I practice inviting you over while I knit. Sometimes I get nervous and ask the ball of wool instead.',
+   close:'There’s a chair by my window that I think of as yours. I catch myself setting out two cups, even on quiet days.',
+   best:'Remember how hard it was for me to say hello? Now I save up little things to tell you all day.'
+  },
+  miso:{
+   hug:'That rumble? Obviously a very small thunderstorm. Keep your ear right there.',
+   today:'I hid in a basket of clean towels and woke up at Hazel’s. Decent room service. Long commute.',
+   secret:'I wake up before you get here. I close my eyes again because I like how quietly you say my name.',
+   close:'You’ve earned the warm side of the pillow. If anyone asks, I lost a bet.',
+   best:'I made a list of my favorite places. Every single one had you in it. A striking coincidence.'
+  },
+  sprig:{
+   hug:'Wings out, wings in. See? Perfect fit. I’ve been practicing that landing.',
+   today:'I flew a whole lap without looking down! Then I had to go back because I’d missed the view.',
+   secret:'Sometimes I go up just to sit on the roof. It’s the only place nobody asks me to do a trick.',
+   close:'I could spot you from a mile up. You always wave twice. I do the little wing wobble just for you.',
+   best:'I think I know what home looks like from way up there. It’s the two of us, walking back together.'
+  },
+  pip:{
+   hug:'One moment while I set down this crate. There. I can give you the whole hug now.',
+   today:'I put out a saucer for a thirsty bee. I seem to be running a tiny café now.',
+   secret:'I like closing up with you here. The shop sounds awfully big once the last customer leaves.',
+   close:'I used to count coins when I was nervous. Now I think about our walks to the bridge.',
+   best:'My best day at the shop? We barely sold a thing. You stayed till closing and helped me name all the pumpkins.'
+  },
+  biscuit:{
+   hug:'SQUEEZE! Wait. My scarf got a hug too. Again?',
+   today:'I tried to hop over my shadow. It knows every time I’m gonna jump!',
+   secret:'Sometimes I do a little wobble so you’ll wait for me. You always do.',
+   close:'When I get big I’ll walk in front. Then I’ll turn round every two steps to see your face.',
+   best:'I found a pebble for my best big friend. That’s you! I kept it warm the whole way here.'
+  },
+  poppy:{
+   hug:'Oh, darling, of course. Mind the petals. Oh well, you look lovely in pink.',
+   today:'Somebody asked for a bouquet the exact color of a sigh. I used sweet peas. They cried.',
+   secret:'I once forgot my lines and waved at you instead. The audience loved it. I kept it in the show.',
+   close:'You’re the first face I look for when the curtain goes up. And the one I want to see when it comes down.',
+   best:'If someone made a play about us, I’d want the quiet bits in it too. Especially the quiet bits.'
+  },
+  mochi:{
+   hug:'You can tuck your chin right here. I’ll save our place in the book.',
+   today:'I finally solved a very tricky mystery. My missing pencil was behind my other ear.',
+   secret:'I’ve written a whole chapter where two friends do the dishes together. It might be my favorite one.',
+   close:'I wrote our names on the dedication page this morning. I sat there smiling for a very long time.',
+   best:'There’s a line in my book about a friend who makes it safe to be quiet. I think you know who I mean.'
+  },
+  fern:{
+   hug:'Let me tilt my horns safely out of the way. There. Oh, your heartbeat slowed down. Mine did too.',
+   today:'A beetle rode all the way home on my notebook. I took it back. Quite a walk for one of us.',
+   secret:'My field notes have a little star beside the things I want to show you. Today I ran out of room for stars.',
+   close:'I used to come here to count birds. Now I come to hear what you call them.',
+   best:'I checked my field books. The first day we met is the only one where I forgot to write down the weather.'
+  },
+  sunny:{
+   hug:'And here comes the big wing wrap! Oof. You win. I needed one of those too.',
+   today:'A tadpole beat me around the pond today. I may have slowed down. You should’ve seen its face!',
+   secret:'I get butterflies before a race too. Once I see you on the bank, they all fly in the same direction.',
+   close:'Even if I came in last, I’d still sprint to the finish. That’s where you’d be.',
+   best:'My favorite team has two people on it. We’re undefeated in the very important sport of cheering each other on.'
+  },
+  hazel:{
+   hug:'Let me shake the sawdust off first. There we go. Take your time.',
+   today:'I fixed a wobbly table for Pip. Turned out he’d been balancing it on a peach pit.',
+   secret:'My first roof leaked. I put the bucket where I could hear it and fell asleep to the sound.',
+   close:'There’s a mark on my workbench where your elbow goes. I sand around it.',
+   best:'I keep the door unlatched when you’re due round. You can come straight through to the kitchen.'
+  }
+ }
+ const levels=[[0,'Neighbor'],[1,'New friends'],[3,'Friends'],[6,'Close friends'],[12,'Best friends']]
+ const feelings=['Good news!','I’m worn out','I need company']
+ const prompts={
+  mallow:['I put a gold stitch in my scarf for your good news. How’s today going?', 'You were worn out last time. I put a fresh quilt on your chair. How are you feeling?', 'I liked sitting together last time. Want to share the soft chair again? How’s today?'],
+  miso:['I purred for an entire minute over your good news. How are things today?', 'Did you get that nap you needed? My afternoon is still wide open. How’s yours?', 'I saved you half the windowsill again. A very generous half. How are you doing?'],
+  sprig:['Still flying high from your good news, co-pilot? How’s the sky today?', 'You were running low on fuel last time. How’s the engine feeling today?', 'I kept the seat beside me free in case you wanted company again. How’s today?'],
+  pip:['I found your good news in my ledger. It still makes me smile. How are you?', 'Did you get some rest after that long day? I’ve set a cup aside for you.', 'There’s that second stool, right where we left it. How are you doing today?'],
+  biscuit:['Did the happy stay? Mine hid in my tail. How do you feel now?', 'Did you have a nice big sleep? Teddy wants to know how you feel today!', 'I brought all four hooves in case you want to hold one again! How’s your heart?'],
+  poppy:['I’m still applauding your news, darling. How’s the next act going?', 'Did you get a good rest, darling? I’ve found us a shady spot. How’s your day?', 'I kept a seat beside me again, darling. How are things in your corner of the world?'],
+  mochi:['I keep thinking about your good news. How’s the next chapter going?', 'You sounded so tired last time. Is today a little easier?', 'I saved our place in the book in case you wanted company again. How are you?'],
+  fern:['My tail still wiggles when I remember your good news. Any new observations today?', 'You were tired when we last talked. I found an even softer patch of moss. How are you?', 'I brought the magnifying glass again. How’s my field partner feeling today?'],
+  sunny:['I’ve been practicing my high wing since you told me your news. How’s today going?', 'Last time we called a timeout. How’s your energy today, champ?', 'Two seats on the dock, just like last time. How are you doing today, teammate?'],
+  hazel:['I’ve still got a couple of those celebration biscuits. How’s today treating you?', 'You looked ready for a rest last time. Did you get one? How are things?', 'The fence can wait again if you’d like company. How are you holding up?']
+ }
+ const record=id=>state.conversations?.[id]?.bond
+ const bond=id=>state.conversations[id].bond??={}
+ const tier=id=>levels.filter(([min])=>(state.friendship[id]||0)>=min).at(-1)[1]
+ const name=id=>record(id)?.nickname||state.name||''
+ const walking=id=>playfield.walkingWith()===id
+ const status=id=>walking(id)?'Walking together':tier(id)
+ let backTopic='',personalTopic=''
+ function followUp(id){
+  const saved=record(id)
+  if(!saved)return ''
+  if(saved.checkIn&&saved.checkIn.date!==state.date&&!saved.checkIn.asked){
+   saved.checkIn.asked=true
+   return 'checkIn'+saved.checkIn.choice
+  }
+  if(saved.pending!=null){
+   const n=saved.pending
+   delete saved.pending
+   return 'remember'+n
+  }
+  return ''
+ }
+ function badge(personal){
+  return personal
+   ?btn('palBook',icon('BookOpen',17)+'Our story','palBadge bookBadge')
+   :btn('palHang',icon('Heart',16,true)+'Hang out','palBadge')
+ }
+ function reply(action,label,symbol){
+  return btn('pal'+action,icon(symbol,17)+'<span>'+esc(label)+'</span>','reply')
+ }
+ const choices=items=>'<div class="replies togetherReplies">'+items.join('')+'</div>'
+ const moodChoices=()=>choices([...feelings.map((f,i)=>reply('Mood:'+i,f,['Sun','Moon','Heart'][i])),reply('Day','How are you?','MessageCircleMore')])
+ function scene(id,topic){
+  const entry=outings[id],voice=voices[id],saved=record(id)
+  const n=Number(topic.slice(-1))
+  const chat=reply('Day','How are you?','MessageCircleMore')
+  const hug=reply('Hug','Can I get a hug?','Heart')
+  const check=reply('Hang','How I’m feeling','Smile')
+  const said=label=>icon('MessageCircleMore',15)+esc(label)
+  let line='',detail='',answers=''
+  if(topic.startsWith('checkIn')){
+   line=prompts[id][n]
+   detail=icon('Heart',15,true)+villagers[id].name+' remembered'
+   answers=moodChoices()
+  }else if(topic.startsWith('remember')){
+   const item=entry.choices[n]
+   line=item[2]
+   detail=icon('BookOpen',15)+esc(item[3])
+   answers=choices([reply('Again','Let’s do it again','Repeat'),chat])
+  }else if(topic==='palHang'){
+   line=entry.welcome.replace('@',()=>name(id)?', '+name(id):'')
+   answers=moodChoices()
+  }else if(topic.startsWith('palMood')){
+   line=entry.moods[n];detail=said(feelings[n])
+   answers=choices([hug,chat])
+  }else if(topic==='palDay'){
+   const unlocked=state.friendship[id]>=12?4:state.friendship[id]>=6?3:state.friendship[id]>=3?2:1
+   const i=(saved?.stories||0)-1
+   line=voice[['today','secret','close','best'][Math.max(0,i)%unlocked]]
+   detail=said('How are you?')
+   answers=choices([hug,check])
+  }else if(topic==='palHug'){
+   line=voice.hug
+   detail=icon('Heart',15,true)+'A hug from '+villagers[id].name
+   answers=choices([chat,check])
+  }else if(topic==='palOut'){
+   line=entry.ask
+   detail=icon(villagers[id].symbol,15)+esc(entry.label)
+   answers=choices(entry.choices.map(([text],i)=>reply('Pick:'+i,text,'MessageCircleMore')))
+  }else if(topic.startsWith('palDone')){
+   const item=entry.choices[n]
+   line=item[1]
+   detail=icon('BookOpen',15)+esc(item[3])+(topic.startsWith('palDoneHeart')?' · +1 heart':'')
+   answers=choices([hug,chat])
+  }
+  return {line,detail,answers}
+ }
+ function controls(id,topic){
+  const finish=topic==='palOut'||topic.startsWith('palDone')
+  let footer=finish?btn('palHang',icon('Smile',18)+'Catch up','action light'):
+   btn('palOut',icon(villagers[id].symbol,18)+esc(outings[id].label),'action light')
+  if(id!=='biscuit')footer+=btn('palWalk',icon('Footprints',18)+(walking(id)?'End walk':'Walk together'))
+  else footer+=btn('palBack','Back to chat')
+  return footer
+ }
+ function album(id){
+  const v=villagers[id],saved=record(id),entry=outings[id],points=state.friendship[id]||0
+  const next=levels.find(([min])=>min>points)
+  const progress=next?next[0]-points:0
+  const summary=progress?progress+' more '+(progress===1?'heart':'hearts')+' to '+next[1]:'You’re best friends!'
+  const pieces=entry.choices.map((item,n)=>{
+   const got=saved?.keepsakes?.[n]
+   if(!got)return ''
+   const date=new Date(got+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})
+   return '<article class="palMemory"><h3>'+icon(v.symbol,18)+esc(item[3])+'<time>'+esc(date)+'</time></h3><p>“'+esc(item[2])+'”</p></article>'
+  }).join('')
+  const score='<div class="row">'+portrait(id)+'<div class="grow"><h3>'+v.name+' · '+tier(id)+'</h3><p class="sub">'+summary+'</p></div>'+heart(points)+'</div>'
+  const form='<form id="palName"><label>What should '+v.name+' call you?<input maxlength="16" autocomplete="off" id="palInput" value="'+esc(saved?.nickname||'')+'" placeholder="'+esc(state.name||'A nickname just for us')+'"></label></form>'
+  const intro='<h3 class="palMementos">Keepsakes</h3>'
+  const fallback='<p class="sub">Choose “'+esc(entry.label)+'” when you hang out to save a memory together.</p>'
+  page('album',icon('BookOpen',23)+'Our story','<section class="palAlbum stack" style="--tint:'+v.color+';--accent:'+v.accent+'">'+score+form+intro+(pieces||fallback)+'</section>',
+    btn('palRead','Go back','action light')+'<button form="palName" class="action">Save name</button>','palRead')
+  $('#palName').onsubmit=e=>{
+   e.preventDefault()
+   if(view!=='album'||id!==lastFriend)return
+   const nick=$('#palInput').value.trim()
+   if(nick)bond(id).nickname=nick
+   else delete bond(id).nickname
+   G.save()
+   chatPage('palHang')
+  }
+ }
+ function act(action,n){
+  const id=lastFriend
+  if(!Object.hasOwn(outings,id))return
+  if(action==='palRead'&&view==='album')return chatPage(personalTopic)
+  if(view!=='talk')return
+  const personal=currentTopic.startsWith('pal')
+  if(!personal)backTopic=currentTopic.startsWith('checkIn')?'small0':currentTopic
+  if(action==='palBook'){personalTopic=currentTopic;return album(id)}
+  if(action==='palBack')return chatPage(backTopic)
+  if(action==='palWalk'&&id!=='biscuit'){
+   closePanel()
+   return playfield.walkWith(walking(id)?'':id)
+  }
+  if(action==='palMood'&&['0','1','2'].includes(n)){
+   G.checkDay()
+   bond(id).checkIn={date:state.date,choice:+n}
+   G.save()
+   return chatPage('palMood'+n)
+  }
+  if(action==='palDay'){
+   const saved=bond(id)
+   saved.stories=(saved.stories||0)+1
+   G.save()
+  }
+  if(action==='palPick'&&currentTopic==='palOut'&&['0','1'].includes(n)){
+   G.checkDay()
+   const saved=bond(id),earned=saved.lastOuting!==state.date
+   saved.lastOuting=state.date
+   saved.keepsakes??={}
+   saved.keepsakes[n]??=state.date
+   saved.pending=+n
+   if(earned)state.friendship[id]=(state.friendship[id]||0)+1
+   G.save()
+   return chatPage((earned?'palDoneHeart':'palDone')+n)
+  }
+  if(action==='palAgain')return chatPage('palOut')
+  if(['palOut','palHang','palHug','palDay'].includes(action))chatPage(action)
+ }
+ return {followUp,badge,status,scene,controls,act,name}
 })()
 
 ;
@@ -2645,10 +3211,10 @@ function shop(bag=false,keep=false,section=0){
  })
 }
 function friends(){
- let body='<div class="stack"><p class="sub">Say hello each day to earn a friendship heart.</p>'
+ let body='<div class="stack"><p class="sub">Say hello for a daily heart. Choose Hang out to take a walk or make a keepsake together.</p>'
  for(let [id,v] of Object.entries(villagers)){
   if(id==='biscuit'&&!state.biscuit){body+='<div class="tile row">'+portrait(id)+'<p class="sub">Claim your first daily gift to meet Biscuit, the baby alpaca.</p></div>';continue}
-  body+=btn('talk:'+id,portrait(id)+'<span class="grow"><b>'+v.name+'</b><span class="interest" style="color:'+v.accent+'">'+v.role+'</span><span class="meta">'+v.kind+' · '+(Object.keys(villagers).indexOf(id)>=5?'Blossom Lane':id==='biscuit'?'Companion':'Square')+'</span></span>'+heart(state.friendship[id])+icon('ChevronRight',16),'row friend','Talk to '+v.name)
+  body+=btn('talk:'+id,portrait(id)+'<span class="grow"><b>'+v.name+'</b><span class="interest" style="color:'+v.accent+'">'+v.role+'</span><span class="meta">'+pals.status(id)+' · '+(Object.keys(villagers).indexOf(id)>=5?'Blossom Lane':id==='biscuit'?'Companion':'Square')+'</span></span>'+heart(state.friendship[id])+icon('ChevronRight',16),'row friend','Talk to '+v.name)
  }
  page('friends',img('friends')+'Friends',body+'</div>')
 }
@@ -2662,11 +3228,11 @@ function talk(id,more=false){
  refreshHomeBadge()
  state.conversations??={}
  const notes=state.conversations[id]??={next:0,answers:{}}
- let moment
- if(!more&&notes.pending!=null){
+ let moment=more?'':pals.followUp(id)
+ if(!moment&&!more&&notes.pending!=null){
   moment='memory'+notes.pending
   delete notes.pending
- }else{
+ }else if(!moment){
   // Keep unfinished stories available but put new dialogue before a rerun.
   const rotation=['story0','story1','small0','small1','tasks','small2','memory0','memory1']
   for(let i=0;i<rotation.length;i++){
@@ -2696,7 +3262,11 @@ function chatPage(moment,first=false){
  const i=Number(moment.slice(-1)),story=v.scenes[i]
  const option=story?.choices[notes.answers[i]]
  let line='',detail='',answers=''
- if(moment==='tasks'){
+ const personal=moment.startsWith('pal')
+ if(personal||moment.startsWith('checkIn')||moment.startsWith('remember')){
+  const scene=pals.scene(id,moment)
+  line=scene.line;detail=scene.detail;answers=scene.answers
+ }else if(moment==='tasks'){
   const routines=G.today(),done=count(routines)
   const progress=done===routines.length?2:done?1:0
   line=routines.length?v.tasks[progress]:v.small[2]
@@ -2715,26 +3285,30 @@ function chatPage(moment,first=false){
   detail=icon('Heart',15,true)+' +1 friendship'
  }else line=v.small[i]
  const mark='<span class="emblem">'+icon(v.symbol,19,v.symbol==='Heart')+'</span>'
- const heading='<div class="row identity"><span class="face">'+portrait(id)+mark+'</span><div class="grow"><b>'+v.role+'</b><p class="sub">'+v.kind+'</p>'+
-   (first?'<span class="gain">'+icon('Heart',14,true)+' +1 friendship</span>':'')+'</div></div>'
+ const heading='<div class="row identity"><span class="face">'+portrait(id)+mark+'</span><div class="grow"><b>'+v.role+'</b><p class="sub">'+(personal?pals.status(id):v.kind)+'</p>'+
+   (first?'<span class="gain">'+icon('Heart',14,true)+' +1 friendship</span>':'')+'</div>'+pals.badge(personal)+'</div>'
  const replay=moment.startsWith('memory')?btn('again:'+i,icon('RotateCcw',15)+' Try another answer','link'):''
- if(first&&state.name){
+ const nickname=pals.name(id)
+ if(first&&nickname){
   const hello={
    mallow:'Oh, hi, @.',miso:'Ah, @.',sprig:'@, reporting for duty!',pip:'Welcome, @!',
    biscuit:'@! @!',poppy:'There you are, @!',mochi:'Psst, @…',fern:'@, a moment?',
    sunny:'Give it up for @!',hazel:'Come sit a spell, @.'
   }
-  line=hello[id].replaceAll('@',()=>state.name)+' '+line
+  line=hello[id].replaceAll('@',()=>nickname)+' '+line
  }
  const speech='<p class="talk" aria-live="polite">'+esc(line)+'</p>'
  const context=detail?'<div class="sceneNote">'+detail+'</div>':''
- const scroller='<div class="conversation" style="--accent:'+v.accent+';--tint:'+v.color+'">'+heading+
+ const classes='conversation'+(personal?' together':'')+(moment==='palHug'?' hugging':'')
+ const scroller='<div class="'+classes+'" style="--accent:'+v.accent+';--tint:'+v.color+'">'+heading+
    '<div class="words">'+context+speech+answers+replay+'</div></div>'
  let action=moment==='tasks'?btn('tasks','Daily tasks'):btn('pep',icon('Sparkles',18)+' Pep talk')
  if(id==='pip'&&moment!=='tasks')action=btn('shop','Visit shop')
  if(indoors?.hosts.some(p=>p.id===id))action=btn('close','Back to room')
- page('talk','<span class="speakerName" style="--tint:'+v.color+';--accent:'+v.accent+'">'+v.name+'</span> '+heart(state.friendship[id]),scroller+villageHelp.chatButton(id)+orchard.button(id),
-  btn('more','Chat more','action light')+action,chatBack==='friends'?'friends':'')
+ const body=personal?scroller:scroller+villageHelp.chatButton(id)+orchard.button(id)
+ const footer=personal?pals.controls(id,moment):btn('more','Chat more','action light')+action
+ page('talk','<span class="speakerName" style="--tint:'+v.color+';--accent:'+v.accent+'">'+v.name+'</span> '+heart(state.friendship[id]),body,
+  footer,personal?'palBack':chatBack==='friends'?'friends':'')
  audio.speak(id)
 }
 function settings(){
@@ -2751,7 +3325,7 @@ function settings(){
 function home(back=false){
  const tips=[
   ['Footprints','Explore','Tap to walk or drag the joystick to steer. Pick a stop on the map to visit it. You can also use WASD or the arrow keys.'],
-  ['MessageCircleMore','Meet the neighbors','Choose a reply when a neighbor asks for help. They’ll remember what you said. Turn on sound to hear each one’s musical voice.'],
+  ['MessageCircleMore','Meet the neighbors','Tap Hang out to check in, go for a walk or spend time together. You’ll earn a heart for your first activity together each day. Open Our story to pick a nickname and revisit keepsakes.'],
   ['House','Blossom Lane','Open Home to plan your cottage. Each task earns a plank, your daily gift adds two, and your first chat with each neighbor that day earns a heart. Finish the roof after six active days. They can be weeks apart.'],
   ['Heart','Share a golden apple','Pick sparkling apples between the shops in the square. Give one to a friend in a chat for an extra heart. Three grow each day.'],
   ['House','Step inside','Tap a cottage to enter. Walk around, tap a neighbor to chat, or use Decorate in your own home. Walk onto the clover mat to go outside.'],
@@ -2759,7 +3333,7 @@ function home(back=false){
   ['ListChecks','Your real routine','Edit the example tasks in your journal. Check them off as you do them in real life to earn 20 coins each.'],
   ['PawPrint','Team up','Ask a neighbor for help before checking off a task. They’ll suggest a first step and you’ll earn 10 extra coins when you finish.'],
   ['Gift','Your daily gift','Finish today’s list and claim 50 extra coins. Your list refreshes at midnight.'],
-  ['Store','Decorate','Find clothes and furniture in Pip’s shop. Drag pieces onto the floor or back to the shelf in Home → Decorate. While you build, use Plan room to save your layout. Pick Exterior to start a renovation and earn a wardrobe. Outdoor decorations go in your bag.']
+  ['Store','Decorate','Find clothes and furniture in Pip’s shop. In Home → Decorate, drag furniture anywhere on the floor or back to the shelf. Tap a piece and choose Rotate. On a keyboard, use R to turn and the arrows to nudge. While you build, use Plan room to save your layout. Pick Exterior to start a renovation and earn a wardrobe. Outdoor decorations go in your bag.']
  ]
  page('home',img('sun')+'Clover Cove','<div class="stack">'+tips.map(([i,k,t])=>'<div><h3 class="row">'+icon(i,19)+k+'</h3><p>'+t+'</p></div>').join('')+'</div>',btn('tasks','My daily tasks'),back?'settings':'')
 }
@@ -2827,6 +3401,8 @@ function actions(cmd){
  case 'closetTry':case 'shopTry':wardrobe(true,+id,act==='shopTry'?'department:1':'collection:1');break
  case 'bag':shop(true);break
  case 'friends':friends();break
+ case 'palBook':case 'palRead':case 'palBack':case 'palHang':case 'palDay':case 'palHug':
+ case 'palMood':case 'palWalk':case 'palOut':case 'palPick':case 'palAgain':pals.act(act,id);break
  case 'talk':talk(id);break
  case 'more':talk(lastFriend,true);break
  case 'answer':answerFriend(+id);break
@@ -2901,16 +3477,8 @@ const playfield=(()=>{
    if(editing){
     const tray=$('#decorTray').getBoundingClientRect()
     const top=$('.decorBar').getBoundingClientRect().bottom
-    u=Math.max(1,Math.min(w/12.05,(tray.top-top)/6.93))
-    l=w/2
-    t=(top+tray.top)/2+.49*u
-    const tiles=$('#tiles')
-    tiles.style.setProperty('--cellw',2.68*u+'px')
-    tiles.style.setProperty('--cellh',3.14*u*K+'px')
-    for(const b of tiles.children){
-     const pos=tilePoint(+b.dataset.slot)
-     b.style.left=X(pos.x)+'px';b.style.top=Y(pos.y)+'px'
-    }
+    u=Math.max(1,Math.min(w/13.13,(tray.top-top)/8.96))
+    l=w/2;t=(top+tray.top)/2+.54*u
    }else u=Math.max(w/19.94,h/17.94,Math.min(w/13.7,h/10.25))
   }
   camera(1)
@@ -2940,10 +3508,23 @@ const playfield=(()=>{
  }
  // Frame the conversation in the part of the screen above the speech bubble.
  // The original camera stays available for pathfinding and pointer coordinates.
- let speaker=null,conversationZoom=0
+ let speaker=null,conversationZoom=0,guest=null,hug=0,hugTime=0
+ // A chat opened through Friends may be with a neighbour from another area.
+ // Stage that visit only during dialogue, leaving their map position intact.
  function frameChat(dt){
-  const friend=view==='talk'&&modal.open?people.find(p=>p.id===lastFriend):null
-  if(!friend){speaker=null;return}
+  if(view!=='talk'||!modal.open){speaker=guest=null;hug=hugTime=0;return}
+  let friend=people.find(p=>p.id===lastFriend)
+  if(!friend){
+   if(guest?.id!==lastFriend){
+    const person=[...mainFriends,...laneFriends].find(p=>p.id===lastFriend)
+    if(!person)return
+    guest={...person,...togetherSpot(hero.x>0?-1:1,person)}
+   }
+   friend=guest
+  }else guest=null
+  const hugging=currentTopic==='palHug'
+  hugTime=hugging?hugTime+dt:0
+  hug=reduced?Number(hugging):hug+(Number(hugging)-hug)*(1-Math.exp(-dt*8))
   const space=modal.getBoundingClientRect().top
   if(space<115){speaker=null;return}
   if(friend!==speaker){speaker=friend;conversationZoom=0}
@@ -2980,14 +3561,109 @@ const playfield=(()=>{
   people.push(buddy)
  }
 
- function follow(dt){
-  if(!buddy)return
-  const dx=hero.x-buddy.x,dy=hero.y-buddy.y,d=Math.hypot(dx,dy)
-  const speed=Math.max(0,Math.min(5.8,(d-1.14)*7))
-  buddy.moving=speed>.25
-  if(speed){buddy.x+=dt*speed*dx/d;buddy.y+=dt*speed*dy/d}
+ // A visitor borrows their resident's sprite and hit target. Leave their
+ // normal map location intact so ending a walk returns them home.
+ let partner=null,outingTime=0,remark=0
+ const walkLines={
+  mallow:['Let’s match our steps. Left, left… oops!','That sky would make a lovely scarf.','Can we take the long way back?'],
+  miso:['Slow stroll today?','I’m saving that sunbeam for later.','I like our quiet walks.'],
+  sprig:['Co-pilot, pick a heading!','I can fly, but I like your pace.','Best expedition yet.'],
+  pip:['Shop’s closed. I’m all yours!','A whole afternoon off. Imagine!','These walks are priceless.'],
+  poppy:['Two flowers out for a stroll!','What a lovely breeze for my petals.','Let’s make this a tradition.'],
+  mochi:['Chapter one. We set out…','That cloud looks like a comma.','I’m keeping this page forever.'],
+  fern:['Listen. A bird answered us!','Look for tiny clover leaves.','We make good trail buddies.'],
+  sunny:['Double trouble, here we come!','We’re in perfect step!','Same team tomorrow?'],
+  hazel:['Tools down. Let’s go!','I built that fence with my sister.','Just us two and the open road.']
  }
-
+ function togetherSpot(side,walker){
+  let best={x:hero.x,y:hero.y},lowest=Infinity
+  const choices=[[1.62,.12],[1.54,-1.02],[1.66,1.09],[1.94,-1.73],[1.35,2.14],[1.13,-2.31],[.42,2.52],[.44,-2.4],[.99,.53],[0,1.58]]
+  for(const dir of [side,-side])for(const [dx,dy] of choices){
+   const x=hero.x+dir*dx,y=hero.y+dy
+   if(!(indoors?indoors.routes.legal(x,y):legal(x,y)))continue
+   let cost=(dir===side?0:1.4)+Math.abs(dy)*.46+Math.abs(dx-1.62)*1.5
+   if(dx<1.25&&Math.abs(dy)<2)cost+=4
+   for(const other of people){
+    if(other===walker||walker===partner&&other===buddy)continue
+    const d=Math.hypot(x-other.x,(y-other.y)*K*.8)
+    cost+=Math.max(0,1.75-d)*9
+   }
+   if(cost<lowest){lowest=cost;best={x,y}}
+  }
+  return best
+ }
+ function residents(){
+  for(const p of people){p.el.hidden=true;p.el.classList.remove('onWalk');p.el.querySelector('.asideLine')?.remove()}
+  const hosts=indoors?indoors.hosts.map(({id,x,y})=>({...laneFriends.find(p=>p.id===id),x,y})):(lane?laneFriends:mainFriends)
+  people=hosts.filter(p=>p.id!==partner?.id)
+  if(partner){
+   Object.assign(partner,togetherSpot(partner.side,partner),{next:0,trail:[]})
+   partner.el.classList.add('onWalk')
+   people.push(partner)
+  }
+  if(buddy){
+   Object.assign(buddy,togetherSpot(partner?-partner.side:-1,buddy),{next:0,trail:[]})
+   people.push(buddy)
+  }
+  for(const p of people){p.el.hidden=false;p.lastCSS=null}
+ }
+ function walkWith(id){
+  const next=[...mainFriends,...laneFriends].find(p=>p.id===id)
+  if(id&&!next)return
+  const old=partner
+  stop()
+  partner=next?{...next,side:next.x<hero.x?-1:1,moving:false}:null
+  outingTime=0;remark=0
+  if(indoors){
+   const {lit}=indoors
+   indoors={...makeRoom(indoors.id,id),lit}
+   Object.assign(hero,indoors.routes.nearest(hero.x,hero.y))
+  }
+  residents()
+  if(partner){
+   sayAlong()
+   audio.speak(id)
+  }else if(old)flash(villagers[old.id].name+' waved goodbye. See you soon!')
+ }
+ function sayAlong(){
+  if(!partner)return
+  const el=partner.el,line=document.createElement('span')
+  el.querySelector('.asideLine')?.remove()
+  line.className='asideLine'
+  line.textContent=walkLines[partner.id][remark++]
+  el.append(line)
+  setTimeout(()=>line.remove(),4100)
+ }
+ function follow(dt){
+  if(editing||modal.open)return
+  if(partner&&hero.moving){
+   outingTime+=dt
+   if(remark<3&&outingTime>remark*6.5)sayAlong()
+  }
+  for(const p of [partner,buddy]){
+   if(!p)continue
+   const side=p===partner?p.side:partner?-partner.side:-1
+   p.next=(p.next||0)-dt
+   if(p.next<=0){
+    p.next=.19
+    let aim=togetherSpot(side,p)
+    if(p===buddy&&partner&&Math.hypot(aim.x-partner.x,aim.y-partner.y)<.89)aim={x:hero.x,y:hero.y}
+    if(indoors){
+     p.trail=indoors.routes.route(p,aim)
+     if(!p.trail.length)p.trail=indoors.routes.route(p,hero)
+    }else p.trail=outdoorRoute(p,aim)
+   }
+   const target=p.trail?.[0]
+   p.moving=false
+   if(!target)continue
+   const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)
+   const step=Math.min(d,dt*6.7)
+   if(d>.001){
+    p.x+=dx*step/d;p.y+=dy*step/d;p.moving=d>.08
+   }
+   if(d<=step+.001)p.trail.shift()
+  }
+ }
  function markers(){
   const nearExit=!indoors&&(lane?hero.x< -6.2:hero.x>6.3)
   if(crossing.hidden===nearExit){
@@ -3013,6 +3689,11 @@ const playfield=(()=>{
     el.append(bubble)
    }
    const css='left:'+left.toFixed(2)+'px;top:'+top.toFixed(2)+'px;width:'+width+'px;height:'+height+'px'
+   const line=el.querySelector('.asideLine')
+   if(line){
+    const a=line.offsetWidth/2+7
+    line.style.left=width/2+clamp(X(p.x),a,w-a)-X(p.x)+'px'
+   }
    if(css!==p.lastCSS){el.style.cssText=css;p.lastCSS=css}
   }
  }
@@ -3023,12 +3704,8 @@ const playfield=(()=>{
   lane=next
   crossing.hidden=true
   canvas.setAttribute('aria-label',(lane?'Blossom Lane':'Village square')+'. Tap to walk, drag to steer, or use the arrow keys. Tap a villager to talk.')
-  for(const p of people)p.el.hidden=true
-  people=(lane?laneFriends:mainFriends).slice()
-  if(buddy){people.push(buddy);buddy.x=x+(x>0?-1:1);buddy.y=z}
-  for(const p of people)p.el.hidden=false
   hero.x=x;hero.y=z;hero.angle=0;walk=null;arrival=''
-  camera(1)
+  residents();camera(1)
   flash(lane?'Blossom Lane':'Village square')
  }
  function landmark(id){
@@ -3062,15 +3739,9 @@ const playfield=(()=>{
  function enter(id){
   stop()
   $('#flash').className=''
-  for(const p of people)p.el.hidden=true
-  indoors=makeRoom(id)
-  people=indoors.hosts.map(({id,x,y})=>{
-   const original=laneFriends.find(p=>p.id===id)
-   return {...original,x,y,lastCSS:null}
-  })
-  if(buddy){people.push(buddy);buddy.x=-.97;buddy.y=4.84}
-  for(const p of people)p.el.hidden=false
-  Object.assign(hero,{x:0,y:4.5,angle:4})
+  indoors=makeRoom(id,partner?.id)
+  Object.assign(hero,indoors.routes.nearest(0,4.5),{angle:4})
+  residents()
   crossing.hidden=true
   roomToolbar();resize()
   canvas.setAttribute('aria-label',indoors.name+'. Walk with arrows or tap the floor. Walk down onto the clover mat to leave.')
@@ -3081,12 +3752,9 @@ const playfield=(()=>{
   if(!indoors)return
   stop()
   const [,x]=stops[indoors.id]
-  for(const p of people)p.el.hidden=true
   indoors=null;editing=false;selection=''
-  people=(lane?laneFriends:mainFriends).slice()
-  if(buddy){people.push(buddy);buddy.x=x+1.1;buddy.y=.68}
-  for(const p of people){p.el.hidden=false;p.lastCSS=null}
   Object.assign(hero,{x,y:.27,angle:0})
+  residents()
   canvas.setAttribute('aria-label',(lane?'Blossom Lane':'Village square')+'. Tap to walk or drag to steer.')
   roomToolbar();resize()
   if(animate){doorTransition();audio.play('close')}
@@ -3096,10 +3764,14 @@ const playfield=(()=>{
   arrangement.cancel()
   if(active&&!editing)arrangement.reset()
   if(!active&&state.house.phase<3){leave(false);homeBuilder();return}
+  arrangement.select(item)
   stop();editing=active;selection=item
   const {lit,scroll}=indoors
   indoors={...makeRoom('house'),lit,scroll}
   Object.assign(hero,indoors.routes.nearest(hero.x,hero.y))
+  if(!active&&!indoors.routes.route(hero,{x:0,y:4.5}).length)Object.assign(hero,indoors.routes.nearest(0,4.5))
+  if(!active)residents()
+  canvas.setAttribute('aria-label',active?'Drag furniture, or choose a piece and tap the floor. R turns, arrow keys move, Delete puts away.':'My home. Tap to walk or use the arrow keys.')
   roomToolbar();resize()
  }
  function greet(){
@@ -3110,14 +3782,41 @@ const playfield=(()=>{
   else if(indoors.id==='boutique')wardrobe()
   else decorate(true)
  }
- function indoorHit(x,y){
-  if(Math.abs(x)<1.51&&y>4.5)return 'out'
-  const list=indoors.props.filter(p=>p.object!=='rug').sort((a,b)=>b.y-a.y)
-  for(const p of list){
-   const [width,anchor]=propSizes[p.object],im=assets[p.object],high=width*im.height/im.width
-   const height=(p.y-y)*K
-   if(Math.abs(x-p.x)<width/2&&height<high*anchor&&height>high*(anchor-1))return p
+ // World units and the image atlas share a floor pivot. The same transform
+ // positions the art, the live drag preview and the pixel hit test.
+ function artFor(object,turn=0){
+  const [size,oy]=propSizes[object],im=assets[object]
+  const frames=turns.models[object]
+  if(frames){
+   const f=frames[turn],scale=size/frames[0].w
+   return {image:assets.turns,crop:[f.x,f.y,f.w,f.h],width:f.w*scale,height:f.h*scale,ox:f.ox,oy:f.oy}
   }
+  return {image:im,crop:[0,0,im.width,im.height],width:size,height:size*im.height/im.width,ox:.5,oy}
+ }
+ function drawSwatch(canvas,id,turn){
+  const a=artFor(id,turn),scale=Math.min(canvas.width/a.width,canvas.height/a.height)
+  const width=a.width*scale,height=a.height*scale
+  canvas.getContext('2d').drawImage(a.image,...a.crop,(canvas.width-width)/2,(canvas.height-height)/2,width,height)
+ }
+ const pickBuffer=document.createElement('canvas')
+ pickBuffer.width=pickBuffer.height=1
+ const pickContext=pickBuffer.getContext('2d',{willReadFrequently:true})
+ function indoorHit(x,y){
+  if(!editing&&Math.abs(x)<1.3&&y>4.49)return 'out'
+  const list=indoors.props.filter(p=>p.object!=='rug').sort((a,b)=>b.y-a.y)
+  if(editing)list.push(...indoors.props.filter(p=>p.object==='rug'))
+  let base
+  for(const p of list){
+   const a=artFor(p.object,p.turn)
+   const fx=(x-p.x)/a.width+a.ox,fy=(y-p.y)*K/a.height+a.oy
+   if(fx<0||fx>=1||fy<0||fy>=1)continue
+   const [sx,sy,sw,sh]=a.crop
+   pickContext.clearRect(0,0,1,1)
+   pickContext.drawImage(a.image,sx+Math.floor(fx*sw),sy+Math.floor(fy*sh),1,1,0,0,1,1)
+   if(pickContext.getImageData(0,0,1,1).data[3]>32)return p
+   if(!base&&Math.hypot(x-p.x,(y-p.y)*K)<.4)base=p
+  }
+  return base
  }
  function objectAt(e){
   const {x,y}=ground(e)
@@ -3126,31 +3825,56 @@ const playfield=(()=>{
  function indoorClick(x,y){
   stop()
   const hit=indoorHit(x,y)
-  if(editing){
-   if(selection){
-    const i=Array.from({length:12},(_,i)=>i).find(i=>Math.abs(tilePoint(i).x-x)<1.33&&Math.abs(tilePoint(i).y-y)<1.52)
-    if(i!=null)return arrangement.move(selection,i)
-   }
-   if(hit?.object)return decorate(true,hit.object)
-   return
-  }
+  if(editing)return arrangement.tap(hit?.object,x,y)
   if(hit==='out'){go(0,5.55);arrival='out';return}
   if(hit){
-   go(hit.x,Math.min(4.92,hit.y+propSizes[hit.object][2]/2+.31))
+   const a=roomLayout.angle(hit),near=roomLayout.shape(hit.object,hit).h+.35
+   go(hit.x-Math.sin(a)*near,Math.min(4.92,hit.y+Math.cos(a)*near))
    arrival='use:'+hit.object;return
   }
   go(x,y);audio.play('tap')
  }
- function paintFurniture({object,x,y}){
-  const [size,origin]=propSizes[object],im=assets[object],width=u*size,height=width*im.height/im.width
-  const atX=X(x),atY=Y(y)
-  if(propSizes[object][2])shadow(atX+width*.05,atY,width*.68)
+ function footmark(p,invalid){
+  const {w:half,h:depth}=roomLayout.shape(p.object,p)
   c.save()
-  if(object===arrangement.moving)c.globalAlpha=.2
-  else if(object===selection)c.globalAlpha=.75
-  else if(propSizes[object][2]&&!editing&&Math.abs(x-hero.x)<size/2+.35&&hero.y<y&&y-hero.y<height/(u*K))c.globalAlpha=.57
-  c.drawImage(im,atX-width*.5,atY-height*origin,width,height)
+  c.translate(X(p.x),Y(p.y))
+  c.scale(u,u*K)
+  c.rotate(roomLayout.angle(p))
+  const a=half+.14,b=depth+.13
+  c.fillStyle=invalid?'#fa6e67a6':'#67e7bbad'
+  c.strokeStyle='#fffde1'
+  c.lineWidth=clamp(2.4/u,.045,.11)
+  c.beginPath();c.roundRect(-a,-b,2*a,2*b,.27);c.fill();c.stroke()
+  c.fillStyle=invalid?'#ba4045':'#268967'
+  c.beginPath();c.moveTo(-.24,b-.02);c.lineTo(.24,b-.02);c.lineTo(0,b+.34);c.closePath();c.fill();c.stroke()
   c.restore()
+ }
+ function paintFurniture(p){
+  const {object,x,y,turn}=p
+  const a=artFor(object,turn),width=u*a.width,height=u*a.height
+  const atX=X(x),atY=Y(y)
+  const selected=editing&&(p.preview||!arrangement.moving&&object===selection)
+  if(selected)footmark(p,p.invalid)
+  if(propSizes[object][2])shadow(atX+width*.04,atY,width*.64)
+  c.save()
+  if(p.preview)c.globalAlpha=p.invalid?.65:.93
+  else if(object===arrangement.moving)c.globalAlpha=.28
+  else if(propSizes[object][2]&&!editing&&Math.abs(x-hero.x)<a.width/2+.35&&hero.y<y&&y-hero.y<a.height/K)c.globalAlpha=.54
+  c.drawImage(a.image,...a.crop,atX-width*a.ox,atY-height*a.oy,width,height)
+  c.restore()
+ }
+ function visibleProps(){
+  const preview=arrangement.preview
+  if(!preview)return indoors.props
+  const output=[]
+  for(const p of indoors.props){
+   if(p.object===preview.id)continue
+   if(p.object===preview.other){
+    if(preview.swap)output.push({...p,...preview.swap})
+   }else output.push(p)
+  }
+  output.push({object:preview.id,...preview.point,preview:true,invalid:preview.invalid})
+  return output
  }
  function drawRoom(time){
   const backdrop=assets[indoors.art]
@@ -3161,13 +3885,23 @@ const playfield=(()=>{
    if(top>0)c.drawImage(backdrop,0,0,backdrop.width,5,left,0,20*u,top+1)
    if(top+18*u<h)c.drawImage(backdrop,0,backdrop.height-8,backdrop.width,8,left,top+18*u-1,20*u,h-top-18*u+1)
    if(left>0){
-    // Carry the outermost boards to the edges on wide phones.
-    const strip=backdrop.width*.09
-    c.drawImage(backdrop,0,0,strip,backdrop.height,0,top,left+1,18*u)
-    c.drawImage(backdrop,backdrop.width-strip,0,strip,backdrop.height,w-left-1,top,left+1,18*u)
+    // Continue the side walls in landscape without stretching the windows.
+    const strip=backdrop.width*.15,span=3*u
+    for(const side of [-1,1]){
+     c.save()
+     c.translate(side===1?w-left:left,top)
+     c.scale(side,1)
+     for(let x=0;x<left;x+=span){
+      c.save();c.translate(x,0)
+      if((Math.round(x/span)%2===0)===(side===1)){c.translate(span,0);c.scale(-1,1)}
+      c.drawImage(backdrop,side===1?backdrop.width-strip:0,0,strip,backdrop.height,-.5,0,span+1,18*u)
+      c.restore()
+     }
+     c.restore()
+    }
    }
   }
-  for(const p of indoors.props)if(p.object==='rug')paintFurniture(p)
+  for(const p of visibleProps())if(p.object==='rug')paintFurniture(p)
   paintFurniture({object:'mat',x:0,y:5.54})
   if(!editing){
    const d=clamp(.16*u,8,15),y=Y(6.56)+(reduced?0:Math.sin(time*3)*2)
@@ -3214,9 +3948,11 @@ const playfield=(()=>{
    const im=assets[id],ratio=1.4/Math.max(im.width,im.height)
    ctx.drawImage(im,p.x-im.width*ratio*.5,p.y*K-im.height*ratio,im.width*ratio,im.height*ratio)
   }
-  for(const p of next?laneFriends:mainFriends){
-   const i=next?p.i-5:5+p.i%2,j=next?0:Math.floor(p.i/2)*2
-   ctx.drawImage(next?assets.neighbors:assets.figures,i*224,j*224,224,224,p.x-1.38,p.y*K-2.3,2.76,2.76)
+  const neighbors=(next?laneFriends:mainFriends).filter(p=>p.id!==partner?.id)
+  if(partner&&next===lane)neighbors.push(indoors?{...partner,x:stops[indoors.id][1]+1,y:.25}:partner)
+  for(const p of neighbors){
+   const i=p.i>=5?p.i-5:5+p.i%2,j=p.i>=5?0:Math.floor(p.i/2)*2
+   ctx.drawImage(p.i>=5?assets.neighbors:assets.figures,i*224,j*224,224,224,p.x-1.38,p.y*K-2.3,2.76,2.76)
   }
   if(next===lane){
    const x=indoors?stops[indoors.id][1]:hero.x,y=indoors?stops[indoors.id][2]:hero.y
@@ -3269,7 +4005,10 @@ const playfield=(()=>{
    walk=points.length?points:null
    return
   }
-  const dest=nearest(x,y),field=paths()[0]
+  walk=outdoorRoute(hero,nearest(x,y))
+ }
+ function outdoorRoute(from,dest){
+  const field=paths()[0]
   // Corners of the paths overlap. Check the actual line before taking
   // a shortcut, so a diagonal tap never sticks on a hedge or riverbank.
   const direct=(a,b)=>{
@@ -3279,17 +4018,16 @@ const playfield=(()=>{
   }
   function wayOut(p){
    if(inside(field,p.x,p.y))return []
-   const [,,,,x,y]=paths().find(rect=>inside(rect,p.x,p.y))
+   const [,,,,x,y]=paths().find(rect=>inside(rect,p.x,p.y))||[0,0,0,0,0,2]
    return [{x,y}]
   }
-  const route=[...wayOut(hero),...wayOut(dest),dest]
-  walk=[]
-  let from=hero
+  const route=[...wayOut(from),...wayOut(dest),dest],result=[]
   while(route.length){
    let i=route.length-1
    while(i>0&&!direct(from,route[i]))i--
-   from=route[i];walk.push(from);route.splice(0,i+1)
+   from=route[i];result.push(from);route.splice(0,i+1)
   }
+  return result
  }
  function move(dt){
   let dx=+keys.has('right')-keys.has('left'),dy=+keys.has('down')-keys.has('up')
@@ -3469,16 +4207,23 @@ const playfield=(()=>{
  }
  function sprite(p,time){
   const main=p===hero,k=u*p.k
-  const x=X(p.x),y=Y(p.y)-(!lane&&p.x>6.74?.24*u:0)
+  let x=X(p.x),y=Y(p.y)-(!lane&&p.x>6.74?.24*u:0)
+  const embrace=speaker&&hug>.001&&(main||p===speaker)
+  if(embrace){
+   const direction=(speaker.x<hero.x?-1:1)*(main?-1:1)
+   x+=((X(hero.x)+X(speaker.x))/2+direction*.52*u-x)*hug
+   y+=(Y(Math.max(hero.y,speaker.y))+(main?0:.12*u)-y)*hug
+  }
   const gesture=reduced?null:main?happyHop(time-cheerStart):mannerism(p,time)
-  const blinking=!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
+  const blinking=embrace&&hug>.8||!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
   const facing=main&&speaker?Math.sign(speaker.x-hero.x):p.angle
   const col=main?Math.abs(facing):p.i>=5?p.i-5:5+p.i%2
   const row=main?(p.moving?1+Math.floor(p.stride*3.2)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
-  const bob=reduced?0:p===buddy&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
+  const bob=reduced?0:(p===buddy||p===partner)&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
   c.save();c.translate(x,y);if(main&&facing<0)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
+  if(embrace)c.rotate((main?.064:speaker.x<hero.x?.09:-.09)*hug)
   const cell=main&&avatarSheet?192:224
   c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
   c.restore()
@@ -3561,8 +4306,11 @@ const playfield=(()=>{
    oval(X(p.x),Y(p.y),.28*u,.143*u,'#ffffff90')
    c.lineWidth=2;c.strokeStyle='#fff';c.stroke()
   }
-  const layer=indoors?[...(editing?[]:[hero,...people]),...indoors.props.filter(p=>p.object!=='rug')]:[hero,...people,...Object.entries(lane?{}:state.placed).filter(([id])=>placing!==id).map(([id,p])=>({object:id,...p}))]
+  const layer=indoors?[...(editing?[]:[hero,...people]),...visibleProps().filter(p=>p.object!=='rug')]:[hero,...people,...Object.entries(lane?{}:state.placed).filter(([id])=>placing!==id).map(([id,p])=>({object:id,...p}))]
+  if(guest&&speaker)layer.push(guest)
   for(const p of layer.sort((a,b)=>a.y-b.y)){
+   if(speaker&&hug>.001&&(p===speaker||p===hero))continue
+   if(speaker&&p!==speaker&&p!==hero&&!p.object&&[speaker,hero].some(q=>Math.hypot(q.x-p.x,(q.y-p.y)*K)<1.66))continue
    if(indoors&&p.object)paintFurniture(p)
    else if(p.object)decor(p.object,p.x,p.y)
    else sprite(p,time)
@@ -3574,6 +4322,10 @@ const playfield=(()=>{
    if(X(-6.63)>0)c.fillRect(0,0,X(-6.63),front)
    if(X(6.63)<w)c.fillRect(X(6.63),0,w-X(6.63),front)
    c.drawImage(assets.threshold,l-10*u,t-9*u,20*u,18*u)
+  }
+  if(speaker&&hug>.001){
+   sprite(hero,time);sprite(speaker,time)
+   if(hugTime>0)hearts(reduced?.48:(hugTime-.16)%2.3,u,(X(hero.x)+X(speaker.x))/2,Y(Math.max(hero.y,speaker.y)))
   }
   if(indoors&&!indoors.lit){c.fillStyle='#38174844';c.fillRect(0,0,w,h)}
   effects(time,dt)
@@ -3595,7 +4347,7 @@ const playfield=(()=>{
   markers();requestAnimationFrame(frame)
  }
  async function start(){
-  await Promise.all(['world','figures','neighbors','homestead','lane',...roomAssets,...Object.keys(catalog)].map(async id=>{
+  await Promise.all(['world','figures','neighbors','homestead','lane','turns',...roomAssets,...Object.keys(catalog)].map(async id=>{
    const im=assets[id]=new Image()
    im.src='assets/'+id+'.webp'+(["world","lane","homestead","threshold","interior","sky","lilac","studio","bed","sofa","rug","table","books","plant","lamp","plush","rack","mirror","wardrobe","mat"].includes(id)?'?v=5':'')
    await im.decode()
@@ -3608,9 +4360,9 @@ const playfield=(()=>{
   if(!G.persistent)flash('Storage unavailable. Progress will last for this session.')
  }
  start().catch(err=>{$('#startup').textContent='Couldn’t load the village. Please reload.';console.error(err)})
- return {stop,place,welcome,paintMap,previewBuilding(canvas,frame){
+ return {stop,place,welcome,walkWith,walkingWith:()=>partner?.id||"",paintMap,previewBuilding(canvas,frame){
   canvas.getContext('2d').drawImage(assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,0,0,528,528)
- },navigate,travel,setLook,inLane:()=>lane,visitHome,planRoom,objectAt,enter,leave,greet,decorate,celebrate}
+ },navigate,travel,setLook,inLane:()=>lane,visitHome,planRoom,objectAt,ground,drawSwatch,enter,leave,greet,decorate,celebrate}
 })()
 
 };
