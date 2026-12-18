@@ -16,17 +16,6 @@
 .indoorMap{height:57px;width:57px}
 .indoorMap svg{height:37px;width:37px}
 .roomActions .decorate{min-height:54px;padding-inline:22px;border:3px solid #fff8e5;box-shadow:0 3px #82503155,inset 0 -4px #2c8968}
-#decorTray{pointer-events:auto;position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:11px 17px 15px;width:min(100%,785px);border-radius:28px}
-.arrangeLine{padding:0 3px 9px;font:600 20px var(--display)}
-.arrangeLine button{font-size:16px;min-height:36px}
-.arrangeLine .action{padding:6px 17px 9px}
-.furnish{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#daba83 transparent;padding:1px 0 4px}
-.furnish .pickItem{min-width:90px;flex:1}
-.furnish .pickItem b{white-space:nowrap}
-.furnish .pickItem.chosen{background:#c8ebce;border-color:#4bae86}
-.floorPick{position:absolute;display:grid;place-items:center;pointer-events:auto;width:clamp(40px,8vw,55px);aspect-ratio:1;border-radius:50%;color:white;border:2px solid white;background:#388a71dc;box-shadow:0 3px 5px #5e2e1159;translate:-50% -50%}
-.floorPick[data-do^="spot"]{background:#fef5dced;color:#946241}
-.floorPick svg{pointer-events:none}
 @media(max-width:760px),(max-height:530px){
  .entryway{gap:6px}.doorLink{padding:7px 11px 9px 7px;gap:6px;font-size:16px}
  .doorLink small{font-size:12px}.doorLink svg{width:17px}
@@ -36,15 +25,8 @@
  .roomActions{gap:7px}.roomActions .decorate{padding:8px 13px 11px;font-size:16px;gap:6px;min-height:47px}
  .roomActions .decorate svg{width:19px}
  .indoorMap{height:48px;width:48px}.indoorMap svg{width:31px;height:31px}
- #decorTray{padding:9px 10px 10px}
- .arrangeLine{font-size:18px}
- .furnish .pickItem{min-width:86px}
- .furnish .pickItem b{font-size:13px}
 }
 @media(max-width:366px){
- .arrangeLine{gap:5px;padding-inline:0;font-size:15px;line-height:1.1;text-wrap:balance}
- .arrangeLine button{font-size:14px}
- .arrangeLine .action{padding-inline:11px}
  .indoors .money{min-width:59px;padding-inline:5px;font-size:15px;gap:2px}
  .indoors .money img{width:21px}
  .entryway .indoorTask{display:none}
@@ -54,13 +36,109 @@
 @media(max-height:530px){
  .roomOptions{top:58px}
  .roomOptions button{font-size:14px;padding:5px 10px 8px}
- .furnish .pickItem{min-height:53px;min-width:80px}
- .furnish .pickItem>img{height:29px}
- .furnish .pickItem b{font-size:12px}
- .arrangeLine{font-size:16px;padding-bottom:6px}
- .arrangeLine button{min-height:29px;font-size:14px;padding:4px 12px}
- #decorTray{padding:6px 12px}
- .floorPick{width:34px}
 }
 #village{position:fixed;overflow:clip;isolation:isolate}
 #tiles,#targets{overflow:clip}
+
+/* Room designer */
+.editing .tools{display:none}
+.editing #hud{--edge:clamp(10px,1.8vw,24px)}
+.editing #roomUI{font:550 18px var(--display);-webkit-touch-callout:none}
+.decorBar,#decorTray{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%)}
+.decorBar{width:min(100%,560px);min-height:60px;padding:6px 9px 9px 17px}
+.decorBar .grow{font-size:22px;text-align:center}
+.decorBar .action,.undoMove{min-height:41px;padding:6px 16px 8px;gap:5px}
+.decorBar .cost{color:#98633e;margin-right:6px;font-size:17px}
+.undoMove,.storePiece,.stopChoosing,.pageShelf{display:flex;align-items:center;justify-content:center;border-radius:24px;color:#287b60}
+.undoMove{background:#def1d9;padding-inline:13px;font-size:16px}
+.undoMove:disabled,.pageShelf:disabled{color:#9d8872;background:#f3e9d6}
+#decorTray{bottom:0;width:min(100%,940px);padding:9px 16px 11px;border-radius:29px}
+.arrangeLine{gap:7px;padding:0 2px 7px}
+.arrangeLine>.grow{font-size:21px;line-height:1;gap:15px}
+.arrangeLine small{font:800 15px/1.2 Nunito;color:#87654c}
+.pageShelf,.storePiece,.stopChoosing{min-width:38px;height:36px;background:#d9f1db}
+.storePiece,.stopChoosing{gap:4px;font-size:16px;padding:0 12px}
+.stopChoosing{background:#f4e6c8;color:#765132}
+.furnish{display:grid;grid-auto-flow:column;grid-auto-columns:100px;grid-template-rows:92px;gap:7px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#daba83 transparent;padding:1px 0 5px}
+.furnish .pickItem{background:#f5e7c9;border-radius:18px;gap:4px;box-shadow:inset 0 -3px #e8d1a86b;padding:4px 0 7px;cursor:grab}
+.furnish .pickItem,.floorPick{touch-action:none;transform:none!important;-webkit-touch-callout:none}
+.furnish .pickItem>img{height:59px;max-height:72%;filter:drop-shadow(0px 3px 1px #62341223)}
+.furnish .pickItem b{white-space:nowrap;line-height:1.05}
+.furnish .pickItem.chosen{background:#d4f0d7;border-color:#4bae86}
+.furnish .pickItem.lifting{background:#e9d5b1;opacity:.52}
+.furnish .pickItem .cost{top:-2px;right:-2px;font:550 13px var(--display);color:#81512e;border-radius:13px;box-shadow:0 2px 1px #b2956640}
+.furnish .inRoom{width:19px;height:19px;border:2px solid #fff9e8}
+.floorPick{position:absolute;pointer-events:auto;display:grid;place-items:center;width:var(--cellw);height:var(--cellh);translate:-50% -50%;cursor:grab}
+i.floorPick{pointer-events:none}
+.floorPick:before{content:"";position:absolute;inset:2%;border-radius:18% / 26%;border:1.5px dashed #fffbe8a6;box-shadow:0 0 1px #73441666}
+.floorPick[data-item]:before{border-color:transparent;box-shadow:none}
+.floorPick svg{box-sizing:content-box;border-radius:50%;color:#82562e;background:#fff8dfcf;padding:4px;box-shadow:0 1px 4px #75421555;opacity:.9}
+.floorPick[data-item] svg{position:absolute;right:6%;bottom:7%;width:13px;height:13px}
+.choosing .floorPick{cursor:pointer}
+.choosing .floorPick:before,.carrying .floorPick:before{border:2px dashed #fffbe5cb;background:#ffefb921}
+.floorPick.chosen{background:transparent}
+.floorPick.landed:after{
+ content:"";position:absolute;top:24%;width:9px;height:9px;rotate:45deg;
+ border-radius:35% 0;background:#fff7bd;box-shadow:0 0 0 2px white,-14px 22px #fffbee,20px -22px #ffdf60,-21px -12px white,24px 13px #ffe67d;
+ animation:settle .46s ease-out forwards;pointer-events:none
+}
+@keyframes settle{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.4) translate(-9px,-9px)}}
+.floorPick.chosen:before,.floorPick:focus-visible:before{background:#faeb9638;border:3px solid #fffbce}
+@media(hover:hover){
+ .floorPick:hover:before{background:#fff9d533;border:2px solid #fffad6}
+ .pickItem:hover{border-color:#e7bb72}
+}
+.carrying *{cursor:grabbing!important}
+.carrying .floorPick svg{display:none}
+.carrying .floorPick.dropHere:before{background:#61e1ac83;border:3px solid #fffde3;box-shadow:inset 0 0 0 3px #2b9a74,0 3px 8px #72552980}
+#carry{pointer-events:none;position:fixed;top:0;left:0;z-index:8}
+#carry>img{position:absolute;bottom:15px;width:clamp(70px,11vw,118px);height:clamp(72px,11vw,126px);translate:-50%;object-position:center bottom;filter:drop-shadow(0 7px 6px #5e35136b)}
+#carry b:not(:empty){position:absolute;left:0;top:17px;translate:-50%;border-radius:30px;padding:5px 12px;background:#205e4bea;white-space:nowrap;color:white;font:550 16px var(--display)}
+.shelfReturn{display:none}
+.returning .shelfReturn{display:flex;position:absolute;inset:5px;background:#ebfae7e8;gap:9px;justify-content:center;align-items:center;border-radius:22px;color:#267256;border:3px dashed #4bae86;font-size:22px}
+#paper:has(.buildBook) .foot .light{flex:.75;padding-inline:5px}
+@media(max-width:650px){
+ .decorBar{min-height:52px;padding:4px 6px 7px 7px;gap:7px}
+ .decorBar .grow{font-size:18px}
+ .undoMove,.decorBar .action{min-height:38px;font-size:16px;padding-inline:11px}
+ .decorBar .cost{font-size:15px;gap:3px;margin-right:2px}
+ .decorBar .cost img{width:19px;height:19px}
+ .arrangeLine>.grow{gap:8px;font-size:18px}
+ .arrangeLine small{font-size:13px}
+ .storePiece,.stopChoosing{font-size:15px;padding-inline:10px}
+ #decorTray{padding:8px 10px 10px}
+ .arrangeLine{gap:5px}
+ .furnish{grid-auto-columns:max(82px,calc((100% - 18px)/4));gap:6px;grid-template-rows:78px}
+ .furnish .pickItem b{font-size:13px}
+ .furnish .pickItem>img{height:46px}
+}
+@media(max-width:650px) and (min-height:700px){
+ .furnish{grid-template-rows:repeat(2,clamp(79px,10dvh,92px))}
+ .furnish .pickItem>img{height:53px}
+}
+@media(max-width:374px){
+ .decorBar .action,.undoMove{font-size:15px;padding-inline:7px}
+ .decorBar .action svg,.storePiece svg{display:none}
+ .decorBar .grow,.arrangeLine>.grow{font-size:16px}
+ .arrangeLine small{max-width:98px}
+ .decorBar,.arrangeLine>.grow{gap:5px}
+}
+@media(max-height:530px){
+ .editing #hud{inset:max(5px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+ .decorBar{min-height:0;padding:2px 5px 5px}
+ .decorBar .action,.undoMove,.pageShelf,.storePiece,.stopChoosing{min-height:30px;height:30px;padding:3px 10px 5px;font-size:15px}
+ .decorBar .grow,.arrangeLine>.grow{font-size:17px}
+ #decorTray{padding:4px 10px 6px;border-radius:22px}
+ .arrangeLine{padding:0 2px 3px}
+ .arrangeLine small{font-size:13px}
+ .furnish{grid-template-rows:55px;grid-auto-columns:78px;padding:0;scrollbar-width:none}
+ .furnish .pickItem{min-height:0;gap:1px;padding:1px 0 3px;border-radius:13px}
+ .furnish .pickItem>img{height:33px}
+ .furnish .pickItem b{font-size:12px}
+ .floorPick svg{padding:2px;width:12px;height:12px}
+}
+.nightSky{position:relative;display:grid;place-items:center;width:1.95em;height:1.95em;background:#8279bf;border-radius:50%;color:#ffde77;box-shadow:inset 0 -3px #6b5fa9}
+.nightSky svg:first-child{width:1.16em;height:1.16em;transform:rotate(-15deg)}
+.nightSky svg+svg{position:absolute;top:12%;right:14%;color:#fff9d3;width:.56em;height:.56em}
+@media(max-width:360px){.nightSky{display:none}}
+.editing #roomUI button:not(.pickItem),.editing #modal button{touch-action:manipulation}

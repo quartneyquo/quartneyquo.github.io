@@ -1,0 +1,161 @@
+/* Open the view behind the conversation, even when chatting inside a cottage. */
+body:has(#modal[open] .conversation) :is(#hud,#tiles,#targets,#flash){visibility:hidden}
+#modal:has(.conversation)::backdrop{
+ background:linear-gradient(#3c332909 20%,#3120154d);
+ backdrop-filter:none
+}
+#modal:has(.conversation){
+ --base:max(18px,min(4dvh,50px),env(safe-area-inset-bottom));
+ inset:auto 0 var(--base);
+ width:min(850px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ margin:auto
+}
+#paper:has(.conversation){
+ --spacing:clamp(14px,3.8vw,31px);
+ padding:0 var(--spacing) min(3dvh,22px);
+ max-height:calc(100dvh - var(--base) - env(safe-area-inset-top) - 38px);
+ border-radius:clamp(30px,6vw,55px);
+ background:linear-gradient(165deg,#fffdf1 19%,#fff7df);
+ border:4px solid #fffef5;
+ box-shadow:0 5px #e8d4ac,0 9px #563b2826,0 16px 48px #47301f32;
+ animation:chatLift .24s cubic-bezier(.24,.78,.43,1.18)
+}
+@keyframes chatLift{from{transform:translateY(15px);opacity:0}}
+#modal:has(.conversation) .cap{margin:-25px 0 11px;gap:8px;flex-shrink:0}
+#modal:has(.conversation) .cap .round{
+ width:42px;height:42px;color:#81593f;background:#fffdf1;
+ border:3px solid #fffcf1;box-shadow:inset 0 -3px #f4e4c3,0 3px 6px #5f3b2026
+}
+#modal:has(.conversation) .title{gap:0;font-size:clamp(23px,4vw,28px)}
+.speakerName{
+ position:relative;z-index:1;display:flex;align-items:center;gap:8px;
+ padding:5px 21px 8px 14px;transform:rotate(-3deg);
+ border:3px solid #fffdf0;border-radius:32px;
+ color:color-mix(in srgb,var(--accent) 76%,#502d25);
+ background:var(--tint);
+ box-shadow:inset 0 -4px #602c2312,0 3px 4px #753e201a
+}
+/* Four little leaves on the villager's own name tag. */
+.speakerName::before{
+ content:'';width:17px;aspect-ratio:1;transform:rotate(-12deg);
+ background:radial-gradient(circle,currentColor 66%,transparent 70%) 0 0/50% 50%;opacity:.85
+}
+#modal:has(.conversation) .stat{
+ margin-left:-14px;padding:7px 12px 7px 23px;background:#ffede4;
+ box-shadow:0 0 0 3px #fffdf0;line-height:1.1
+}
+#paper:has(.conversation) .scroll{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 8px;
+ margin:-7px;padding:7px;align-content:start;grid-auto-rows:max-content
+}
+#paper:has(.conversation) .scroll:not(:has(.giftApple)) .helpBar{grid-column:1/-1}
+.conversation{grid-column:1/-1;min-width:0}
+.conversation .identity{margin:0 2px 12px;gap:16px}
+.conversation .portrait{
+ width:78px;height:78px;box-shadow:0 0 0 3px #fff,0 4px 9px #8e5d3023
+}
+.conversation .portrait i{inset:-39% -42% -45%}
+.conversation .identity b{font-size:20px}
+.conversation .identity .sub{color:#816451;margin-top:1px}
+.conversation .gain{margin-top:2px}
+.conversation .emblem{width:30px;height:30px}
+.conversation .talk{
+ background:none;border-radius:0;padding:0;
+ font-size:clamp(17px,2.5vw,21px);line-height:1.42;text-wrap:pretty
+}
+.conversation .talk:first-child::before{display:none}
+.conversation .replies{margin-top:14px;gap:9px}
+.conversation .reply{
+ padding:8px 12px;min-height:45px;border-radius:22px;
+ background:color-mix(in srgb,var(--tint) 27%,white);
+ box-shadow:0 2px var(--tint);line-height:1.23
+}
+.conversation .reply:is(:focus-visible,:hover){background:var(--tint)}
+.conversation .link{min-height:44px}
+#paper:has(.conversation) :is(.helpBar,.giftApple){
+ display:flex;align-items:center;justify-content:center;margin:0;
+ gap:5px;border-radius:25px;min-height:44px;padding:7px 12px;
+ font:600 16px/1.13 var(--display)
+}
+.conversation~.helpBar .grow{flex:none}
+.conversation~.helpBar>svg:last-child{display:none}
+.conversation~.giftApple{color:#a44635;background:#ffe1cd;box-shadow:inset 0 -2px #f3cbb0}
+.giftApple img{width:22px;height:22px}
+#paper:has(.conversation) .foot{gap:8px;padding-top:10px}
+#paper:has(.conversation) .action:not(.light){background:#338566;box-shadow:0 3px #246348,inset 0 2px #ffffff45}
+#paper:has(.conversation) button:focus-visible{outline-color:#246348}
+#modal:has(.conversation) #notice{top:max(12px,env(safe-area-inset-top));bottom:auto}
+
+@media(min-width:620px){
+ .conversation{
+  display:grid;grid-template-columns:155px minmax(0,1fr);gap:22px;
+  align-items:center
+ }
+ .conversation .identity{flex-direction:column;text-align:center;gap:10px;margin:0}
+ .conversation .identity b{font-size:19px}
+ .conversation .gain{justify-content:center}
+ .conversation .portrait{width:110px;height:110px}
+ .conversation .emblem{width:35px;height:35px}
+ .conversation .words{padding-right:7px}
+ .conversation .replies{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:19px}
+ .conversation .reply{padding:9px 13px;gap:7px}
+}
+/* Keep the bottom row available on short displays. Only the dialogue scrolls. */
+@media(min-width:660px){
+ #paper:has(.conversation){
+  display:grid;grid-template-columns:1.35fr 1fr 2fr;
+  grid-template-rows:auto minmax(0,1fr) auto;column-gap:10px
+ }
+ #modal:has(.conversation) .cap{grid-column:1/-1;margin-bottom:8px}
+ #paper:has(.conversation) .scroll{display:contents}
+ #paper:has(.conversation) .conversation{
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  margin:-5px -4px 12px;padding:7px;grid-auto-rows:max-content
+ }
+ #paper:has(.conversation) .scroll:not(:has(.giftApple)) .helpBar{grid-column:1/3}
+ #paper:has(.conversation) .foot{grid-column:3;padding:0;gap:10px}
+ #paper:has(.conversation) :is(.helpBar,.giftApple){font-size:17px;gap:8px}
+}
+@media(max-width:380px),(max-height:640px){
+ #modal:has(.conversation) .cap{margin:-24px 0 7px;gap:5px}
+ #modal:has(.conversation) .title{font-size:22px}
+ .speakerName{padding:5px 12px 7px 10px;gap:6px}
+ .conversation .portrait{width:65px;height:65px}
+ .conversation .identity{margin-bottom:7px}
+ .conversation .identity b{font-size:18px}
+ .conversation .talk{font-size:16px;line-height:1.35}
+ .conversation .replies{gap:7px;margin-top:10px}
+ .conversation .reply{padding:6px 10px;font-size:15px}
+ #paper:has(.conversation) :is(.helpBar,.giftApple){padding:6px;gap:3px;font-size:15px}
+ .conversation~.helpBar .helpExtra{font-size:13px;padding:3px 5px}
+ .conversation~.helpBar .helpExtra img{height:16px;width:16px}
+}
+@media(max-width:659px){
+ .conversation~.helpBar .grow{flex:0 1 auto}
+}
+@media(min-width:355px) and (max-width:619px){
+ .conversation .replies{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .conversation .reply{padding:8px 9px;gap:6px;font-size:15px}
+ .conversation .reply>svg:last-child{display:none}
+}
+@media(max-width:355px){
+ .speakerName::before,.conversation~.helpBar>svg:first-child{display:none}
+}
+@media(max-height:530px) and (min-width:560px){
+ #paper:has(.conversation){--spacing:19px;border-radius:28px}
+ #modal:has(.conversation) .cap{margin-bottom:2px}
+ .conversation{grid-template-columns:155px minmax(0,1fr);gap:12px}
+ .conversation .identity{gap:6px;margin:0}
+ .conversation .gain{font-size:13px}
+ .conversation .identity b{font-size:16px}
+ .conversation .reply{min-height:41px}
+ #paper:has(.conversation) .scroll{row-gap:7px}
+ #paper:has(.conversation) .conversation{margin-bottom:4px}
+}
+@media(max-height:640px){
+ .conversation .emblem{height:24px;width:24px;right:-5px;bottom:-3px}
+ .conversation .emblem svg{width:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ #paper:has(.conversation),.conversation .face i{animation:none}
+}

@@ -543,7 +543,7 @@ window.GameSave = (() => {
     if (p.phase === 3) {
       if (renovation) {
         if (!house.owned.includes('wardrobe')) house.owned.push('wardrobe')
-      } else if (!Object.keys(house.inside).length) {
+      } else if (!house.planned && !Object.keys(house.inside).length) {
         house.inside = {bed:0, plush:2, plant:3, rug:5}
       }
       delete house.project
@@ -1248,44 +1248,7 @@ function roomToolbar(){
   ui.innerHTML='<div class="entryway">'+leave+journal+'</div><div class="roomOptions">'+options+'</div><div class="roomActions">'+controls+'</div>'
   return
  }
- const h=state.house
- const caption=selection?'Place '+furniture[selection][0].toLowerCase():'Decorate'
- let tools='<div class="row arrangeLine"><span class="grow">'+caption+'</span>'
- if(selection in h.inside)tools+=btn('putaway','Put away','link')
- tools+=btn(selection?'deselect':'finishDecor',selection?'Cancel':'Done','action')+'</div>'
- const list=Object.entries(furniture).map(([id,[label,price]])=>{
-  const owned=h.owned.includes(id)
-  if(id==='wardrobe'&&!owned)return ''
-  return btn((owned?'choose:':'purchase:')+id,img(id)+'<b>'+label+'</b>'+(owned?(id in h.inside?'<span class="inRoom">'+icon('Check',12)+'</span>':''):cost(price)),
-    'pickItem '+(id===selection?'chosen':''),owned?'Select '+label:'Buy '+label+' for '+price+' coins')
- }).join('')
- ui.innerHTML='<div id="decorTray" class="surface">'+tools+'<div class="furnish">'+list+'</div></div>'
- const bar=$('.furnish')
- bar.scrollLeft=indoors.scroll||0
- const currentItem=bar.querySelector('.chosen')
- if(currentItem){
-  const item=currentItem.getBoundingClientRect(),tray=bar.getBoundingClientRect()
-  if(item.left<tray.left||item.right>tray.right)bar.scrollLeft+=item.left-tray.left-(tray.width-item.width)/2
- }
- indoors.scroll=bar.scrollLeft
- bar.onscroll=()=>{if(indoors&&bar.isConnected)indoors.scroll=bar.scrollLeft}
- targets.innerHTML=Array.from({length:12},(_,i)=>{
-  const current=Object.keys(h.inside).find(id=>h.inside[id]===i)
-  if(!selection&&!current)return ''
-  const code=selection?'spot:'+i:'choose:'+current
-  const label=selection?'Place here'+(current?' instead of '+furniture[current][0]:''):'Move '+furniture[current][0]
-  return btn(code,icon(selection?(current?'Repeat':'Plus'):'Move',18),'floorPick',label,'data-slot="'+i+'"')
- }).join('')
-}
-function placeIndoors(i){
- if(!selection||!Number.isInteger(i)||i<0||i>=12)return
- const placed=state.house.inside,other=Object.keys(placed).find(id=>placed[id]===i)
- if(other&&other!==selection){
-  if(placed[selection]==null)delete placed[other]
-  else placed[other]=placed[selection]
- }
- placed[selection]=i
- G.save();audio.play('pickup');playfield.decorate(true)
+ arrangement.draw(ui,targets)
 }
 function useObject(id){
  if(['wardrobe','mirror','rack','vanity'].includes(id))return wardrobe()
@@ -1350,11 +1313,14 @@ function lifeAction(act,id){
  case 'outside':playfield.leave();break
  case 'greet':playfield.greet();break
  case 'decorate':case 'deselect':playfield.decorate(true);break
+ case 'planRoom':playfield.planRoom();break
+ case 'undoDecor':arrangement.undo();break
+ case 'shelf':arrangement.scroll(+id);break
  case 'finishDecor':playfield.decorate(false);break
  case 'remodel':homeBuilder(true);break
  case 'choose':playfield.decorate(true,id===selection?'':id);audio.play('tap');break
- case 'putaway':delete h.inside[selection];G.save();playfield.decorate(true);audio.play('pickup');break
- case 'spot':placeIndoors(+id);break
+ case 'putaway':arrangement.move(selection,null);break
+ case 'spot':arrangement.move(selection,+id);break
  default:
   if(!boutiqueAction(act,id))buildingAction(act,id)
  }
@@ -1455,8 +1421,8 @@ async function wearDraft(buying){
   button.disabled=false;button.innerHTML=original;savingLook=false
  }
 }
-let furnishingOrigin=''
-function boutiqueAction(act,id){
+let furnishingOrigin='',furnishingSlot=null
+function boutiqueAction(act,id,slot=null){
  const h=state.house,d=lookDraft
  switch(act){
  case 'sampleLook':{
@@ -1496,9 +1462,13 @@ function boutiqueAction(act,id){
   const [name,price]=furniture[id]
   if(!price||h.owned.includes(id))return true
   if(state.coins<price){flash('Earn '+(price-state.coins)+' more coins to buy this.');return true}
+  furnishingSlot=slot
+  const other=slot==null?null:arrangement.occupant(slot)
+  const details=slot===null?'Drag it from the shelf to arrange your room.':
+   other?'This puts the '+furniture[other][0].toLowerCase()+' back on your shelf.':'It’ll go right where you dropped it.'
   furnishingOrigin=act==='purchase'?'close':'department:2'
   page('confirmBuy','Buy '+name.toLowerCase()+'?', '<div class="stack center empty itemConfirm">'+img(id)+'<p>'+
-   (h.phase<3?'Keep it in your collection until your cottage is ready.':'You can move it anytime in Decorate.')+
+   details+
    '</p><p class="sub">You’ll have '+(state.coins-price)+' coins left.</p></div>',btn(furnishingOrigin,'Cancel','action light')+btn('buyHome:'+id,'Buy '+cost(price),'action gold'))
   return true
  }
@@ -1506,13 +1476,17 @@ function boutiqueAction(act,id){
   if(view!=='confirmBuy'||!Object.hasOwn(furniture,id))return true
   const [name,price]=furniture[id]
   if(!price||h.owned.includes(id)||price>state.coins)return true
-  h.owned.push(id);state.coins-=price;G.save();hud();audio.play('buy')
-  if(furnishingOrigin==='close'&&indoors?.id==='house'){closePanel();playfield.decorate(true,id)}
-  else{shop(false,false,2);flash(name+' added to your collection!')}
+  h.owned.push(id);state.coins-=price;audio.play('buy')
+  if(furnishingOrigin==='close'&&editing){
+   closePanel()
+   if(furnishingSlot!=null)arrangement.move(id,furnishingSlot)
+   else{G.save();playfield.decorate(true,id)}
+  }else{G.save();shop(false,false,2);flash(name+' added to your collection!')}
+  hud()
   return true
  }
  case 'placeFurniture':
-  if(h.owned.includes(id)&&h.phase===3){closePanel();playfield.visitHome();playfield.decorate(true,id)}
+  if(h.owned.includes(id))playfield.planRoom(id)
   return true
  default:return false
  }
@@ -1606,6 +1580,7 @@ function homeBuilder(remodel=false,keep=false){
    footer=btn('construct',text+cost(G.stages[phase].price),'action','',G.readyToBuild()?'':'disabled')
   }else footer=btn('buildingStep:'+p.phase,icon('ArrowLeft',17)+'Back to '+buildNames[p.phase].toLowerCase())
  }
+ if(!renovation)footer=btn('planRoom',icon('Palette',18)+'Plan room','action light')+footer
  page('build',icon('House',24)+title,body+'</section>',footer,renovation&&!remodel?'remodel':'',keep)
  playfield.previewBuilding($('#buildPreview'),homeFrame({...houseDraft,phase:Math.min(3,phase+1)}))
 }
@@ -1939,6 +1914,536 @@ const villageHelp=(()=>{
 })()
 
 ;
+// The sun follows local time. Everything else moves in village coordinates,
+// so a glowing window or a butterfly stays in place as the camera follows you.
+const paintAmbience=(()=>{
+ const tau=2*Math.PI, sin=Math.sin, cos=Math.cos
+ const fade=(from,to,x)=>{
+  const t=Math.max(0,Math.min(1,(x-from)/(to-from)))
+  return t*t*(3-2*t)
+ }
+
+ // Build the soft-edged lights once. A single village uses a few dozen
+ // of them at dusk, including the reflected light on the paths.
+ function glow(colors){
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=160
+  const pen=tile.getContext('2d'),g=pen.createRadialGradient(80,80,0,80,80,80)
+  for(const [r,tint] of colors)g.addColorStop(r,tint)
+  pen.fillStyle=g
+  pen.fillRect(0,0,160,160)
+  return tile
+ }
+ const candle=glow([[0,'#fff7ae'],[.22,'#ffd974b5'],[.54,'#ffb94852'],[1,'#ff993300']])
+ const spark=glow([[0,'#ffffe2'],[.12,'#ffffb8'],[.3,'#ffeb6780'],[1,'#f6ff8100']])
+ const cloud=glow([[0,'#fffce8'],[.48,'#fff9f5c4'],[1,'#fff5f200']])
+ const shade=glow([[0,'#59341377'],[.5,'#75512345'],[1,'#8b5b0500']])
+ const plazaFlowers=[[-1.59,-3.73],[1.75,-1.05],[2.21,7.38],[-4.76,5.37],[-.64,10.11],[6.25,4.83],[11.94,3.13]]
+ const laneFlowers=[[-4.1,.42],[3.9,-.13],[.8,6.61],[-5.89,7.06],[7.66,4.96]]
+ const wings=[['#fffbdb','#ffaf38','#c96a34'],['#a9faff','#539fe5','#4350a2'],['#fff6c7','#ff84a3','#ce4972']]
+
+ function butterfly(c,x,y,phase,time,reduced,i){
+  const [rim,base,tip]=wings[i%wings.length]
+  const lift=.56+.19*sin(phase*2)
+  c.drawImage(shade,x-.19,y-.05,.38,.14)
+  c.save();c.translate(x,y-lift);c.rotate(.44*sin(phase)+.42*cos(phase*1.3))
+  const flap=reduced?.93:.23+.77*(.5+.5*sin(time*18+2*i))
+  for(const side of [-1,1]){
+   c.save();c.scale(side*flap,1)
+   const g=c.createLinearGradient(0,0,.21,0)
+   g.addColorStop(0,tip);g.addColorStop(.74,base);g.addColorStop(1,rim)
+   c.beginPath();c.moveTo(.012,.04)
+   c.bezierCurveTo(.21,-.024,.21,.168,.096,.151)
+   c.quadraticCurveTo(.04,.14,.012,.04)
+   c.moveTo(0,.02)
+   c.bezierCurveTo(.19,-.39,.39,-.02,.09,.055)
+   c.quadraticCurveTo(.02,.07,0,.02)
+   c.fillStyle=g;c.fill()
+   c.lineJoin='round';c.lineWidth=.014;c.strokeStyle=tip;c.stroke()
+   c.fillStyle=rim;c.beginPath()
+   c.arc(.151,-.079,.031,0,tau);c.moveTo(.138,.089);c.arc(.12,.089,.018,0,tau);c.fill()
+   c.restore()
+  }
+  c.fillStyle='#693c38';c.beginPath();c.ellipse(0,.022,.023,.099,0,0,tau);c.fill()
+  c.beginPath();c.arc(0,-.064,.035,0,tau);c.fill()
+  c.restore()
+ }
+
+ return function paintAmbience({c,w,h,u,X,Y,lane,time,reduced,now,placing}){
+  const hour=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600
+  const morning=fade(5.2,7.45,hour),evening=fade(17.3,20,hour)
+  const night=1-morning+evening
+  const gold=fade(5.35,6.9,hour)*fade(10,6.9,hour)*.66+fade(15,17.75,hour)*fade(19.9,17.75,hour)
+  const lit=1-fade(5.75,7.1,hour)+fade(16.95,19.05,hour)
+  const t=reduced?0:time
+  const game=window.GameSave.state
+
+  c.save()
+  // Warm late sun and cool shadows, with lighter ground near the square.
+  if(night<1){
+   const sky=c.createLinearGradient(0,0,0,h)
+   sky.addColorStop(0,'rgba(255,172,97,'+(.05+.24*gold)+')')
+   sky.addColorStop(.52,'rgba(255,143,69,'+(.11*gold)+')')
+   sky.addColorStop(1,'rgba(221,86,113,'+(.16*gold)+')')
+   c.globalAlpha=1-night;c.fillStyle=sky;c.fillRect(0,0,w,h)
+  }
+  if(night>0){
+   const twilight=c.createLinearGradient(0,0,0,h)
+   twilight.addColorStop(0,'#1a1555a9')
+   twilight.addColorStop(.52,'#29236e6c')
+   twilight.addColorStop(1,'#25105199')
+   c.globalAlpha=night;c.fillStyle=twilight;c.fillRect(0,0,w,h)
+  }
+  c.globalAlpha=1
+  // Work in projected world units with the origin on the village green.
+  c.translate(X(0),Y(0));c.scale(u,u)
+  const depth=Y(1)/u-Y(0)/u
+  const show=(x,y,r)=>X(x)+r*u>0&&X(x)-r*u<w&&Y(0)+(y+r)*u>0&&Y(0)+(y-r)*u<h
+  function light(tile,x,y,rx,ry,opacity){
+   c.globalAlpha=Math.min(1,opacity)
+   c.drawImage(tile,x-rx,y-ry,rx*2,ry*2)
+   c.globalAlpha=1
+  }
+  function windowLight(x,y,r,round){
+   c.save();c.translate(x,y)
+   light(candle,0,0,3.24*r,3*r,.68*lit)
+   c.scale(1,.848)
+   c.beginPath()
+   if(round)c.arc(0,0,r,0,tau)
+   else c.rect(-r,-r,2*r,r*1.81)
+   c.clip()
+   const glass=c.createLinearGradient(0,-r,0,r)
+   glass.addColorStop(0,'#ffb94b');glass.addColorStop(.54,'#fff6a2');glass.addColorStop(1,'#fffbd1')
+   c.fillStyle=glass;c.globalAlpha=lit
+   // Preserve the cottage's wooden crossbars.
+   const gap=round?r*.11:.037
+   for(const dx of [-1,1])for(const dy of [-1,1])c.fillRect(dx*gap,dy*gap,dx*(r-gap),dy*(r-gap))
+   c.restore()
+  }
+  function cottage(x,z,k){
+   if(!show(x,z*depth-2,4))return
+   c.save();c.translate(x,z*depth);c.scale(k,Math.abs(k))
+   if(lit){
+    // Project the three window shapes and the door from build/houses.js.
+    for(const s of [-1,1])windowLight(1.414*s,-.163,.374,false)
+    windowLight(0,-1.452,.34,true)
+    windowLight(0,-.223,.174,true)
+    light(candle,0,1.54,1.74,.72,.36*lit)
+   }
+   // Little drifting puffs rise from the chimney on the far side of the ridge.
+   if(!reduced)for(let i=0;i<3;i++){
+    const age=(t*.165+i/3)%1,r=.142+age*.293
+    light(cloud,-1.486+.48*age+.114*sin(4*age+.96*t),-4.015-1.58*age,r,r*.97,.36*sin(age*Math.PI))
+   }
+   c.restore()
+  }
+  if(lane){
+   cottage(-6.35,-4,.835);cottage(6.35,-4,-.835)
+   if(game.house.phase===3)cottage(0,-4.05,1)
+  }else{
+   cottage(-4.4,-4.05,1)
+   if(lit){
+    // Shop lights sit under the curved edge of the striped awning.
+    const eave=-4.45*depth-1.206
+    for(let i=-3;i<=3;i++){
+     const x=4.35+i*.566
+     light(candle,x,eave,.42,.42,.87*lit)
+     c.fillStyle='#fffbd6';c.globalAlpha=lit;c.beginPath();c.arc(x,eave,.061,0,tau);c.fill()
+    }
+    light(candle,4.35,eave+.69,2.18,1.38,.35*lit)
+    light(candle,4.35,eave+1.99,2.5,.76,.34*lit)
+    const lamp=game.placed.lantern
+    if(lamp&&placing!=='lantern'){
+     light(candle,lamp.x,lamp.y*depth,1.5,.74,.49*lit)
+     light(candle,lamp.x,lamp.y*depth-1.24,.88,.91,lit)
+    }
+   }
+  }
+  const flowers=lane?laneFlowers:plazaFlowers
+  for(const [i,[x,z]] of flowers.entries()){
+   if(!show(x,z*depth,2))continue
+   if(lit<1){
+    const phase=t*(.85+.067*(i%3))+i*2.5
+    c.globalAlpha=1-lit
+    butterfly(c,x+.56*sin(phase),z*depth+.21*cos(1.71*phase),phase,t,reduced,i)
+    c.globalAlpha=1
+   }
+   if(lit)for(let j=0;j<4;j++){
+    const seed=2.73*i+1.738*j,phase=t*(.67+j*.13)+seed
+    const brightness=.5+.5*sin(phase*2.2+seed)
+    const size=.097+.134*brightness
+    const px=x+.82*cos(phase)+.6*sin(seed)
+    const py=z*depth-.49+.46*sin(phase*1.31+seed*1.7)+.13*cos(phase*2.13)
+    light(spark,px,py,size,size,lit*(.22+.78*brightness))
+   }
+  }
+  c.restore()
+ }
+})()
+
+;
+// Golden apples ripen above the ordinary red fruit in the square.
+const orchard=(()=>{
+ const spots=[[-1.35,-10.59],[1.88,-10.13],[1.30,-8.83]]
+ const tilt=Math.sin(Math.PI*32/180)
+ const replies={
+  mallow:'Oh! Could you hold it up to the light? I want to find that exact shade of yarn.',
+  miso:'A perfectly crisp apple. I’ll eat it very quietly in case I’m asleep.',
+  sprig:'One puff for a baked apple! Two puffs and we’re calling it a campfire.',
+  pip:'One golden apple, delivered by a friend. Where did I put my good ink?',
+  biscuit:'You take a bite! I take a bite! Can we make the crunch at the same time?',
+  poppy:'Darling, a golden apple! The roses are positively green with envy.',
+  mochi:'A gift left on a writer’s desk. A single leaf. By midnight, only the core remains…',
+  fern:'If we cut it across the middle, we’ll find a little star. Here, you get half!',
+  sunny:'What a pass! Right into my wings! You and me, doubles tournament, Saturday!',
+  hazel:'Just in time for my break. Pull up a stump and I’ll slice us a few wedges.'
+ }
+ const apple='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M12 10q0-5-3-7" fill="none" stroke="#8e5535" stroke-width="2"/><path fill="#51995b" d="M12 7q0-6 8-6-1 7-8 6"/><path fill="#ee9726" d="M12 8C1 3-1 17 7 22q2 1 5 0 3 1 5 0C25 17 23 3 12 8"/><ellipse cx="7" cy="12" rx="1.8" ry="2.4" fill="#ffed9d"/></svg>'
+ let target=-1
+ const pickedAt=[]
+
+ // Saved apples keep overnight. Each spot and recipient resets at daybreak.
+ function basket(){
+  const b=state.appleBasket
+  const valid=Number.isSafeInteger(b?.count)&&b.count>=0
+  if(valid&&b.date===state.date&&Array.isArray(b.picked)&&Array.isArray(b.shared))return b
+  return {date:state.date,count:valid?b.count:0,picked:[],shared:[]}
+ }
+ function hit(x,y){
+  let distance=.53
+  target=-1
+  spots.forEach(([a,b],i)=>{
+   const d=Math.hypot(x-a,(y-b)*tilt)
+   if(d<distance){distance=d;target=i}
+  })
+  return target>=0
+ }
+ function pick(x,y){
+  if(x!==undefined)hit(x,y)
+  if(target<0)return
+  G.checkDay()
+  const b=basket()
+  if(b.picked.includes(target))return flash('Another golden apple will grow here tomorrow.')
+  b.picked.push(target)
+  b.count++
+  state.appleBasket=b
+  G.save()
+  pickedAt[target]=performance.now()/1000
+  audio.play('pickup')
+  flash('Golden apple! Give it to a friend in a chat.')
+ }
+ function canGive(b,id){
+  return b.count>0&&Object.hasOwn(replies,id)&&!b.shared.includes(id)
+ }
+ function button(id){
+  const b=basket()
+  return canGive(b,id)?btn('giveApple:'+id,apple+'Give apple','giftApple','Give apple to '+villagers[id].name):''
+ }
+ function give(id){
+  if(view!=='talk'||id!==lastFriend)return
+  G.checkDay()
+  const b=basket()
+  if(!canGive(b,id))return
+  b.count--
+  b.shared.push(id)
+  state.appleBasket=b
+  state.friendship[id]=(state.friendship[id]||0)+1
+  G.save()
+  playfield.celebrate(false)
+  chatPage('gift')
+ }
+ function note(){
+  const b=basket()
+  const hint=b.count?'Give an apple in a chat for a friendship heart.':
+   b.picked.length===spots.length?'More will grow tomorrow.':'Tap the sparkling fruit in the square, between the shops.'
+  return '<div class="row tile">'+apple+'<div class="grow"><b>Golden apples · '+b.count+'</b><p class="sub">'+hint+'</p></div></div>'
+ }
+
+ function sparkle(c,x,y,r){
+  c.beginPath()
+  c.moveTo(x,y-r)
+  c.quadraticCurveTo(x,y,x+.75*r,y)
+  c.quadraticCurveTo(x,y,x,y+r)
+  c.quadraticCurveTo(x,y,x-.75*r,y)
+  c.quadraticCurveTo(x,y,x,y-r)
+  c.fillStyle='#fffde3'
+  c.fill()
+ }
+ function paint({c,u,X,Y,time,reduced}){
+  const b=state.appleBasket
+  spots.forEach(([x,y],i)=>{
+   const picked=b?.date===state.date&&Array.isArray(b.picked)&&b.picked.includes(i)
+   const age=time-pickedAt[i]
+   if(picked&&(reduced||!(age<.5)))return
+   const pulse=reduced?.6:.5+.5*Math.sin(time*3+i*2)
+   const r=u*.255
+   c.save()
+   c.translate(X(x),Y(y))
+   c.scale(r,r)
+   if(picked){
+    const t=Math.max(0,age*2)
+    c.translate(0,-4*t+t*t)
+    c.globalAlpha*=1-t*t
+   }
+   const halo=c.createRadialGradient(0,0,.65,0,0,1.85)
+   halo.addColorStop(0,'#fff477d4')
+   halo.addColorStop(1,'#fff47700')
+   c.fillStyle=halo
+   c.fillRect(-2,-2,4,4)
+   c.beginPath()
+   c.moveTo(0,-.6)
+   c.quadraticCurveTo(0,-1.1,-.28,-1.35)
+   c.lineCap='round'
+   c.lineWidth=.15
+   c.strokeStyle='#835134'
+   c.stroke()
+   c.beginPath()
+   c.ellipse(.35,-1.09,.45,.21,-.53,0,Math.PI*2)
+   c.fillStyle='#85c943'
+   c.strokeStyle='#4c892b'
+   c.lineWidth=.08
+   c.fill()
+   c.stroke()
+   const gold=c.createRadialGradient(-.36,-.38,.08,0,0,1.04)
+   gold.addColorStop(0,'#fffba9')
+   gold.addColorStop(.52,'#ffcf2c')
+   gold.addColorStop(1,'#e07b18')
+   c.beginPath()
+   c.moveTo(0,-.68)
+   c.bezierCurveTo(-1.45,-1.38,-1.2,1.21,0,.84)
+   c.bezierCurveTo(1.2,1.21,1.45,-1.38,0,-.68)
+   c.fillStyle=gold
+   c.fill()
+   c.strokeStyle='#fff5b7'
+   c.stroke()
+   sparkle(c,-1.16,-.88,.33+.38*pulse)
+   sparkle(c,1.14,.46,.54-.26*pulse)
+   c.restore()
+  })
+ }
+ return {paint,hit,pick,button,give,reply:id=>replies[id],note}
+})()
+
+;
+// Keep dragging transient. Only completed moves change the saved room.
+const arrangement=(()=>{
+ const history=[]
+ let drag=null,blockClick=false
+ const occupant=slot=>Object.keys(state.house.inside).find(id=>state.house.inside[id]===slot)
+ function draw(ui,tiles){
+  const h=state.house
+  const header=btn('undoDecor',icon('RotateCcw',19)+'Undo','undoMove','Undo last move',history.length?'':'disabled')+
+   '<span class="grow">'+(h.phase<3?'Room plan':'Decorate')+'</span>'+cost(state.coins)+
+   btn('finishDecor',icon('Check',18)+'Done')
+  let caption=selection?'<span>'+furniture[selection][0]+'</span>':'<span>Furniture</span>'
+  if(selection in h.inside)caption+=btn('putaway',icon('Package',17)+'Put away','storePiece')
+  else caption+='<small>'+(selection?'Tap a spot':'Drag or tap to place')+'</small>'
+  const controls=selection?btn('deselect','Cancel','stopChoosing'):
+    btn('shelf:-1',icon('ArrowLeft',19),'pageShelf','Previous furniture')+
+    btn('shelf:1',icon('ArrowRight',19),'pageShelf','More furniture')
+  const cards=Object.keys(furniture).filter(id=>id!=='wardrobe'||h.owned.includes(id))
+   .sort((a,b)=>Number(h.owned.includes(b))-Number(h.owned.includes(a)))
+   .map(id=>{
+    const [name,price]=furniture[id],owned=h.owned.includes(id),placed=id in h.inside
+    const badge=!owned?cost(price):placed?'<span class="inRoom">'+icon('Check',12)+'</span>':''
+    return btn((owned?'choose:':'purchase:')+id,img(id)+'<b>'+name+'</b>'+badge,
+     'pickItem'+(selection===id?' chosen':''),owned?(placed?'Move ':'Place ')+name:'Buy '+name+' for '+price+' coins',
+     'data-furniture="'+id+'" aria-pressed="'+(selection===id)+'"')
+   }).join('')
+  ui.innerHTML='<div class="decorBar surface row">'+header+'</div>'+
+    '<div id="decorTray" class="surface"><div class="row arrangeLine"><div class="grow row">'+caption+'</div>'+controls+'</div>'+
+    '<div class="furnish">'+cards+'</div><div class="shelfReturn">'+icon('PackageOpen',29)+'Drop to put away</div></div>'+
+    '<div id="carry" hidden></div>'
+  const bar=$('.furnish')
+  bar.scrollLeft=indoors.scroll||0
+  const current=bar.querySelector('.chosen')
+  if(current){
+   const item=current.getBoundingClientRect(),tray=bar.getBoundingClientRect()
+   if(item.left<tray.left||item.right>tray.right)bar.scrollLeft+=item.left-tray.left-(tray.width-item.width)/2
+  }
+  const sync=()=>{
+   if(!bar.isConnected)return
+   indoors.scroll=bar.scrollLeft
+   if(selection)return
+   $('[data-do="shelf:-1"]').disabled=bar.scrollLeft<1
+   $('[data-do="shelf:1"]').disabled=bar.scrollWidth-bar.clientWidth-bar.scrollLeft<1
+  }
+  sync()
+  bar.onscroll=sync
+  tiles.classList.toggle('choosing',!!selection)
+  tiles.setAttribute('aria-label','Floor, four columns and three rows')
+  tiles.innerHTML=Array.from({length:12},(_,i)=>{
+   const id=occupant(i),name=id?furniture[id][0]:''
+   const attrs='data-slot="'+i+'"'+(id?' data-item="'+id+'"':'')
+   if(!selection&&!id)return '<i class="floorPick" '+attrs+'></i>'
+   const label=(selection?'Place '+furniture[selection][0]+(id?', replacing '+name:''):'Move '+name)+', row '+(1+Math.floor(i/4))+', column '+(1+i%4)
+   return btn(selection?'spot:'+i:'choose:'+id,selection?icon(id?'Repeat':'Plus',16):'',
+    'floorPick'+(id===selection?' chosen':''),label,attrs)
+  }).join('')
+ }
+ function scroll(by){
+  const bar=$('.furnish')
+  bar.scrollBy({left:by*bar.clientWidth*.88,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ function finish(){
+  G.save()
+  audio.play('pickup')
+  playfield.decorate(true)
+ }
+ function move(id,slot){
+  const h=state.house,layout=h.inside
+  if(!editing||!h.owned.includes(id))return
+  if(slot!==null&&(!Number.isInteger(slot)||slot<0||slot>=12))return
+  if((layout[id]??null)===slot)return playfield.decorate(true)
+  history.push({...layout})
+  if(history.length>30)history.shift()
+  if(slot===null)delete layout[id]
+  else{
+   const other=occupant(slot)
+   if(other){
+    if(id in layout)layout[other]=layout[id]
+    else delete layout[other]
+   }
+   layout[id]=slot
+  }
+  finish()
+  if(slot!==null&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const tile=$('#tiles').children[slot]
+   tile.classList.add('landed')
+   tile.addEventListener('animationend',()=>tile.classList.remove('landed'),{once:true})
+  }
+ }
+ function undo(){
+  if(!editing||!history.length)return
+  state.house.inside=history.pop()
+  finish()
+ }
+ function start(e){
+  if(!e.isPrimary||e.button!==0||drag)return
+  blockClick=false
+  if(!editing)return
+  // Capture a deliberate touch on a toolbar or purchase control as well.
+  // The browser can delay or omit the synthetic click after a fast swipe.
+  if(e.pointerType==='touch'){
+   const button=e.target.closest('#roomUI button:not([data-furniture]),#modal .foot button,#modal .cap button')
+   if(button&&!button.disabled&&(!modal.open||view==='confirmBuy')){
+    drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,owner:button,control:true}
+    button.setPointerCapture(e.pointerId)
+    return
+   }
+  }
+  if(modal.open)return
+  const owner=e.target.closest('[data-furniture],.floorPick,#world')
+  if(!owner)return
+  const card=owner.dataset.furniture
+  // A tall piece can extend above its footprint into the previous row.
+  const painted=!card&&playfield.objectAt(e)
+  const floor=owner.dataset.item
+  let id=card||floor||painted
+  if(painted&&floor&&painted!==floor){
+   const rect=owner.getBoundingClientRect()
+   if(e.clientY>rect.top+rect.height*.63)id=painted
+  }
+  if(!id&&!owner.dataset.do)return
+  const bar=$('.furnish')
+  drag={owner,pointer:e.pointerId,id,card,x:e.clientX,y:e.clientY,bar,left:bar.scrollLeft}
+  owner.setPointerCapture(e.pointerId)
+ }
+ function update(e){
+  if(!drag||drag.pointer!==e.pointerId)return
+  const d=drag,x=e.clientX,y=e.clientY,dx=x-d.x,dy=y-d.y
+  if(!d.mode){
+   if(Math.hypot(dx,dy)<7)return
+   // A sideways swipe browses the shelf. Lifting off it begins placement.
+   if(!d.id){blockClick=true;return cancel()}
+   d.mode=d.card&&e.pointerType!=='mouse'&&Math.abs(dx)>1.4*Math.abs(dy)?'scroll':'move'
+   blockClick=true
+  }
+  if(d.mode==='scroll'){
+   if(dy>-32){d.bar.scrollLeft=d.left-dx;return}
+   d.mode='move'
+   d.bar.scrollLeft=d.left
+  }
+  const tray=$('#decorTray'),ghost=$('#carry')
+  if(ghost.hidden){
+   ghost.innerHTML=img(d.id)+'<b></b>'
+   ghost.hidden=false
+   document.body.classList.add('carrying')
+   d.owner.classList.add('lifting')
+   d.tiles=[...$('#tiles').children].map(el=>({el,rect:el.getBoundingClientRect()}))
+   d.placed=d.id in state.house.inside
+   d.price=state.house.owned.includes(d.id)?0:furniture[d.id][1]
+  }
+  const contains=rect=>x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom
+  let tile=d.tiles.find(o=>contains(o.rect))?.el
+  if(!tile){
+   const item=playfield.objectAt(e)
+   if(item)tile=d.tiles[state.house.inside[item]]?.el
+  }
+  if(d.tile!==tile){
+   d.tile?.classList.remove('dropHere')
+   tile?.classList.add('dropHere')
+   d.tile=tile
+  }
+  d.store=!d.card&&d.placed&&contains(tray.getBoundingClientRect())
+  tray.classList.toggle('returning',d.store)
+  const other=tile?.dataset.item
+  const label=d.store?'Put away':!tile?'':d.price?'Buy for '+d.price+' coins':
+    other&&other!==d.id?(d.placed?'Swap with ':'Store ')+furniture[other][0]:furniture[d.id][0]
+  if(ghost.lastChild.textContent!==label)ghost.lastChild.textContent=label
+  ghost.style.transform='translate3d('+x+'px,'+y+'px,0)'
+ }
+ function cancel(){
+  if(!drag)return
+  const d=drag
+  drag=null
+  if(d.owner.hasPointerCapture(d.pointer))d.owner.releasePointerCapture(d.pointer)
+  d.owner.classList.remove('lifting')
+  d.tile?.classList.remove('dropHere')
+  document.body.classList.remove('carrying')
+  $('#decorTray')?.classList.remove('returning')
+  const ghost=$('#carry')
+  if(ghost)ghost.hidden=true
+ }
+ function end(e){
+  if(!drag||drag.pointer!==e.pointerId)return
+  update(e)
+  if(!drag)return
+  const {id,mode,store,tile,price,owner,control}=drag
+  cancel()
+  // Resolve taps on release and consume any synthetic click for this pointer.
+  if(!mode&&e.pointerType==='touch'&&editing&&(!modal.open||control)){
+   blockClick=true
+   actions(owner.dataset.do||'choose:'+id)
+   return
+  }
+  if(mode!=='move'||modal.open||!editing)return
+  if(store)return move(id,null)
+  if(!tile)return
+  const slot=Number(tile.dataset.slot)
+  if(price)boutiqueAction('purchase',id,slot)
+  else move(id,slot)
+ }
+ document.addEventListener('pointerdown',start,true)
+ document.addEventListener('pointermove',update,true)
+ document.addEventListener('pointerup',end,true)
+ for(const type of ['lostpointercapture','pointercancel'])document.addEventListener(type,e=>{
+  if(drag?.pointer===e.pointerId)cancel()
+ },true)
+ for(const type of ['resize','blur','pagehide'])window.addEventListener(type,cancel)
+ document.addEventListener('contextmenu',e=>{if(drag)e.preventDefault()})
+ document.addEventListener('click',e=>{
+  if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false}
+ },true)
+ window.addEventListener('keydown',e=>{
+  if(!editing||modal.open)return
+  if(e.key==='Escape'&&drag){e.preventDefault();e.stopImmediatePropagation();cancel()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();cancel();undo()}
+ },true)
+ return {draw,scroll,move,occupant,undo,cancel,reset(){history.length=0},get moving(){return drag?.mode==='move'?drag.id:null}}
+})()
+
+;
 const $=selector=>document.querySelector(selector)
 const G=window.GameSave, state=G.state, audio=window.MeadowAudio, modal=$('#modal')
 const periods=['Morning','Afternoon','Evening'], week=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
@@ -1967,6 +2472,11 @@ function flash(msg){
 }
 function clock(){
  const now=new Date()
+ const night=now.getHours()>=19||now.getHours()<6
+ const clockIcon=$('.clock img')
+ if(night&&!clockIcon.hidden)clockIcon.insertAdjacentHTML('afterend','<i class="nightSky">'+icon('Moon',32,true)+icon('Sparkles',14,true)+'</i>')
+ if(!night) $('.nightSky')?.remove()
+ clockIcon.hidden=night
  $('#time').textContent=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
  $('#date').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
  if(G.checkDay()){
@@ -2086,6 +2596,7 @@ function shop(bag=false,keep=false,section=0){
  const h=state.house,art=[]
  const desc=section===2?'For your cottage':section===1?'Outfits':'For the village'
  let body='<div class="market">'+tools+'<div class="stack"><div class="balance"><span>'+desc+'</span>'+cost(state.coins)+'</div>'
+ if(bag&&section===0)body+=orchard.note()
  let cards='',note=''
  if(section===1){
   for(const [id,[name,price]] of tailoring.entries()){
@@ -2103,11 +2614,11 @@ function shop(bag=false,keep=false,section=0){
   for(const [id,[name,price]] of Object.entries(furniture)){
    const owned=h.owned.includes(id)
    if(bag?!owned:!price)continue
-   const control=owned?(h.phase===3?btn('placeFurniture:'+id,'Place','action','Place '+name):'<span class="kept">'+icon('Check',14)+' Owned</span>'):
+   const control=owned?btn('placeFurniture:'+id,h.phase===3?'Place':'Plan','action','Place '+name):
      btn('furnishBuy:'+id,cost(price),'action gold','Buy '+name+' for '+price+' coins')
    cards+='<div class="shopItem">'+img(id)+'<b>'+name+'</b>'+control+'</div>'
   }
-  note=h.phase===3?'Arrange your furniture in Home → Decorate.':'Collect furniture now and arrange it when your cottage is ready.'
+  note=h.phase===3?'Arrange your furniture in Home → Decorate.':'Try your furniture in Home → Plan room while you build.'
  }else{
   for(const id of bag?state.owned:Object.keys(catalog)){
    const item=catalog[id],owned=state.owned.includes(id),placed=!!state.placed[id]
@@ -2194,6 +2705,9 @@ function chatPage(moment,first=false){
  }else if(moment.startsWith('memory')){
   line=option.memory
   detail=icon('Heart',15,true)+v.name+' remembered your answer'
+ }else if(moment==='gift'){
+  line=orchard.reply(id)
+  detail=icon('Heart',15,true)+' +1 friendship'
  }else line=v.small[i]
  const mark='<span class="emblem">'+icon(v.symbol,19,v.symbol==='Heart')+'</span>'
  const heading='<div class="row identity"><span class="face">'+portrait(id)+mark+'</span><div class="grow"><b>'+v.role+'</b><p class="sub">'+v.kind+'</p>'+
@@ -2214,7 +2728,7 @@ function chatPage(moment,first=false){
  let action=moment==='tasks'?btn('tasks','Daily tasks'):btn('pep',icon('Sparkles',18)+' Pep talk')
  if(id==='pip'&&moment!=='tasks')action=btn('shop','Visit shop')
  if(indoors?.hosts.some(p=>p.id===id))action=btn('close','Back to room')
- page('talk',v.name+' '+heart(state.friendship[id]),scroller+villageHelp.chatButton(id),
+ page('talk','<span class="speakerName" style="--tint:'+v.color+';--accent:'+v.accent+'">'+v.name+'</span> '+heart(state.friendship[id]),scroller+villageHelp.chatButton(id)+orchard.button(id),
   btn('more','Chat more','action light')+action,chatBack==='friends'?'friends':'')
  audio.speak(id)
 }
@@ -2234,12 +2748,13 @@ function home(back=false){
   ['Footprints','Explore','Tap to walk or drag the joystick to steer. Pick a stop on the map to visit it. You can also use WASD or the arrow keys.'],
   ['MessageCircleMore','Meet the neighbors','Choose a reply when a neighbor asks for help. They’ll remember what you said. Turn on sound to hear each one’s musical voice.'],
   ['House','Blossom Lane','Open Home to plan your cottage. Each task earns a plank, your daily gift adds two, and your first chat with each neighbor that day earns a heart. Finish the roof after six active days. They can be weeks apart.'],
+  ['Heart','Share a golden apple','Pick sparkling apples between the shops in the square. Give one to a friend in a chat for an extra heart. Three grow each day.'],
   ['House','Step inside','Tap a cottage to enter. Walk around, tap a neighbor to chat, or use Decorate in your own home. Walk onto the clover mat to go outside.'],
   ['Shirt','Dress up','Try a sample in Look or mix your own face, hair, clothes and hat. All faces are free. Buying an outfit unlocks every color.'],
   ['ListChecks','Your real routine','Edit the example tasks in your journal. Check them off as you do them in real life to earn 20 coins each.'],
   ['PawPrint','Team up','Ask a neighbor for help before checking off a task. They’ll suggest a first step and you’ll earn 10 extra coins when you finish.'],
   ['Gift','Your daily gift','Finish today’s list and claim 50 extra coins. Your list refreshes at midnight.'],
-  ['Store','Decorate','Find clothes and furniture in Pip’s shop. Open Home → Decorate to arrange your room. Pick Exterior to start a renovation and earn a wardrobe. Outdoor decorations go in your bag.']
+  ['Store','Decorate','Find clothes and furniture in Pip’s shop. Drag pieces onto the floor or back to the shelf in Home → Decorate. While you build, use Plan room to save your layout. Pick Exterior to start a renovation and earn a wardrobe. Outdoor decorations go in your bag.']
  ]
  page('home',img('sun')+'Clover Cove','<div class="stack">'+tips.map(([i,k,t])=>'<div><h3 class="row">'+icon(i,19)+k+'</h3><p>'+t+'</p></div>').join('')+'</div>',btn('tasks','My daily tasks'),back?'settings':'')
 }
@@ -2247,6 +2762,8 @@ function actions(cmd){
  const [act,id]=cmd.split(':')
  if(act.startsWith('help'))return villageHelp.act(act,id)
  switch(act){
+ case 'pickApple':orchard.pick();break
+ case 'giveApple':orchard.give(id);break
  case 'map':villageMap();break
  case 'region':villageMap(id==='lane');break
  case 'travel':closePanel();playfield.travel(id);break
@@ -2378,26 +2895,30 @@ const playfield=(()=>{
   if(indoors){
    if(editing){
     const tray=$('#decorTray').getBoundingClientRect()
-    u=Math.min(w/12.42,(tray.top-40)/7.3)
+    const top=$('.decorBar').getBoundingClientRect().bottom
+    u=Math.max(1,Math.min(w/12.05,(tray.top-top)/6.93))
+    l=w/2
+    t=(top+tray.top)/2+.49*u
+    const tiles=$('#tiles')
+    tiles.style.setProperty('--cellw',2.68*u+'px')
+    tiles.style.setProperty('--cellh',3.14*u*K+'px')
+    for(const b of tiles.children){
+     const pos=tilePoint(+b.dataset.slot)
+     b.style.left=X(pos.x)+'px';b.style.top=Y(pos.y)+'px'
+    }
    }else u=Math.max(w/19.94,h/17.94,Math.min(w/13.7,h/10.25))
   }
   camera(1)
  }
  function camera(dt){
   if(indoors){
-   const scale=dt===1||editing?1:1-Math.exp(-dt*7)
+   if(editing)return
+   const scale=dt===1?1:1-Math.exp(-dt*7)
    const xLimit=Math.max(0,Math.min(9.96-w/(2*u),6.85-w/(2*u)))
    const yLimit=Math.max(0,8.98-h/(2*u))
-   camX+=((editing?0:hero.x*xLimit/5.78)-camX)*scale
+   camX+=(hero.x*xLimit/5.78-camX)*scale
    camY+=(clamp(-.89+.13*hero.y,-yLimit,yLimit)-camY)*scale
    l=w/2-camX*u;t=h/2-camY*u
-   if(editing){
-    t=($('#decorTray').getBoundingClientRect().top+Math.min(110,h*.18))*.5
-    for(const b of $('#tiles').children){
-     const pos=tilePoint(+b.dataset.slot)
-     b.style.left=X(pos.x)+'px';b.style.top=Y(pos.y)+'px'
-    }
-   }
    return
   }
   const edgeX=Math.max(0,15.94-w/(2*u)),edgeY=Math.max(0,11.95-h/(2*u))
@@ -2411,6 +2932,27 @@ const playfield=(()=>{
    camX=clamp(clamp(camX,hero.x-band,hero.x+band),-edgeX,edgeX)
   }
   l=w/2-camX*u;t=h/2-camY*u
+ }
+ // Frame the conversation in the part of the screen above the speech bubble.
+ // The original camera stays available for pathfinding and pointer coordinates.
+ let speaker=null,conversationZoom=0
+ function frameChat(dt){
+  const friend=view==='talk'&&modal.open?people.find(p=>p.id===lastFriend):null
+  if(!friend){speaker=null;return}
+  const space=modal.getBoundingClientRect().top
+  if(space<115){speaker=null;return}
+  if(friend!==speaker){speaker=friend;conversationZoom=0}
+  const mix=conversationZoom=reduced?1:1-(1-conversationZoom)*Math.exp(-dt*10)
+  const dx=Math.abs(hero.x-friend.x),dy=Math.abs(hero.y-friend.y)*K
+  const both=w/(dx+3.7)>=u&&space/(dy+3.3)>=u*.82
+  const focusX=both?(hero.x+friend.x)/2:friend.x
+  const feet=both?Math.max(hero.y,friend.y):friend.y
+  const zoom=Math.max(u,Math.min(1.65*u,w/((both?dx:0)+3.7),space/((both?dy:0)+3.3)))
+  const boundX=zoom*(indoors?9.98:15.98),boundY=zoom*(indoors?8.98:11.98)
+  const centre=space/2+zoom*(1.07+(both?dy/2:0))
+  l+=(clamp(w/2-focusX*zoom,w-boundX,boundX)-l)*mix
+  t+=(clamp(centre-feet*K*zoom,h-boundY,boundY)-t)*mix
+  u+=(zoom-u)*mix
  }
  function resident([id,x,y,k,width],i){
   const el=document.createElement('button')
@@ -2497,6 +3039,17 @@ const playfield=(()=>{
   if(state.house.phase<3)homeBuilder()
   else enter('house')
  }
+ function planRoom(item=''){
+  closePanel()
+  const h=state.house
+  if(h.phase<3&&!h.planned){
+   if(!Object.keys(h.inside).length)h.inside={bed:0,plush:2,plant:3,rug:5}
+   h.planned=true
+   G.save()
+  }
+  if(indoors?.id!=='house'){changeArea(true);enter('house')}
+  decorate(true,item)
+ }
  function doorTransition(){
   particles.length=0
   if(!reduced)canvas.animate([{opacity:.12},{opacity:1}],{duration:340,easing:'ease-out'})
@@ -2535,6 +3088,9 @@ const playfield=(()=>{
  }
  function decorate(active,item=''){
   if(indoors?.id!=='house')return
+  arrangement.cancel()
+  if(active&&!editing)arrangement.reset()
+  if(!active&&state.house.phase<3){leave(false);homeBuilder();return}
   stop();editing=active;selection=item
   const {lit,scroll}=indoors
   indoors={...makeRoom('house'),lit,scroll}
@@ -2558,13 +3114,17 @@ const playfield=(()=>{
    if(Math.abs(x-p.x)<width/2&&height<high*anchor&&height>high*(anchor-1))return p
   }
  }
+ function objectAt(e){
+  const {x,y}=ground(e)
+  return indoorHit(x,y)?.object
+ }
  function indoorClick(x,y){
   stop()
   const hit=indoorHit(x,y)
   if(editing){
    if(selection){
     const i=Array.from({length:12},(_,i)=>i).find(i=>Math.abs(tilePoint(i).x-x)<1.33&&Math.abs(tilePoint(i).y-y)<1.52)
-    if(i!=null)return placeIndoors(i)
+    if(i!=null)return arrangement.move(selection,i)
    }
    if(hit?.object)return decorate(true,hit.object)
    return
@@ -2581,7 +3141,8 @@ const playfield=(()=>{
   const atX=X(x),atY=Y(y)
   if(propSizes[object][2])shadow(atX+width*.05,atY,width*.68)
   c.save()
-  if(object===selection)c.globalAlpha=.51
+  if(object===arrangement.moving)c.globalAlpha=.2
+  else if(object===selection)c.globalAlpha=.75
   else if(propSizes[object][2]&&!editing&&Math.abs(x-hero.x)<size/2+.35&&hero.y<y&&y-hero.y<height/(u*K))c.globalAlpha=.57
   c.drawImage(im,atX-width*.5,atY-height*origin,width,height)
   c.restore()
@@ -2595,7 +3156,10 @@ const playfield=(()=>{
    if(top>0)c.drawImage(backdrop,0,0,backdrop.width,5,left,0,20*u,top+1)
    if(top+18*u<h)c.drawImage(backdrop,0,backdrop.height-8,backdrop.width,8,left,top+18*u-1,20*u,h-top-18*u+1)
    if(left>0){
-    c.fillStyle='#70432e';c.fillRect(0,0,left,h);c.fillRect(left+20*u,0,left,h)
+    // Carry the outermost boards to the edges on wide phones.
+    const strip=backdrop.width*.09
+    c.drawImage(backdrop,0,0,strip,backdrop.height,0,top,left+1,18*u)
+    c.drawImage(backdrop,backdrop.width-strip,0,strip,backdrop.height,w-left-1,top,left+1,18*u)
    }
   }
   for(const p of indoors.props)if(p.object==='rug')paintFurniture(p)
@@ -2786,6 +3350,7 @@ const playfield=(()=>{
    }
    return
   }
+  if(orchard.hit(x,y))return 'pickApple'
   for(const [id,p] of Object.entries(state.placed)){
    if(Math.abs(x-p.x)<.83&&y-p.y<.15&&y-p.y> -2.34)return 'bag'
   }
@@ -2902,16 +3467,17 @@ const playfield=(()=>{
   const x=X(p.x),y=Y(p.y)-(!lane&&p.x>6.74?.24*u:0)
   const gesture=reduced?null:main?happyHop(time-cheerStart):mannerism(p,time)
   const blinking=!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
-  const col=main?Math.abs(p.angle):p.i>=5?p.i-5:5+p.i%2
+  const facing=main&&speaker?Math.sign(speaker.x-hero.x):p.angle
+  const col=main?Math.abs(facing):p.i>=5?p.i-5:5+p.i%2
   const row=main?(p.moving?1+Math.floor(p.stride*3.2)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
   const bob=reduced?0:p===buddy&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
-  c.save();c.translate(x,y);if(main&&p.angle<0)c.scale(-1,1)
+  c.save();c.translate(x,y);if(main&&facing<0)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
   const cell=main&&avatarSheet?192:224
   c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
   c.restore()
-  if(main&&!placing){
+  if(main&&!placing&&!speaker){
    const a=clamp(u*.146,7,13)
    c.save();c.translate(x,y-k*((state.look.hat===2?2.02:1.94)+(gesture?.lift||0))+Math.sin(time*3.7)*2)
    c.lineWidth=3;c.lineJoin='round';c.strokeStyle='#ffffeb';c.fillStyle='#ffb531'
@@ -2976,10 +3542,14 @@ const playfield=(()=>{
    if(!hero.moving)hero.angle=0
    cheerStart=time;burst(hero.x,hero.y,pendingCheer);pendingCheer=0
   }
+  const originX=l,originY=t,scale=u
+  frameChat(dt)
   if(indoors)drawRoom(time)
   else{
    c.drawImage(lane?assets.lane:assets.world,l-16*u,t-12*u,32*u,24*u)
    if(lane)houseLayer(c,X(0),Y(-4.05),u)
+   paintAmbience({c,w,h,u,X,Y,lane,time,reduced,placing,now:new Date()})
+   if(!lane)orchard.paint({c,u,X,Y,time,reduced})
   }
   if(walk){
    let p=walk.at(-1)
@@ -3016,6 +3586,7 @@ const playfield=(()=>{
    oval(X(mx),Y(my),u*.94,u*.49,canPlace(mx,my)?'#b3ffa6':'#ff968b')
    decor(placing,mx,my);c.globalAlpha=1
   }
+  l=originX;t=originY;u=scale
   markers();requestAnimationFrame(frame)
  }
  async function start(){
@@ -3034,7 +3605,7 @@ const playfield=(()=>{
  start().catch(err=>{$('#startup').textContent='Couldn’t load the village. Please reload.';console.error(err)})
  return {stop,place,welcome,paintMap,previewBuilding(canvas,frame){
   canvas.getContext('2d').drawImage(assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,0,0,528,528)
- },navigate,travel,setLook,inLane:()=>lane,visitHome,enter,leave,greet,decorate,celebrate}
+ },navigate,travel,setLook,inLane:()=>lane,visitHome,planRoom,objectAt,enter,leave,greet,decorate,celebrate}
 })()
 
 };
