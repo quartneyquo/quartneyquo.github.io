@@ -94,7 +94,8 @@ i.floorPick{pointer-events:none}
 #carry{pointer-events:none;position:fixed;top:0;left:0;z-index:8}
 #carry>img{position:absolute;bottom:15px;width:clamp(70px,11vw,118px);height:clamp(72px,11vw,126px);translate:-50%;object-position:center bottom;filter:drop-shadow(0 7px 6px #5e35136b)}
 #carry b:not(:empty){position:absolute;left:0;top:17px;translate:-50%;border-radius:30px;padding:5px 12px;background:#205e4bea;white-space:nowrap;color:white;font:550 16px var(--display)}
-.shelfReturn{display:none}
+.shelfReturn,.returning+#carry{display:none}
+.shelfReturn img{width:clamp(53px,10vw,84px);height:74px;filter:drop-shadow(0 3px 3px #66361942)}
 .returning .shelfReturn{display:flex;position:absolute;inset:5px;background:#ebfae7e8;gap:9px;justify-content:center;align-items:center;border-radius:22px;color:#267256;border:3px dashed #4bae86;font-size:22px}
 #paper:has(.buildBook) .foot .light{flex:.75;padding-inline:5px}
 @media(max-width:650px){

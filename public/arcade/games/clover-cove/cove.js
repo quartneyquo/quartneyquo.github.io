@@ -2252,7 +2252,7 @@ const arrangement=(()=>{
    }).join('')
   ui.innerHTML='<div class="decorBar surface row">'+header+'</div>'+
     '<div id="decorTray" class="surface"><div class="row arrangeLine"><div class="grow row">'+caption+'</div>'+controls+'</div>'+
-    '<div class="furnish">'+cards+'</div><div class="shelfReturn">'+icon('PackageOpen',29)+'Drop to put away</div></div>'+
+    '<div class="furnish">'+cards+'</div><div class="shelfReturn">Drop to put away</div></div>'+
     '<div id="carry" hidden></div>'
   const bar=$('.furnish')
   bar.scrollLeft=indoors.scroll||0
@@ -2372,6 +2372,7 @@ const arrangement=(()=>{
    d.owner.classList.add('lifting')
    d.tiles=[...$('#tiles').children].map(el=>({el,rect:el.getBoundingClientRect()}))
    d.placed=d.id in state.house.inside
+   if(d.placed&&!d.card)$('.shelfReturn').replaceChildren(ghost.firstChild.cloneNode(),document.createTextNode('Drop to put away'))
    d.price=state.house.owned.includes(d.id)?0:furniture[d.id][1]
   }
   const contains=rect=>x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom
@@ -2388,9 +2389,13 @@ const arrangement=(()=>{
   d.store=!d.card&&d.placed&&contains(tray.getBoundingClientRect())
   tray.classList.toggle('returning',d.store)
   const other=tile?.dataset.item
-  const label=d.store?'Put away':!tile?'':d.price?'Buy for '+d.price+' coins':
+  const label=!tile?'':d.price?'Buy for '+d.price+' coins':
     other&&other!==d.id?(d.placed?'Swap with ':'Store ')+furniture[other][0]:furniture[d.id][0]
-  if(ghost.lastChild.textContent!==label)ghost.lastChild.textContent=label
+  if(ghost.lastChild.textContent!==label){
+   ghost.lastChild.textContent=label
+   d.half=ghost.lastChild.offsetWidth/2+6
+  }
+  if(label)ghost.lastChild.style.left=(Math.max(d.half,Math.min(innerWidth-d.half,x))-x)+'px'
   ghost.style.transform='translate3d('+x+'px,'+y+'px,0)'
  }
  function cancel(){
