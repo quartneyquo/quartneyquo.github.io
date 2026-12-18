@@ -880,7 +880,7 @@ window.Avatar = (() => {
 
   function image(path) {
     const im = new Image()
-    im.src = typeof packed === 'undefined' ? path+'?v=2' : packed[path]
+    im.src = typeof packed === 'undefined' ? path+'?v=3' : packed[path]
     return im.decode().then(() => im)
   }
 

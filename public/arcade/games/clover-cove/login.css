@@ -82,7 +82,7 @@
   background: url(assets/figures.webp) 83.33333% 0 / 700% 600%;
 }
 .coveFriends i:nth-child(2) {flex-basis: 49%; z-index: 1; top: 1.6vw}
-.coveFriends i:nth-child(2)::after {background: url(assets/avatar_portrait.webp) 0 0 / 300% 100%}
+.coveFriends i:nth-child(2)::after {background: url(assets/avatar_portrait.webp?v=3) 0 0 / 300% 100%}
 .coveFriends i:last-child::after {background-position: 100% 0}
 #accountForm {
   flex-shrink: 0;
