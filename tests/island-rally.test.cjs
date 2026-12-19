@@ -25,7 +25,7 @@ function room(t, size) {
   }
 
   const peers = new Map();
-  const network = { attempts: [], drop: () => false, stallNext: false };
+  const network = { attempts: [], drop: () => false, stallNext: false, unavailableUntil: 0 };
   class Channel extends EventEmitter {
     send(message) {
       if (!this.open || network.drop(message)) return;
@@ -56,7 +56,9 @@ function room(t, size) {
       guestEnd.remote = hostEnd;
       hostEnd.remote = guestEnd;
       network.attempts.push(guestEnd);
-      if (network.stallNext) network.stallNext = false;
+      if (Date.now() < network.unavailableUntil) {
+        setTimeout(() => this.emit('error', { type: 'peer-unavailable' }), 0);
+      } else if (network.stallNext) network.stallNext = false;
       else setTimeout(() => {
         host.emit('connection', hostEnd);
         hostEnd.open = guestEnd.open = true;
@@ -70,6 +72,8 @@ function room(t, size) {
 
   function player() {
     const ui = {
+      status: {},
+      panel: { querySelector: () => ui.status },
       createRoom: { querySelector: () => ({}) },
       roomMsg: { classList: { add() {} } },
       morePlayers: { focus() {} },
@@ -203,6 +207,57 @@ test('a stalled third connection retries and late callbacks cannot evict its rep
   stale.emit('close');
   advance(5000);
   for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('the third guest can join while the host reconnects to the signaling service', t => {
+  const { host, join, advance, network } = room(t, 3);
+  const first = join();
+  advance();
+  network.unavailableUntil = Date.now() + 6500;
+  const second = join();
+  advance(5000);
+  assert.match(second.status.textContent, /trying again/i);
+  assert.match(host.panel.innerHTML, /2\/3/);
+  advance(45000);
+  for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('a guest retries if the channel opens but closes before the roster arrives', t => {
+  const { host, join, advance, network } = room(t, 3);
+  const first = join();
+  advance();
+  network.drop = msg => msg.k === 'room' && msg.self === 2;
+  const second = join();
+  advance();
+  network.attempts[1].close();
+  advance(5000);
+  for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('an unreachable host times out, preserves the code and stops retrying', t => {
+  const { join, advance, network } = room(t, 3);
+  network.unavailableUntil = Infinity;
+  const guest = join();
+  const code = guest.code.value;
+  advance(41000);
+  assert.match(guest.roomMsg.textContent, /Room not found/);
+  assert.equal(guest.code.value, code);
+  const attempts = network.attempts.length;
+  advance(15000);
+  assert.equal(network.attempts.length, attempts);
+});
+
+test('canceling a join stops retries even if the room comes back', t => {
+  const { host, join, advance, network } = room(t, 3);
+  network.unavailableUntil = Date.now() + 6500;
+  const guest = join();
+  advance(4000);
+  guest.cancelConnect.onclick();
+  const attempts = network.attempts.length;
+  advance(45000);
+  assert.equal(network.attempts.length, attempts);
+  assert.match(host.panel.innerHTML, /1\/3/);
+  assert.equal(guest.roomMsg.textContent, '');
 });
 
 for (const kind of ['hello', 'room']) {
