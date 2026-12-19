@@ -79,7 +79,7 @@
   position: absolute;
   content: "";
   inset: 0;
-  background: url(assets/welcome.webp) 0 0 / 300% 100% no-repeat;
+  background: url(assets/welcome.webp?v=12) 0 0 / 300% 100% no-repeat;
   filter: drop-shadow(0 3px 2px #63331a38);
 }
 .coveFriends i:nth-child(2) {z-index: 1; top: min(1.2vw,18px)}

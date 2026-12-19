@@ -57,3 +57,52 @@
  #mapView{max-width:100%}
  .mapLayout{grid-template-columns:1fr}
 }
+/* Cottage directory and the horizontal map on Blossom Lane. */
+#modal:has(.mapTabs){width:min(560px,calc(100vw - 26px))}
+#modal:has(.mapTabs) .title svg{width:34px}
+.mapTabs button{white-space:nowrap;min-height:40px}
+.mapTabs [data-do="region:lane"]{flex-grow:1.46}
+#mapView.laneMap{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#mapView.laneMap canvas{width:327.27%;touch-action:pan-x pan-y}
+#mapView.laneMap::-webkit-scrollbar{display:none}
+.laneArrows{display:flex;justify-content:center;align-items:center;gap:13px;margin-bottom:3px}
+.laneArrows .round{width:40px;height:40px;background:#f2e6c8;color:var(--green);padding:0}
+.laneArrows .round:disabled{opacity:.42}
+.browseHomes{grid-column:1/-1;justify-content:center;background:#def0d2;box-shadow:inset 0 -3px #cbe3b0;color:#34735a}
+.mapTabs+.mapNote{margin:13px auto}
+.cottageList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.cottageCard{position:relative;border-radius:20px;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:linear-gradient(#fff9ed,var(--tint) 74%,#fff8e9 74%);box-shadow:0 3px #e0ccab,inset 0 0 0 2px #efdcb8;padding:0 4px 11px;isolation:isolate}
+.cottageCard:before{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:58px;box-shadow:0 -1px 0 #fff9e7;background:#f9efd9}
+.cottageCard.here{outline:3px solid #5ebd8f}
+.cottageCard:disabled{filter:saturate(.52)}
+.houseSketch{display:block;width:min(111%,135px);aspect-ratio:1;background-image:url(assets/cottages.webp);background-size:400% 300%;background-repeat:no-repeat;margin:1px 0 1px;filter:drop-shadow(0 4px 2px #70503633)}
+.cottageCard .portrait{position:absolute;width:37px;height:37px;border:2px solid #fff7df;left:6px;top:7px;box-shadow:0 2px 3px #823d242c}
+.cottageCard b{font:600 19px/1.1 var(--display);color:var(--ink)}
+.cottageCard small{font-size:13px;line-height:1.2;margin-top:3px}
+.friendLine{display:flex;align-items:stretch;gap:5px}
+.friendLine .friend{flex:1;min-width:0;gap:9px}
+.friendLine .portrait{width:54px;height:54px}
+.friendLine .stat{padding:4px 6px;font-size:14px}
+.friendLine .stat svg{width:13px}
+.visitFriend{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;background:#dcefd3;color:#307959;border-radius:18px;padding:8px 12px;box-shadow:inset 0 -3px #cbe4b8;font:600 15px var(--display)}
+@media(max-width:500px){.cottageList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:404px){
+ .mapTabs button{font-size:14px;padding-inline:3px}
+ .friendLine .friend{padding:9px 7px;gap:6px}
+ .friendLine .portrait{width:44px;height:44px}
+ .friendLine .interest,.friendLine .meta{font-size:12px}
+ .visitFriend{padding:8px;font-size:14px}
+}
+@media(max-width:355px){
+ .mapTabs button{font-size:13px}
+ .friendLine .portrait{width:38px;height:38px}
+ .visitFriend{padding:6px}
+ .cottageCard small{font-size:12px}
+}
+@media(max-height:530px){
+ #modal:has(.mapTabs){width:min(720px,95vw)}
+ .cottageList{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .houseSketch{max-width:104px}
+ .laneArrows{margin-bottom:2px;gap:10px}
+ .laneArrows .round{height:34px;width:34px}
+}

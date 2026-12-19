@@ -146,3 +146,12 @@
 .onWalk .asideLine{pointer-events:none;position:absolute;bottom:calc(100% + 9px);translate:-50% 0;background:#fff9e8;color:#69472e;min-width:130px;width:max-content;max-width:min(185px,53vw);padding:9px 13px;font:800 15px/1.2 Nunito;border-radius:20px;box-shadow:0 3px 0 #9a5f3540,0 3px 12px #69432636;z-index:1}
 .onWalk .asideLine::after{content:"";position:absolute;top:100%;left:calc(50% - 8px);border:8px solid transparent;border-top-color:#fff9e8}
 .onWalk:has(.asideLine) .bubble{display:none}
+
+/* Favorite objects can also be reached by keyboard from the room toolbar. */
+.roomOptions .pieceStory svg{color:#df922e}
+.cottageStory img{width:80px;max-height:85px;object-fit:contain;filter:drop-shadow(1px 3px 1px #7c452e24)}
+.cottageStory .reply{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.cottageStory .reply svg{flex:none}
+@media(min-width:620px){
+ .cottageStory img{width:118px;max-height:110px}
+}

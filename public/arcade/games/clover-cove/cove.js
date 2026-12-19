@@ -913,21 +913,53 @@ const mapArt=`<svg viewBox="0 0 64 64" aria-hidden="true">
  <path d="M6 29q10-4 15 1t12 2q9-7 11 5t14 1" stroke="#63cbea" stroke-width="6" fill="none"/>
  <path d="m11 45 17-5 5-15 15-6" stroke="#fff7ba" stroke-width="4" fill="none" stroke-dasharray="3 3"/>
  <path d="M35 35S22 22 22 14a13 13 0 1 1 26 0q0 8-13 21Z" fill="#e84b54" stroke="#bd5751" stroke-width="1.5"/><circle cx="35" cy="13" r="9" fill="#ff7774"/><circle cx="35" cy="14" r="5.5" fill="#fff5dc"/></svg>`
+// The player's plot sits between Poppy and Hazel. Each roof, doorway,
+// route and room shares one address along Blossom Lane.
+const laneHouses=['poppy',null,'hazel','mallow','biscuit','miso','mochi','fern','pip','sunny','sprig']
+ .map((id,n)=>({id,key:id?'home_'+id:'house',x:(n-1)*6.35,frame:Object.keys(villagers).indexOf(id)}))
+const laneMap={left:-10.8,width:72,depth:13.42,top:-7.04}
 const stops={
  plaza:['Village square',0,2.07,'Flower2'],boutique:['Wardrobe',-4.4,-1,'Shirt'],
  shop:['Pip’s shop',4.14,-1.92,'Store'],bridge:['Bridge',9.65,2,'Footprints'],
  grove:['Apple grove',0,-6.35,'Sprout'],garden:['Garden',-2.95,9.6,'Flower2'],
- lane:['Blossom Lane',0,2,'Flower2'],house:['My home',0,-1.04,'House'],
- west:['Lilac house',-6.3,-1.05,'Heart'],east:['Sky house',6.35,-1.05,'Heart']
+ lane:['Blossom Lane',0,2,'Flower2'],
+ ...Object.fromEntries(laneHouses.map(({id,key,x})=>[key,[id?villagers[id].name+'’s home':'My home',x,-1.05,'House']]))
+}
+function mapTabs(current){
+ return '<div class="tabs mapTabs">'+[['square','Square'],['lane','Blossom Lane'],['homes','Homes']].map(([id,title])=>
+  btn('region:'+id,title,current===id?'on':'',title,'aria-pressed="'+(current===id)+'"')).join('')+'</div>'
+}
+function cottageMap(){
+ const cards=laneHouses.filter(p=>p.id).map(({id,key,frame})=>{
+  const v=villagers[id],locked=id==='biscuit'&&!state.biscuit
+  const name=roomDefs[key].name,here=indoors?.id===key
+  const note=locked?'First daily gift':here?'You’re here':name
+  const art='<span class="houseSketch" style="background-position:'+(frame%4*100/3)+'% '+Math.floor(frame/4)*50+'%"></span>'
+  return btn('visitCottage:'+key,art+portrait(id)+'<b>'+v.name+'</b><small>'+esc(note)+'</small>',
+   'cottageCard'+(here?' here':''),v.name+' · '+(locked?'Claim your first daily gift':here?note:'Visit '+name),
+   'style="--tint:'+v.color+';--ink:'+v.accent+'"'+(locked?' disabled':''))
+ }).join('')
+ page('map',mapArt+'Village map',mapTabs('homes')+'<p class="mapNote sub">Choose a home to visit its owner.</p><div class="cottageList">'+cards+'</div>')
 }
 function villageMap(lane=playfield.inLane()){
- const ids=lane?['house','west','east','lane']:['plaza','boutique','shop','bridge','grove','garden']
+ const ids=lane?['house','lane']:['plaza','boutique','shop','bridge','grove','garden']
  const here=playfield.inLane()===lane
- const tabs='<div class="tabs">'+btn('region:square','Village square',lane?'':'on')+btn('region:lane','Blossom Lane',lane?'on':'')+'</div>'
  const links=ids.map(id=>btn('travel:'+id,icon(stops[id][3],19)+' '+stops[id][0],'waypoint')).join('')
- page('map',mapArt+'Village map',tabs+'<div class="mapLayout"><div><div id="mapView"><canvas width="1000" height="610"></canvas></div><p class="mapNote sub">'+(here?'<i></i>You are here · ':'')+'Tap a spot to walk there</p></div><div class="stops">'+links+'</div></div>',btn('travel:'+(lane?'plaza':'lane'),(lane?'Go to village square':'Go to Blossom Lane')+icon('ArrowRight',17),'action light'))
- const canvas=$('#mapView canvas')
- playfield.paintMap(canvas,lane)
+ const regions=mapTabs(lane?'lane':'square')
+ const map='<div id="mapView"'+(lane?' class="laneMap" tabindex="0" aria-label="Blossom Lane. Scroll to see all cottages."':'')+'><canvas width="'+(lane?3240:1000)+'" height="'+(lane?604:610)+'"></canvas></div>'
+ const arrows=lane?'<div class="laneArrows">'+btn('pan:back',icon('ArrowLeft',18),'round','Earlier cottages')+'<span class="sub">Explore the lane</span>'+btn('pan:next',icon('ArrowRight',18),'round','More cottages')+'</div>':''
+ const shortcuts=lane?btn('region:homes',icon('House',20)+' Visit a neighbor','waypoint browseHomes'):''
+ page('map',mapArt+'Village map',regions+'<div class="mapLayout"><div>'+map+arrows+'<p class="mapNote sub">'+(here?'<i></i>You are here · ':'')+'Tap a spot to walk there</p></div><div class="stops">'+links+shortcuts+'</div></div>',btn('travel:'+(lane?'plaza':'lane'),(lane?'Go to village square':'Go to Blossom Lane')+icon('ArrowRight',17),'action light'))
+ const canvas=$('#mapView canvas'),view=canvas.parentElement
+ const location=playfield.paintMap(canvas,lane)
+ if(lane){
+  view.scrollLeft=location*canvas.clientWidth-view.clientWidth/2
+  const limits=()=>{
+   $('[data-do="pan:back"]').disabled=view.scrollLeft<=1
+   $('[data-do="pan:next"]').disabled=view.scrollLeft+view.clientWidth>=view.scrollWidth-1
+  }
+  view.onscroll=limits;limits()
+ }
  canvas.onclick=e=>{
   const rect=canvas.getBoundingClientRect()
   const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
@@ -936,207 +968,17 @@ function villageMap(lane=playfield.inLane()){
 }
 
 ;
-// UV outlines in pocket.webp. Keep the three original front poses on the
-// same foot line as their modeled turns, with no background or baked shadow.
+// These IDs also identify the rig for each wardrobe and gameplay view.
 const pocketPoses = (()=>{
  const looks=[
   {name:'Daisy',body:0,style:8,cut:7,skin:6,hair:0,outfit:2},
   {name:'Coco',body:0,style:9,cut:8,skin:7,hair:0,outfit:5},
   {name:'Kit',body:1,style:10,cut:9,skin:6,hair:0,outfit:0}
  ].map(p=>({...p,tall:false,hat:1}))
- const outlines=[
-  {x:237,neck:476,eyes:[[193,397,18,27,-.16],[313,381,15,27,-.17]],
-   shape:`M263 199 C232 145 87 168 54 288 C44 344 35 337 24 361
-   C10 391 19 422 40 438 C34 475 61 494 91 489 Q110 515 146 504
-   Q149 516 165 522 C179 558 202 548 206 537 L204 552 Q197 558 175 599
-   Q173 608 209 617 L207 658 L204 658 L202 675 Q190 699 194 713
-   Q197 721 240 718 Q249 718 250 714 Q259 720 300 716 Q312 715 305 693 L287 671
-   L284 656 L283 622 Q321 614 308 595 C333 605 353 569 316 559 L299 531
-   Q307 526 298 516 L286 497 Q309 506 327 486 Q367 502 384 457
-   C410 438 420 399 397 369 Q374 343 373 321 C365 239 301 185 263 199 Z
-   M239 624 L253 624 L254 657 L251 658 L248 681 L244 677 L240 658 L237 657 Z`},
-  {x:581,neck:488,eyes:[],
-   shape:`M505 181 C488 140 408 151 406 205 C375 202 355 249 379 273
-   Q366 313 406 326 Q407 339 424 346 Q410 375 438 407 C420 427 430 452 450 461
-   C443 491 479 484 474 504 C470 509 458 501 461 514 C486 527 499 492 479 482
-   Q465 474 473 467 L483 463 Q509 487 555 489 Q533 487 524 518 Q515 521 521 532
-   L503 554 C474 550 467 587 497 586 Q518 584 529 563 L510 599 Q505 615 544 623
-   L541 662 L539 662 L537 679 Q518 696 527 714 Q553 722 579 716 Q608 721 636 716
-   Q645 702 623 676 L620 661 L618 626 Q663 617 655 601 L635 562 Q650 588 671 585
-   C690 582 696 551 661 554 L644 532 Q653 523 643 518 Q638 490 607 486
-   Q662 483 686 446 L700 448 C716 467 671 473 689 500 Q699 509 710 502
-   Q715 493 704 496 C691 479 741 477 720 437 Q716 434 719 427 Q725 410 716 401
-   Q734 378 716 354 L715 326 Q750 315 738 269 C763 246 746 192 710 193
-   C706 142 634 137 615 178 Q575 176 571 229 Q562 227 545 231 Q550 186 505 181 Z
-   M573 630 L588 630 L589 663 L586 663 L582 684 L577 681 L575 662 L571 661 Z`},
-  {x:905,neck:482,eyes:[[849,385,17,27,.14],[969,393,17,27,.14]],
-   shape:`M927 178 C868 138 807 165 813 210 Q790 217 784 200
-   C766 188 747 239 772 260 C744 272 731 321 760 342 Q737 366 773 384
-   C752 408 772 451 809 440 Q827 471 885 482 Q871 483 845 521 Q839 527 848 531
-   L832 558 C808 566 808 597 834 596 Q850 596 860 568 L861 577 L858 600
-   Q849 622 868 624 L865 657 L862 659 L859 674 Q842 695 847 713
-   Q864 721 899 717 Q905 716 906 712 Q914 719 953 716 Q976 714 946 673
-   L944 658 L942 626 Q964 627 952 600 L951 578 Q956 573 948 560
-   Q967 575 990 562 Q1004 553 995 540 Q1014 517 997 500
-   Q1009 497 1009 480 Q990 476 978 492 Q973 474 967 484 L971 497
-   Q957 494 947 502 Q933 486 916 484 Q983 480 1008 458 C1037 480 1078 443 1060 413
-   Q1074 408 1078 393 Q1104 379 1091 339 C1111 318 1101 280 1088 296
-   Q1080 300 1072 291 C1078 251 1051 216 1017 218 C1017 168 947 140 927 178 Z
-   M897 628 L912 628 L913 658 L909 659 L906 694 L900 678 L898 658 L894 657 Z`}
- ]
- // The head layer follows the same shoulder joint on a walk and when
- // switching clothes. Clip out the raised hand and shirt at the neckline.
- const lower=[
-  'M140 502 Q149 475 163 480 Q177 486 187 481 L190 502 L209 490 L230 477 L261 474 L285 496 L310 508 L369 495 L414 470 L414 100 L0 100 L0 510Z',
-  'M401 535 L512 531 L526 502 L543 488 L580 488 L609 485 L651 495 L667 523 L753 527 L753 100 L362 100 L362 529Z',
-  'M736 480 L824 465 L880 481 L913 484 L960 476 L990 458 L1014 466 L1079 471 L1111 441 L1111 110 L732 110Z'
- ]
- const meshes=outlines.map((o,i)=>({...o,path:new Path2D(o.shape),hairline:new Path2D(lower[i])}))
- // Material boundaries on the three original poses. Swatches only affect
- // pigment. They never choose a different face, clothing mesh or pose.
- const regions=[
-  {
-   left:12,right:416,
-   skin:`M135 356 Q193 336 224 287 Q218 311 208 333 C201 359 278 339 274 263 L342 342 Q350 371 350 405 Q353 463 259 473 L260 490 L231 491 L229 477 Q184 478 158 467 L167 453 Q122 440 135 356 Z
-   M144 500 Q150 463 177 488 Q193 473 191 512 Q214 529 209 548 L173 552Z
-   M284 539 L302 528 L354 578 L321 606 L300 588Z
-   M202 615 Q243 631 286 621 L286 657 L200 657Z`,
-   hair:'M0 120 H421 V510 H285 L263 478 H220 L187 512 H0Z',
-   fabric:'M205 486 L230 478 L248 509 L264 510 L262 477 L283 481 L296 555 L315 616 L247 629 L168 613 L206 540 L215 509Z'
-  },
-  {
-   left:362,right:756,
-   skin:`M477 394 Q475 359 504 351 Q514 282 576 289 Q657 271 662 346 L688 366 Q701 398 688 427 L692 445 Q681 475 607 486 L597 501 L567 502 L555 488 Q501 487 484 465 Q503 443 477 414Z
-   M441 405 Q465 424 465 438 L449 463 L420 461 L421 403Z M717 401 Q738 413 719 440 L712 416Z
-   M522 531 L544 546 L512 594 L469 586 L481 550Z M644 531 L623 546 L655 594 L700 586 L685 550Z
-   M538 621 Q576 638 623 625 L622 662 H538Z`,
-   hair:'M360 120H753V522H652L615 486H544L509 522H360Z',
-   fabric:'M512 519 L538 487 L553 488 Q560 529 585 506 Q612 532 615 488 L638 491 L654 522 L619 544 L661 611 L620 637 H541 L500 611 L545 544Z'
-  },
-  {
-   left:736,right:1108,
-   skin:`M769 382 L801 405 L808 344 Q821 352 823 327 Q855 331 885 307 L881 332 Q923 355 926 282 Q961 272 985 286 L1013 302 Q1018 341 1030 355 L1021 427 Q1044 423 1052 403 L1076 422 L1050 474 L1006 459 Q985 480 922 484 L919 494 L892 494 L886 482 Q826 475 809 440 L761 451Z
-   M848 531 L867 542 L854 603 H800 L816 552Z
-   M946 534 L966 549 Q985 533 999 543 L1000 580 L951 574Z
-   M861 623 L945 627 L946 657 H862Z`,
-   hair:'M730 130H1110V469H1014L949 480H851L734 440Z',
-   fabric:'M839 523 L866 483 L933 480 L950 505 Q932 527 950 553 L958 580 Q891 594 861 572 L866 542 L843 530Z'
-  }
- ]
- const colors=[], surfaces=[]
- function pigment(p,atlas){
-  const i=p.style-8,base=looks[i],sig=[p.skin,p.hair,p.outfit].join('/')
-  if(base.skin===p.skin&&base.hair===p.hair&&base.outfit===p.outfit)return atlas
-  if(colors[i]?.sig===sig)return colors[i].tex
-  const region=regions[i],left=region.left,w=region.right-left,top=144,h=524
-  const tex=document.createElement('canvas')
-  tex.width=region.right;tex.height=724
-  const ctx=tex.getContext('2d',{willReadFrequently:true})
-  if(!surfaces[i]){
-   for(const [name,color] of [['hair','#0f0'],['skin','#f00'],['fabric','#00f']]){
-    ctx.fillStyle=color;ctx.fill(new Path2D(region[name]))
-   }
-   surfaces[i]=ctx.getImageData(left,top,w,h).data
-  }
-  const mask=surfaces[i]
-  ctx.drawImage(atlas,0,0)
-  const frame=ctx.getImageData(left,top,w,h),a=frame.data
-  const rgb=k=>[1,3,5].map(j=>parseInt(Avatar.choices[k][p[k]].color.slice(j,j+2),16))
-  const skin=rgb('skin'),hair=rgb('hair'),fabric=rgb('outfit')
-  const tone=i===1?[249,148,79]:[255,176,108]
-  for(let j=0;j<a.length;j+=4){
-   if(!mask[j+3])continue
-   const x=left+(j/4)%w,y=top+Math.floor(j/4/w),r=a[j],g=a[j+1],b=a[j+2]
-   if(mask[j]>127){
-    // Protect eyes, brows, smile and teeth. Keep freckles and highlights.
-    if(p.skin===base.skin||r<100||y<480&&(g<46||r>g*2.65||b>190))continue
-    if(i===1&&y>417&&y<466&&Math.abs(x-591)<31&&g<110||
-       i===2&&y>415&&y<459&&Math.abs(x-906)<28&&g<110)continue
-    for(let k=0;k<3;k++){
-     const v=a[j+k],mid=tone[k]
-     a[j+k]=skin[k]*v/mid
-    }
-   }else if(mask[j+1]>127){
-    if(!p.hair||i===0&&x<162&&y<336&&g>131&&r>195||i===1&&y<294&&r>189&&g>107&&b<g*.49)continue
-    const shade=Math.pow(Math.min(1,r/139),1.23),shine=Math.pow(Math.max(0,(r-139)/116),1.32)
-    for(let k=0;k<3;k++)a[j+k]=hair[k]*shade+(255-hair[k])*shine
-   }else if(mask[j+2]>127&&p.outfit!==base.outfit){
-    const cloth=i===0?b>r+12:i===1?b<g*.55&&r>g+16:r>g*1.52&&b>g*.62
-    if(!cloth)continue
-    const light=i===0?b/157:(r+g+b)/(i===1?454:435)
-    for(let k=0;k<3;k++)a[j+k]=fabric[k]*Math.min(light,1)+(255-fabric[k])*Math.max(0,light-1)
-   }
-  }
-  ctx.putImageData(frame,left,top)
-  colors[i]={sig,tex}
-  return tex
- }
- // Draw eyelids in the local frame of the face to give the idle pose a blink.
- function smile(ctx,[x,y,rx,ry,theta],p){
-  ctx.save()
-  ctx.translate(x,y);ctx.rotate(theta)
-  const g=ctx.createLinearGradient(0,-ry-6,0,ry+7)
-  const tone=Avatar.choices.skin[p.skin].color
-  g.addColorStop(0,p.skin===6?'#ffb87a':tone);g.addColorStop(1,p.skin===6?'#ffa86c':tone)
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,rx+3,ry+4,0,0,Math.PI*2);ctx.fill()
-  ctx.lineWidth=8;ctx.strokeStyle='#422214';ctx.lineCap='round'
-  ctx.beginPath();ctx.moveTo(-rx,4);ctx.quadraticCurveTo(0,-20,rx,4);ctx.stroke()
-  ctx.restore()
- }
- function frontHead(sheet,p,atlas,cell){
-  const i=p.style-8,sample=looks[i]
-  if(!sample||p.hat!==1)return
-  const art=pigment(p,atlas)
-  const pose=meshes[i],ctx=sheet.getContext('2d')
-  const scale=cell*.00131
-  const neck=cell===512?.581:.542
-  const stride=[0,-4,0,-4,0,0]
-  for(let row=0;row<sheet.height/cell;row++){
-   ctx.save()
-   ctx.clearRect(0,row*cell,cell,cell)
-   ctx.translate(.5*cell-pose.x*scale,(row+neck)*cell-pose.neck*scale+stride[row])
-   ctx.scale(scale,scale)
-   ctx.clip(pose.path,'evenodd')
-   // Continue Daisy's curl behind the hand when she lowers it to walk.
-   if(i===0){
-    ctx.fillStyle=Avatar.choices.hair[p.hair].color
-    ctx.beginPath();ctx.ellipse(162,476,51,25,0,0,Math.PI*2);ctx.fill()
-   }
-   ctx.clip(pose.hairline)
-   ctx.imageSmoothingQuality='high'
-   ctx.drawImage(art,0,0)
-   if(row===5)pose.eyes.forEach(e=>smile(ctx,e,p))
-   ctx.restore()
-  }
- }
- function matches(p){
-  const sample=looks[p.style-8]
-  return sample&&p.hat===1&&p.suit===sample.cut+1
- }
- function front(sheet,p,atlas,cell){
-  if(!matches(p))return
-  const art=pigment(p,atlas)
-  const pose=meshes[p.style-8],ctx=sheet.getContext('2d')
-  const scale=cell*.00131
-  const foot=cell===512?.895:.857
-  for(const row of (cell===512?[0]:[0,5])){
-   ctx.save()
-   ctx.clearRect(0,row*cell,cell,cell)
-   ctx.translate(.5*cell-pose.x*scale,(row+foot)*cell-719*scale)
-   ctx.scale(scale,scale)
-   ctx.clip(pose.path,'evenodd')
-   ctx.imageSmoothingQuality='high'
-   ctx.drawImage(art,0,0)
-   if(row)pose.eyes.forEach(e=>smile(ctx,e,p))
-   ctx.restore()
-  }
- }
- return {looks,front,frontHead,matches}
+ return {looks}
 })()
 
 ;
-// Each style has three hats. All sets of clothes share the same
-// joints and the same 5 directions × 6 poses as the heads.
 window.Avatar = (() => {
   const swatches = entries => entries.map(([name, color]) => ({name, color}))
   const choices = {
@@ -1160,7 +1002,7 @@ window.Avatar = (() => {
   const overalls = ['#4d80b9', '#7c563b', '#356193', '#55548f', '#844669', '#497f64']
   function image(path) {
     const im = new Image()
-    im.src = typeof packed === 'undefined' ? path : packed[path]
+    im.src = typeof packed === 'undefined' ? path+(/(suit8|pocketwear)(_masks)?[.]webp$/.test(path)?'?v=12':'') : packed[path]
     return im.decode().then(() => im)
   }
 
@@ -1185,7 +1027,7 @@ window.Avatar = (() => {
   }
 
   const animations = new Map()
-  let portraits, loading, previous, poseAtlas
+  let portraits, loading, previous
   const valid=(i,n,alt=0)=>Number.isInteger(i)&&i>=0&&i<n?i:alt
   function parts(look={}){
     const body=valid(look.body,2), cut=valid(look.cut,10)
@@ -1238,89 +1080,99 @@ window.Avatar = (() => {
       const total=a+b+c+d
       if(!total)continue
       const brightness=Math.sqrt((605**2*a+218**2*b+462**2*c+390**2*d)/total)
-      const light=Math.min(1.38,Math.max(.28,(pixels[i]+pixels[i+1]+pixels[i+2])/brightness))
+      const value=(pixels[i]+pixels[i+1]+pixels[i+2])/brightness
+      const light=Math.min(1.38,Math.max(.28,value))
+      const hairLight=value*.79
+      const sheen=hairLight<=1?hairLight:1+.38*(hairLight-1)
       const coverage=Math.max(total,pixels[i+3])
       const skinAmount=a/coverage*(1+.75*(1-a/coverage))
       for(let k=0;k<3;k++){
         const base=pixels[i+k]
         pixels[i+k]+=Math.min(light,1.09)*skinAmount*face.delta[k]
-          +dye(base,locks,Math.min(1.12,light*.85),b/coverage,k)+dye(base,fabric,light,c/coverage,k)+dye(base,denim,light,d/coverage,k)
+          +dye(base,locks,Math.min(1.21,sheen),b/coverage,k)+dye(base,fabric,light,c/coverage,k)+dye(base,denim,light,d/coverage,k)
       }
     }
     ctx.putImageData(frame,0,0)
     return out
   }
-  // Align the three silhouettes at the shared collar joint.
-  function fitted(part,cell,size,anchor,shift){
-    const out=canvas(part.width,part.height),ctx=out.getContext('2d')
-    ctx.imageSmoothingQuality='high'
-    for(let y=0;y<out.height;y+=cell)for(let x=0;x<out.width;x+=cell){
-      ctx.save();ctx.beginPath();ctx.rect(x,y,cell,cell);ctx.clip()
-      ctx.drawImage(part,x,y,cell,cell,x+cell*(1-size)*.5,y+cell*(anchor*(1-size)+shift),cell*size,cell*size)
-      ctx.restore()
-    }
-    return out
-  }
-  function compose(head,garment,scale,p){
-    const cell=scale===1?192:512
-    const socket=scale===1?.546:.585
-    if(p.hat===1){
-      head=fitted(head,cell,[1.09,.94,1.12][p.style-8],socket,0)
-    }
-    pocketPoses.frontHead(head,p,poseAtlas,cell)
-    if(scale===1){
-      garment.walkHead=canvas(head.width,cell)
-      garment.walkHead.getContext('2d').drawImage(head,0,0)
-    }
-    const ctx=garment.getContext('2d')
+  // One model per character. Each pair of rows is one hat, with eight
+  // views of the same face and an alternate expression in the second row.
+  // Each head tile spans two units inside the garment's 2.4-unit square.
+  const headCell=240
+  function mount(ctx,head,x,y,size,angle,blink=false,left=false){
+    const unit=size/2.4
     ctx.save()
-    // Clip the soft shadow at the garment's edges.
+    ctx.translate(x+(left?size:0),y)
+    if(left)ctx.scale(-1,1)
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(head,angle*headCell,blink?headCell:0,headCell,headCell,
+      .2*unit,0,2*unit,2*unit)
+    ctx.restore()
+  }
+  function overlay(body,head,scale){
+    const ctx=body.getContext('2d')
+    ctx.save()
     ctx.globalCompositeOperation='source-atop'
-    ctx.shadowColor='rgba(83,39,25,.27)'
+    ctx.shadowColor='rgba(83,39,25,.28)'
     ctx.shadowBlur=scale*3.5
     ctx.shadowOffsetY=scale*3
     ctx.drawImage(head,0,0)
     ctx.restore()
     ctx.drawImage(head,0,0)
-    pocketPoses.front(garment,p,poseAtlas,cell)
-    return garment
+    return body
   }
   function portrait(look){
     const p=parts(look)
-    if(pocketPoses.matches(p)){
-      const card=canvas(512,512)
-      pocketPoses.front(card,p,poseAtlas,512)
-      return card
-    }
-    const head=paintPart(portraits[1],p.hat*512,(p.style-8)*512,512,512,p)
+    const face=paintPart(portraits[1],p.hat*headCell,(p.style-8)*headCell,headCell,headCell,p)
+    const head=canvas(512,512)
+    // The close-up camera has the same orientation, with a lower foot line.
+    mount(head.getContext('2d'),face,0,512*.092/2.4,512,0)
     const clothes=p.suit>=8
       ?paintPart(portraits[2],(p.suit-8)*512,0,512,512,p,p.suit)
       :paintPart(portraits[0],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p,p.suit)
-    return compose(head,clothes,2,p)
+    return overlay(clothes,head,2)
+  }
+  function outfit(face,garment,steps,left){
+    const w=960,h=1152
+    const head=canvas(w,h),ctx=head.getContext('2d')
+    // Garments use the rightward rig for symmetric outfits. Pre-reflect
+    // actual left-facing heads so the flower and part stay on one side.
+    for(let col=0;col<5;col++){
+      const reverse=left&&col>0&&col<4
+      const angle=reverse?8-col:col
+      for(let row=0;row<6;row++){
+        mount(ctx,face,col*192,row*192-(row===1||row===3?4:0),192,angle,row===5,reverse)
+      }
+    }
+    garment.walkHead=canvas(w,192)
+    garment.walkHead.getContext('2d').drawImage(head,0,0)
+    garment.walk=steps
+    return overlay(garment,head,1)
   }
   async function paint(look){
     const p=parts(look),key=JSON.stringify(p)
     if(previous?.key===key)return previous.sheet
-    const [heads,suits,steps]=await Promise.all([
-      animation('style'+p.style),animation('suit'+p.suit),
-      animation('walk'+p.suit).catch(()=>null)
+    const apple=p.suit===10
+    const [heads,suits,steps,opposite,returnSteps]=await Promise.all([
+      animation('turn'+p.style),animation('suit'+p.suit),
+      animation('walk'+p.suit).catch(()=>null),
+      apple?animation('suit10left'):null,
+      apple?animation('walk10left').catch(()=>null):null
     ])
-    const w=5*192,h=6*192
-    const head=paintPart(heads,p.hat*w,0,w,h,p)
-    const clothes=paintPart(suits,0,0,w,h,p,p.suit)
-    await load()
-    const sheet=compose(head,clothes,1,p)
-    if(steps){
-      sheet.walk=paintPart(steps,0,0,560,1344,p,p.suit)
-      previous={key,sheet}
-    }
+    const face=paintPart(heads,0,p.hat*2*headCell,8*headCell,2*headCell,p)
+    const clothes=paintPart(suits,0,0,960,1152,p,p.suit)
+    const other=canvas(960,1152)
+    if(!apple)other.getContext('2d').drawImage(clothes,0,0)
+    const walking=pair=>pair&&paintPart(pair,0,0,560,1344,p,p.suit)
+    const sheet=outfit(face,clothes,walking(steps),false)
+    sheet.left=outfit(face,apple?paintPart(opposite,0,0,960,1152,p,p.suit):other,
+        apple?walking(returnSteps):sheet.walk,true)
+    if(steps&&(!apple||returnSteps))previous={key,sheet}
     return sheet
   }
   async function load(){
-    loading??=Promise.all([pair('suits'),
-      pair('pocketheads'),pair('pocketwear'),image('assets/pocket.webp')])
+    loading??=Promise.all([pair('suits'),pair('turnfaces'),pair('pocketwear')])
     portraits=await loading
-    poseAtlas=portraits[3]
   }
   return {choices,load,paint,portrait}
 })();
@@ -1584,12 +1436,78 @@ const extraFurniture={
  fireside:['Fireplace',140,23],cooker:['Kitchen',160,23],piano:['Piano',180,22],
  wardrobe:['Wardrobe',0,24]
 }
+// Each visit uses its own floor plan. The owner and their favorite piece
+// stay near the center, in view from the doorway on portrait screens.
 const roomDefs={
  house:{name:'My home',art:'interior',hosts:{}},
- west:{name:'Lilac house',art:'lilac',hosts:{poppy:5,sunny:6},layout:{bed:0,books:2,plush:1,plant:3,rug:10,lamp:8}},
- east:{name:'Sky house',art:'sky',hosts:{hazel:4,mochi:5,fern:6},layout:{plant:0,sofa:1,lamp:2,books:3,rug:9,table:7}},
  boutique:{name:'Wardrobe',art:'studio',hosts:{},layout:{rack:0,mirror:1,wardrobe:2,plant:3,rug:6,sofa:4,lamp:7}}
 }
+function cottage(owner,name,art,palette,host,keepsake,props,item,question,answers,details){
+ const point=([x,y,turn=0])=>({x,y,turn})
+ const layout={['keepsake_'+owner]:point(keepsake)}
+ for(const [key,position] of Object.entries(props))layout[key]=point(position)
+ roomDefs['home_'+owner]={name,owner,art,hosts:{[owner]:point(host)},layout,palette,item,question,answers,details}
+}
+cottage('mallow','Woolly Cottage','lilac',['#ed99aa','#b95072','#fff0dc'],[-1.65,.56],[1.82,.53],
+ {fireside:[-3.42,-3.79],sofa:[-.1,-3.39],bed:[3.34,-3.17],plush:[-3.68,.43],lamp:[3.98,.9],table:[-3.93,3.62,1]},
+ 'Yarn basket','I’m almost done with your scarf. Could you hold this end? I saved the last stitch for you.',
+ [['Make a little heart','There. A wonky little heart. I think it’s my favorite stitch on the whole scarf.'],
+  ['Add a secret pocket','Just big enough for a note. I tucked one inside while you were looking at the buttons.']],
+ {plush:'Teddy is wearing a tiny scarf made of leftover yarn.',bed:'A patchwork quilt. Every square is a different stitch.',sofa:'Your cushion is the one with the embroidered heart.',fireside:'A tiny mitten hangs by the fire to dry.',table:'Mallow set out two cups of warm milk.'})
+cottage('miso','The Nap Nook','studio',['#eaaa5d','#ac6538','#fff1ca'],[1.67,.22],[-1.65,.35],
+ {lilychair:[-3.53,-2.99,1],sofa:[-.1,-3.5],bed:[3.58,-3.37],plush:[3.67,.41],lamp:[-3.89,1.05],fishbowl:[3.35,3.58]},
+ 'Pillow fort','I need a guest critic. How would you rate the new pillow fort?',
+ [['Five stars','I was going to say four. I hadn’t counted the improvement in company.'],
+  ['Needs one more pillow','Quite right. Slide yours over here. We’ll test the new arrangement until supper.']],
+ {bed:'An official review is pinned to the quilt. “Too far from the snacks.”',sofa:'A cat-shaped dent fits between two enormous cushions.',fishbowl:'The fish is awake. Miso considers this suspicious.',plush:'A very fluffy assistant is in charge of the blankets.',lilychair:'One drowsy bee shares this excellent napping spot.'})
+cottage('sprig','Cloud Hangar','sky',['#72bed7','#286d9e','#ffffe6'],[-1.54,.67],[1.78,.83],
+ {bureau:[-3.63,-3,1],hideaway:[.18,-3.53],books:[3.48,-3.77],gramophone:[-3.59,.8],pony:[4.15,1.44,7],plant:[-3.48,4.1]},
+ 'Toy biplane','Co-pilot! I’ve taped two seats onto my plane. Where should we land?',
+ [['On a cloud','Right through it! So THAT’S why my socks come back wet.'],
+  ['In the orchard','Nice landing! We only shook loose two apples. One for each of us.']],
+ {bureau:'A flight plan winds around three clouds and a drawing of your house.',hideaway:'Sprig calls this the airport lounge.',pony:'This is where Sprig practices emergency landings.',books:'The landing manual is open to a page on tree branches.',plant:'Sprig tucked a little paper plane under a leaf.',gramophone:'A countdown plays, followed by a long, excited squeal.'})
+cottage('pip','Acorn House','interior',['#83bfaa','#307d70','#ffefba'],[1.77,.67],[-1.82,.33],
+ {books:[-3.43,-3.64],cooker:[-.23,-3.98],wardrobe:[3.37,-3.58],cakecart:[4.02,.29],plant:[-3.93,.91],table:[3.57,3.52]},
+ 'Cash register','That was my first till. I kept a copy of the first receipt. Guess what I sold?',
+ [['A single apple','Half an apple. Sunny had already sampled the other half.'],
+  ['A tiny bell','That was purchase number two! The bell still rings when you open my shop.']],
+ {cakecart:'The slices are lined up in order of strawberry count.',books:'A whole volume is devoted to the care of shiny coins.',table:'Two cups, two saucers, exactly four biscuits.',cooker:'Something smells delicious. Pip is testing a recipe for apple butter.',plant:'Every leaf wears its own tiny price tag.'})
+cottage('biscuit','Button Cottage','studio',['#e89178','#bb5047','#fff2b9'],[-1.56,.91],[1.65,.71],
+ {hideaway:[-3.28,-3.25,1],plush:[-.16,-3.37],bed:[3.34,-3.3],pony:[-3.81,.52,1],fishbowl:[3.79,.75],lilychair:[3.96,3.71,7]},
+ 'Block castle','Look! I made our village out of blocks! There’s one block left. Where does it go?',
+ [['Build a bridge','Clippy clop! Now my little house can visit your little house!'],
+  ['Make a tower','Sooo tall! I can see all the way to… your knees!']],
+ {hideaway:'A tiny pebble has a sleeping bag all to itself.',plush:'Teddy has been invited to tea. You have too!',pony:'The rocking pony is wearing a paper crown.',bed:'One goodnight story for Biscuit and another for Teddy.',fishbowl:'Biscuit copied the fish. The fish copied Biscuit.'})
+cottage('poppy','Petal Theatre','lilac',['#e77ca8','#a93668','#ffedce'],[1.43,.56],[-1.73,.73],
+ {piano:[-3.14,-3.59],vanity:[.11,-3.39],plant:[3.13,-3.54],lilychair:[3.8,.36,7],gramophone:[-3.83,.45],cakecart:[-3.9,3.71]},
+ 'Flower cart','Darling, it’s opening night! What shall I wear behind my ear for the encore?',
+ [['A single rose','How dramatic! One solitary rose and two wildly expressive ears.'],
+  ['A daisy chain','A crown! Oh, I insist you take a bow with me.']],
+ {plant:'A tiny handwritten sign reads “Understudy.”',piano:'There’s a pressed violet between the pages of the score.',lilychair:'A front-row seat with your name on it.',cakecart:'Every cupcake has a sugar rose and a starring role.',gramophone:'Poppy’s favorite waltz. The flowers seem to sway.'})
+cottage('mochi','Ink & Ivy','lilac',['#9a8abb','#554b86','#fce6bb'],[-1.7,.03],[1.85,.25],
+ {books:[-3.42,-3.72],fireside:[3.43,-3.88],sofa:[.21,-3.46],lamp:[-3.61,.28],plant:[3.9,.43],table:[-3.84,3.74],gramophone:[3.68,3.98]},
+ 'Typewriter','Listen. This typewriter just wrote a sentence by itself. What does it say?',
+ [['“Meet me at midnight.”','That gives us six hours to find a clock that goes backward. Take my spare magnifying glass.'],
+  ['“Look under the rug.”','A key! And a second note. You might have to come back for chapter two.']],
+ {books:'Every book starts on page two. How strange.',table:'Two teacups. One has a paw print on the handle.',sofa:'A book lies open to chapter nine, half buried in cat hair.',fireside:'Someone burned a letter. One word is still legible. “Tuesday.”',plant:'A little brass key is nestled among the leaves.',gramophone:'A soft voice whispers a secret between the notes.'})
+cottage('fern','Fern Hollow','interior',['#9cc269','#467852','#fff4bd'],[1.66,.73],[-1.67,.79],
+ {plant:[-3.51,-3.37],bureau:[-.24,-3.59],books:[3.41,-3.64],fishbowl:[3.68,.1],lilychair:[-4.13,1.12,1],lamp:[3.59,3.78]},
+ 'Terrarium','A ladybug moved into my tiny forest. Can you see where she’s hiding?',
+ [['Under the fern','Excellent fieldwork. She’s using a leaf as an umbrella!'],
+  ['Behind the pebble','Another ladybug! That doubles the population. I’ll need a bigger notebook.']],
+ {plant:'The label says “Fern, in pot.”',fishbowl:'Two very small eyes are watching your research.',bureau:'A sketchbook is open to a careful drawing of a single raindrop.',lilychair:'A perfect perch for watching bees at work.',books:'A tiny pressed leaf marks page one of Fern’s field guide.'})
+cottage('sunny','Victory Lodge','sky',['#f0b645','#bf6627','#ffffdb'],[-1.46,.59],[1.67,.5],
+ {gramophone:[-3.43,-3.21],sofa:[-.16,-3.75],tub:[3.41,-3.19,7],pony:[-3.73,.45,1],cakecart:[4.09,.43],plush:[-3.53,3.55]},
+ 'Trophy stand','You’re just in time to present the final award! What’s this little gold cup for?',
+ [['Biggest splash','And the winner is… everybody in the front row! They caught most of it!'],
+  ['Best cheering','I’d like to thank my coach, my echo, and YOU for cheering with me!']],
+ {tub:'A rubber duck is practicing for the pond finals.',plush:'Sunny’s first and most loyal spectator.',sofa:'The cushions are lined up like seats in a stadium.',gramophone:'The record is entirely made up of applause.',pony:'A red ribbon hangs from the pony’s neck. Fastest in its class!',cakecart:'A victory cake is already waiting. Sunny likes to be prepared.'})
+cottage('hazel','Maple Workshop','studio',['#c07e58','#874731','#ffe1ab'],[1.65,.64],[-1.76,.19],
+ {wardrobe:[-3.64,-3.6],books:[.12,-3.79],bureau:[3.47,-3.04,7],lamp:[-3.84,.36],table:[3.89,.32],plant:[-3.65,3.87]},
+ 'Workbench','Hold the other end, will you? I’ve got a scrap of maple just long enough for a little sign.',
+ [['Carve our initials','Nice steady lines. I’ll hang it by the door so you know you’re always welcome.'],
+  ['Carve a clover','Four leaves. Good. A little luck never hurt a crooked nail.']],
+ {table:'A tiny wedge of wood keeps the table perfectly level.',bureau:'You find a sketch of a chair with room for two.',books:'The shelf smells like cedar. Hazel sanded every corner smooth.',plant:'Three acorns are sprouting in a little handmade pot.'})
 // Width, origin height, and footprint depth, tuned to the rendered pieces.
 const propSizes={
  bed:[2.1,.74,2.65],rug:[2.95,.5,0],plant:[1.46,.89,1.32],plush:[1.33,.85,1.2],
@@ -1598,13 +1516,18 @@ const propSizes={
  bureau:[2.08,.739,2.04],tub:[2.25,.846,1.39],gramophone:[1.39,.882,1.12],
  vanity:[1.83,.807,1.95],cakecart:[2.01,.862,1.23],hideaway:[2.05,.835,1.85],
  fireside:[2.33,.86,1.34],cooker:[2.28,.856,1.36],piano:[2.19,.876,1.26],
- wardrobe:[2.25,.921,1.27],rack:[2.64,.922,.95],mirror:[1.4,.935,1],mat:[2.78,.573,0]
+ wardrobe:[2.25,.921,1.27],rack:[2.64,.922,.95],mirror:[1.4,.935,1],mat:[2.78,.573,0],
+ keepsake_mallow:[2.157,0.854,1.52],keepsake_miso:[2.143,0.817,1.52],
+ keepsake_sprig:[2.086,0.862,1.52],keepsake_pip:[2.157,0.807,1.511],
+ keepsake_biscuit:[2.157,0.823,1.29],keepsake_poppy:[2.157,0.896,1.52],
+ keepsake_mochi:[2.157,0.847,1.405],keepsake_fern:[2.029,0.837,1.46],
+ keepsake_sunny:[2.157,0.88,1.087],keepsake_hazel:[2.157,0.867,1.252]
 }
-const roomAssets=['threshold',...Object.keys(propSizes),...Object.values(roomDefs).map(r=>r.art)]
+const roomAssets=['threshold',...Object.keys(propSizes),...new Set(Object.values(roomDefs).map(r=>r.art))]
 const tilePoint=i=>({x:(i%4-1.5)*2.68,y:(Math.floor(i/4)-1)*3.14})
 let indoors=null,editing=false,selection=''
 function makeRoom(id,guest=''){
- const def=roomDefs[id],hosts=Object.entries(def.hosts).map(([id,i])=>({id,...tilePoint(i)}))
+ const def=roomDefs[id],hosts=Object.entries(def.hosts).map(([id,i])=>({id,...roomLayout.point(i)}))
  const layout=id==='house'?state.house.inside:def.layout
  const props=Object.entries(layout).map(([object,pos])=>({object,...roomLayout.point(pos)}))
  if(id==='boutique')props.find(p=>p.object==='rug').x=0
@@ -1626,14 +1549,25 @@ function roomToolbar(){
  if(own)controls+=btn('decorate',icon('Palette',23)+'Decorate','action decorate')
  else if(studio)controls+=btn('boutique',icon('Shirt',23)+'Change look','action decorate')
  else controls+=btn('greet',icon('MessageCircleMore',21)+'Chat','action decorate')
- const options=own?btn('remodel',icon('House',19)+'Exterior','surface')+btn('boutique',icon('Shirt',19)+'Look','surface'):''
+ const options=indoors.owner?'<button type="button" class="surface pieceStory" aria-label="Ask '+villagers[indoors.owner].name+' about the '+indoors.item.toLowerCase()+'">'+icon('Sparkles',17,true)+villagers[indoors.owner].name+'’s '+indoors.item.toLowerCase()+'</button>':own?btn('remodel',icon('House',19)+'Exterior','surface')+btn('boutique',icon('Shirt',19)+'Look','surface'):''
  if(!editing){
   ui.innerHTML='<div class="entryway">'+leave+journal+'</div><div class="roomOptions">'+options+'</div><div class="roomActions">'+controls+'</div>'
+  if(indoors.owner)ui.querySelector('.pieceStory').onclick=()=>{
+   playfield.stop()
+   keepsakeChat()
+  }
   return
  }
  arrangement.draw(ui,targets)
 }
 function useObject(id){
+ if(indoors?.owner){
+  if(id==='keepsake_'+indoors.owner)return keepsakeChat()
+  if(indoors.details[id]){
+   audio.play(id==='piano'?'day':'pickup')
+   playfield.celebrate(false);flash(indoors.details[id]);return
+  }
+ }
  if(['wardrobe','mirror','rack','vanity'].includes(id))return wardrobe()
  if(id==='bureau')return actions('tasks')
  if(id==='lamp'){indoors.lit=!indoors.lit;audio.play('tap');return}
@@ -1654,6 +1588,87 @@ function useObject(id){
  }
  audio.play(id==='piano'?'day':id==='gramophone'?'done':'pickup')
  playfield.celebrate(false);flash(lines[id])
+}
+
+// Embroidered motifs in rug coordinates. Each mat is drawn only once per
+// visit, then projected into the floor plane underneath people and furniture.
+const rugMotifs={
+ mallow:'M0 9 C-23 -7 -6 -14 0 -5 C7 -14 22 -7 0 9Z',
+ miso:'M3 -10 A10 10 0 1 0 9 4 A9 9 0 0 1 3 -10Z',
+ sprig:'M0 -11 L3 -3 11 -3 5 2 7 10 0 5 -7 10 -5 2 -11 -3 -3 -3Z',
+ pip:'M-9 -1 H9 Q8 7 0 11 Q-8 7 -9 -1 M-10 -3 Q-11 -9 -1 -9 V-12 H2 V-9 Q11 -9 10 -3Z',
+ biscuit:'M-10 -9 H-5 V-5 H-2 V-9 H2 V-5 H5 V-9 H10 V0 H8 V9 H3 V4 A3 3 0 0 0 -3 4 V9 H-8 V0 H-10Z',
+ poppy:'M-3 -4 C-5 -13 5 -13 3 -4 C13 -8 13 2 5 2 C12 11 1 13 0 5 C-2 13 -12 10 -5 2 C-14 3 -12 -9 -3 -4Z',
+ mochi:'M-11 -8 Q-5 -10 -1 -6 V9 Q-6 5 -11 7Z M11 -8 Q5 -10 1 -6 V9 Q6 5 11 7Z',
+ fern:'M-8 10 C-14 -4 1 -9 10 -10 C9 4 3 11 -6 10 L5 -4Z',
+ sunny:'M-8 -9 H8 Q7 2 2 3 V6 L7 8 V10 H-7 V8 L-2 6 V3 Q-7 2 -8 -9Z',
+ hazel:'M0 -11 L12 0 H8 V9 H2 V2 H-2 V9 H-8 V0 H-12Z'
+}
+function cottageMat(room){
+ const canvas=document.createElement('canvas')
+ canvas.width=700;canvas.height=482
+ const c=canvas.getContext('2d')
+ c.translate(350,241)
+ const [cloth,trim,thread]=room.palette
+ const round=['mallow','miso','poppy','fern'].includes(room.owner)
+ const track=['sprig','sunny'].includes(room.owner)
+ const form=new Path2D()
+ if(round)form.ellipse(0,0,330,215,0,0,Math.PI*2)
+ else form.roundRect(-330,-209,660,418,track?170:55)
+ c.lineJoin='round';c.lineCap='round'
+ c.save();c.translate(0,13)
+ c.fillStyle='#974b253b';c.fill(form)
+ c.translate(0,-6);c.fillStyle=trim;c.fill(form)
+ c.restore()
+ const dye=c.createLinearGradient(-220,-240,140,260)
+ dye.addColorStop(0,thread);dye.addColorStop(.23,cloth);dye.addColorStop(1,trim)
+ c.fillStyle=dye;c.fill(form)
+ c.strokeStyle=trim;c.lineWidth=5;c.stroke(form)
+ c.save()
+ c.scale(.947,.928);c.strokeStyle=thread;c.lineWidth=9;c.stroke(form)
+ c.scale(.948,.928);c.setLineDash([10,11]);c.lineWidth=4;c.stroke(form)
+ c.restore()
+ c.fillStyle=thread
+ const motif=new Path2D(rugMotifs[room.owner])
+ for(const side of [-1,1]){
+  c.save();c.translate(side*209,0);c.scale(3.45,3.45);c.fill(motif);c.restore()
+  for(let k=0;k<3;k++){
+   c.beginPath();c.arc(side*(115+19*k),0,4+k,0,Math.PI*2);c.fill()
+  }
+ }
+ c.save();c.scale(6.3,6.3);c.fill(motif);c.restore()
+ c.clip(form)
+ c.fillStyle='#fff5bd21'
+ for(let i=-210;i<222;i+=6)c.fillRect(-335,i,670,2)
+ return canvas
+}
+function paintCottage(c,left,top,scale){
+ const room=indoors
+ if(!room.mat)room.mat=cottageMat(room)
+ const rug=room.mat
+ // A wash of the weaver's colors on the wallpaper and the boards.
+ c.save()
+ c.translate(left+10*scale,top+9*scale);c.scale(scale,scale)
+ c.fillStyle=room.palette[0]+'23';c.fillRect(-10,-9,20,6.25)
+ c.fillStyle=room.palette[1]+'12';c.fillRect(-10,-2.75,20,11.75)
+ c.drawImage(rug,-3.02,.19,6.04,2.22)
+ c.restore()
+}
+function keepsakeChat(answer){
+ const {owner,item,question,answers,name}=indoors,v=villagers[owner]
+ const text=answer?answer[1]:question
+ const marker='style="--tint:'+v.color+';--accent:'+v.accent+'"'
+ const heading='<span class="speakerName" '+marker+'>'+v.name+'</span>'
+ const piece='<div class="row identity">'+img('keepsake_'+owner)+'<div><b>'+item+'</b><p class="sub">'+name+'</p></div></div>'
+ const replies=answer?'':'<div class="replies">'+answers.map(([label],i)=>
+  '<button type="button" class="reply" data-answer="'+i+'">'+label+icon('ChevronRight',18)+'</button>').join('')+'</div>'
+ const scene='<div class="conversation cottageStory" '+marker+'>'+piece+'<div class="words"><p class="talk" aria-live="polite">'+text+'</p>'+replies+'</div></div>'
+ page('keepsake',heading,scene,answer?btn('close','Back to room'):'')
+ for(const b of modal.querySelectorAll('.cottageStory .reply')){
+  b.onclick=()=>keepsakeChat(answers[b.dataset.answer])
+ }
+ if(answer)modal.querySelector('.foot button').focus({preventScroll:true})
+ audio.speak(owner)
 }
 
 ;
@@ -2341,7 +2356,7 @@ const paintAmbience=(()=>{
  const cloud=glow([[0,'#fffce8'],[.48,'#fff9f5c4'],[1,'#fff5f200']])
  const shade=glow([[0,'#59341377'],[.5,'#75512345'],[1,'#8b5b0500']])
  const plazaFlowers=[[-1.59,-3.73],[1.75,-1.05],[2.21,7.38],[-4.76,5.37],[-.64,10.11],[6.25,4.83],[11.94,3.13]]
- const laneFlowers=[[-4.1,.42],[3.9,-.13],[.8,6.61],[-5.89,7.06],[7.66,4.96]]
+ const laneFlowers=[[-4.1,.42],[3.9,-.13],[.8,6.61],[-5.89,7.06],[7.66,4.96],...laneHouses.slice(3).map(({x},i)=>[x-2.46,i%2?.38:5.72])]
  const wings=[['#fffbdb','#ffaf38','#c96a34'],['#a9faff','#539fe5','#4350a2'],['#fff6c7','#ff84a3','#ce4972']]
 
  function butterfly(c,x,y,phase,time,reduced,i){
@@ -2422,13 +2437,13 @@ const paintAmbience=(()=>{
    for(const dx of [-1,1])for(const dy of [-1,1])c.fillRect(dx*gap,dy*gap,dx*(r-gap),dy*(r-gap))
    c.restore()
   }
-  function cottage(x,z,k){
+  function cottage(x,z,k,upstairs=true){
    if(!show(x,z*depth-2,4))return
    c.save();c.translate(x,z*depth);c.scale(k,Math.abs(k))
    if(lit){
     // Project the three window shapes and the door from build/houses.js.
     for(const s of [-1,1])windowLight(1.414*s,-.163,.374,false)
-    windowLight(0,-1.452,.34,true)
+    if(upstairs)windowLight(0,-1.452,.34,true)
     windowLight(0,-.223,.174,true)
     light(candle,0,1.54,1.74,.72,.36*lit)
    }
@@ -2440,7 +2455,8 @@ const paintAmbience=(()=>{
    c.restore()
   }
   if(lane){
-   cottage(-6.35,-4,.835);cottage(6.35,-4,-.835)
+   // Even frames have a carved medallion in place of the attic window.
+   for(const {id,x,frame} of laneHouses)if(id)cottage(x,-4.05,1,frame%2===1)
    if(game.house.phase===3)cottage(0,-4.05,1)
   }else{
    cottage(-4.4,-4.05,1)
@@ -3495,7 +3511,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
  function begin(){
   const door=indoors?.id==='house'
   const history=state.invites||{}
-  const locals=door?roster:people().filter(p=>Object.hasOwn(callers,p.id))
+  const locals=door?roster:people().filter(p=>Object.hasOwn(callers,p.id)&&distance(p,hero)<16)
   if(!locals.length)return
   // Rotate neighbours, with a small preference for a familiar face.
   const score=p=>{
@@ -3874,10 +3890,12 @@ function shop(bag=false,keep=false,section=0){
  })
 }
 function friends(){
- let body='<div class="stack"><p class="sub">Say hello for a daily heart. Choose Hang out to take a walk or make a keepsake together.</p>'
+ let body='<div class="stack"><p class="sub">Say hello for a daily heart or tap Visit to step inside a friend’s home.</p>'
  for(let [id,v] of Object.entries(villagers)){
   if(id==='biscuit'&&!state.biscuit){body+='<div class="tile row">'+portrait(id)+'<p class="sub">Claim your first daily gift to meet Biscuit, the baby alpaca.</p></div>';continue}
-  body+=btn('talk:'+id,portrait(id)+'<span class="grow"><b>'+v.name+'</b><span class="interest" style="color:'+v.accent+'">'+v.role+'</span><span class="meta">'+pals.status(id)+' · '+(Object.keys(villagers).indexOf(id)>=5?'Blossom Lane':id==='biscuit'?'Companion':'Square')+'</span></span>'+heart(state.friendship[id])+icon('ChevronRight',16),'row friend','Talk to '+v.name)
+  const chat=btn('talk:'+id,portrait(id)+'<span class="grow"><b>'+v.name+'</b><span class="interest" style="color:'+v.accent+'">'+v.role+'</span><span class="meta">'+pals.status(id)+' · '+(Object.keys(villagers).indexOf(id)>=5?'Blossom Lane':id==='biscuit'?'Companion':'Square')+'</span></span>'+heart(state.friendship[id]),'row friend','Talk to '+v.name)
+  const visit=btn('visitCottage:home_'+id,icon('House',21)+'Visit','visitFriend','Visit '+v.name+' at home')
+  body+='<div class="friendLine">'+chat+visit+'</div>'
  }
  page('friends',img('friends')+'Friends',body+'</div>')
 }
@@ -3995,7 +4013,7 @@ function home(back=false){
   ['Heart','Invitations','Neighbors sometimes walk over to ask you to hang out. Once your cottage is built, they can ask to come over too. Say “Another time” whenever you like. You can pause invitations in Settings.'],
   ['House','Blossom Lane','Open Home to plan your cottage. Each task earns a plank, your daily gift adds two, and your first chat with each neighbor that day earns a heart. Finish the roof after six active days. They can be weeks apart.'],
   ['Heart','Share a golden apple','Pick sparkling apples between the shops in the square. Give one to a friend in a chat for an extra heart. Three grow each day.'],
-  ['House','Step inside','Tap a cottage to enter. Walk around, tap a neighbor to chat, or use Decorate in your own home. Walk onto the clover mat to go outside.'],
+  ['House','Step inside','Tap any cottage on Blossom Lane or choose Map → Homes to visit a neighbor. Tap their treasures to learn about them. Use Decorate in your own home. Walk onto the clover mat to go outside.'],
   ['Shirt','Dress up','Try a sample in Look or mix your own face, hair, clothes and hat. All faces are free. Buying an outfit unlocks every color.'],
   ['ListChecks','Your real routine','Edit the example tasks in your journal. Check them off as you do them in real life to earn 20 coins each.'],
   ['PawPrint','Team up','Ask a neighbor for help before checking off a task. They’ll suggest a first step and you’ll earn 10 extra coins when you finish.'],
@@ -4011,7 +4029,13 @@ function actions(cmd){
  case 'pickApple':orchard.pick();break
  case 'giveApple':orchard.give(id);break
  case 'map':villageMap();break
- case 'region':villageMap(id==='lane');break
+ case 'region':id==='homes'?cottageMap():villageMap(id==='lane');break
+ case 'visitCottage':closePanel();playfield.travel(id,true);break
+ case 'pan':{
+  const map=$('#mapView')
+  map.scrollBy({left:(id==='next'?1:-1)*map.clientWidth*.84,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  break
+ }
  case 'travel':closePanel();playfield.travel(id);break
  case 'sound':
   state.sound=!state.sound;G.save();audio.setEnabled(state.sound);audio.play('open');soundBtn()
@@ -4115,8 +4139,8 @@ const playfield=(()=>{
   ['sprig',3.39,3.75,1.2,1.16],['pip',4.34,-.96,1.2,1.03]
  ]
  const laneDefs=[
-  ['poppy',-3.48,1.38,1.13,1.05],['mochi',1.87,4.54,1.17,1.16],
-  ['fern',6.08,2.48,1.17,1.1],['sunny',-6.84,3.98,1.08,1.02],['hazel',3.17,.48,1.21,1.04]
+  ['poppy',-3.48,1.38,1.13,1.05],['mochi',25.14,4.54,1.17,1.16],
+  ['fern',36.34,2.48,1.17,1.1],['sunny',51.91,3.98,1.08,1.02],['hazel',3.17,.48,1.21,1.04]
  ]
  let lane=false,arrival='',avatarSheet
  const steering=makeSteering(()=>{walk=null;arrival='';keys.clear()},()=>!!placing||editing||modal.open||!u)
@@ -4128,6 +4152,7 @@ const playfield=(()=>{
  let pendingCheer=0,cheerStart=-Infinity
  let w,h,u,camX=0,camY=0,l,t,tx,ty,prior=0,placing=null,walk=null,mx=0,my=0,hover=false
  const X=x=>l+x*u,Y=z=>t+z*K*u
+ let labelBounds=[]
  function resize(){
   steering.reset()
   let d=Math.min(devicePixelRatio||1,2)
@@ -4152,6 +4177,9 @@ const playfield=(()=>{
     l=w/2;t=(top+tray.top)/2+.54*u
    }else u=Math.max(w/19.94,h/17.94,Math.min(w/13.7,h/10.25))
   }
+  // Measure once per layout. Edge cottages can pass behind the clock
+  // and toolbar as the camera pans, especially in landscape.
+  if(!indoors)labelBounds=['.clock','.tools','#life'].map(sel=>$(sel).getBoundingClientRect())
   camera(1)
  }
  function camera(dt){
@@ -4167,13 +4195,14 @@ const playfield=(()=>{
   }
   const edgeX=Math.max(0,15.94-w/(2*u)),edgeY=Math.max(0,11.95-h/(2*u))
   const portrait=w/u<12
-  tx=clamp(placing?0:hero.x*(portrait?.96:.74),-edgeX,edgeX)
+  const rightEdge=lane?66.74-w/(2*u):edgeX
+  tx=clamp(placing?0:lane?hero.x:hero.x*(portrait?.96:.74),-edgeX,rightEdge)
   ty=clamp(placing?0:(hero.y-2.07)*K*.8-.08,-edgeY,edgeY)
   const smooth=dt===1?1:1-Math.exp(-dt*(portrait?8:6))
   camX+=(tx-camX)*smooth;camY+=(ty-camY)*smooth
   if(!placing){
    const band=Math.max(.15,w/(2*u)-1.22)
-   camX=clamp(clamp(camX,hero.x-band,hero.x+band),-edgeX,edgeX)
+   camX=clamp(clamp(camX,hero.x-band,hero.x+band),-edgeX,rightEdge)
   }
   l=w/2-camX*u;t=h/2-camY*u
  }
@@ -4207,7 +4236,7 @@ const playfield=(()=>{
   const zoom=Math.max(u,Math.min(1.65*u,w/((both?dx:0)+3.7),space/((both?dy:0)+3.3)))
   const boundX=zoom*(indoors?9.98:15.98),boundY=zoom*(indoors?8.98:11.98)
   const centre=space/2+zoom*(1.07+(both?dy/2:0))
-  l+=(clamp(w/2-focusX*zoom,w-boundX,boundX)-l)*mix
+  l+=(clamp(w/2-focusX*zoom,w-(lane&&!indoors?66.78*zoom:boundX),boundX)-l)*mix
   t+=(clamp(centre-feet*K*zoom,h-boundY,boundY)-t)*mix
   u+=(zoom-u)*mix
  }
@@ -4229,6 +4258,7 @@ const playfield=(()=>{
   if(buddy)return
   buddy=resident(['biscuit',hero.x+1.26,hero.y+.34,.84,1],4)
   if(!indoors&&!legal(buddy.x,buddy.y))buddy.x=hero.x-1.26
+  if(indoors?.owner)Object.assign(buddy,togetherSpot(partner?-partner.side:-1,buddy))
   people.push(buddy)
  }
 
@@ -4252,6 +4282,12 @@ const playfield=(()=>{
   hazel:['Tools down. Let’s go!','I built that fence with my sister.','Just us two and the open road.']
  }
  function togetherSpot(side,walker){
+  // Keep visiting friends by the mat and the host by their keepsake.
+  // Otherwise a companion can cover the whole object on a phone.
+  if(indoors?.owner){
+   const host=indoors.hosts.find(p=>p.id===walker.id)
+   return host?{x:host.x,y:host.y}:indoors.routes.nearest(side*2.23,4.78)
+  }
   let best={x:hero.x,y:hero.y},lowest=Infinity
   const choices=[[1.62,.12],[1.54,-1.02],[1.66,1.09],[1.94,-1.73],[1.35,2.14],[1.13,-2.31],[.42,2.52],[.44,-2.4],[.99,.53],[0,1.58]]
   for(const dir of [side,-side])for(const [dx,dy] of choices){
@@ -4270,15 +4306,18 @@ const playfield=(()=>{
  }
  function residents(){
   for(const p of people){p.el.hidden=true;p.el.classList.remove('onWalk');p.el.querySelector('.asideLine')?.remove()}
-  const hosts=indoors?indoors.hosts.map(({id,x,y})=>({...laneFriends.find(p=>p.id===id),x,y})):(lane?laneFriends:mainFriends)
+  const hosts=indoors?indoors.hosts.map(({id,x,y})=>{
+   const resident=id==='biscuit'?buddy:[...mainFriends,...laneFriends].find(p=>p.id===id)
+   return {...resident,x,y}
+  }):(lane?laneFriends:mainFriends)
   people=hosts.filter(p=>p.id!==partner?.id)
   if(partner){
-   Object.assign(partner,togetherSpot(partner.side,partner),{next:0,trail:[]})
+   Object.assign(partner,togetherSpot(partner.side,partner),{next:0,trail:[],moving:false})
    partner.el.classList.add('onWalk')
    people.push(partner)
   }
-  if(buddy){
-   Object.assign(buddy,togetherSpot(partner?-partner.side:-1,buddy),{next:0,trail:[]})
+  if(buddy&&indoors?.owner!=='biscuit'){
+   Object.assign(buddy,togetherSpot(partner?-partner.side:-1,buddy),{next:0,trail:[],moving:false})
    people.push(buddy)
   }
   for(const p of people){p.el.hidden=false;p.lastCSS=null}
@@ -4312,7 +4351,7 @@ const playfield=(()=>{
   setTimeout(()=>line.remove(),4100)
  }
  function follow(dt){
-  if(editing||modal.open)return
+  if(editing||modal.open||indoors?.owner)return
   if(partner&&hero.moving){
    outingTime+=dt
    if(remark<3&&outingTime>remark*6.5)sayAlong()
@@ -4408,7 +4447,7 @@ const playfield=(()=>{
  }
  function visitHome(){
   stop();changeArea(true)
-  hero.x=0;hero.y=.09;hero.angle=0;camera(1)
+  hero.x=0;hero.y=.09;hero.angle=0;residents();camera(1)
   if(state.house.phase<3)homeBuilder()
   else enter('house')
  }
@@ -4429,6 +4468,10 @@ const playfield=(()=>{
  }
  function enter(id){
   stop()
+  if(id==='home_biscuit'&&!state.biscuit){
+   hero.y=.2;hero.angle=0
+   return flash('Claim your first daily gift to meet Biscuit.')
+  }
   $('#flash').className=''
   indoors=makeRoom(id,partner?.id)
   Object.assign(hero,indoors.routes.nearest(0,4.5),{angle:4})
@@ -4468,7 +4511,7 @@ const playfield=(()=>{
  function greet(){
   stop()
   const near=p=>Math.hypot(hero.x-p.x,hero.y-p.y)
-  const friend=people.filter(p=>p!==buddy).sort((a,b)=>near(a)-near(b))[0]
+  const friend=people.find(p=>p.id===indoors?.owner)||people.filter(p=>p!==buddy).sort((a,b)=>near(a)-near(b))[0]
   if(friend)talk(friend.id)
   else if(indoors.id==='boutique')wardrobe()
   else decorate(true)
@@ -4592,6 +4635,7 @@ const playfield=(()=>{
     }
    }
   }
+  if(indoors.owner)paintCottage(c,left,top,u)
   for(const p of visibleProps())if(p.object==='rug')paintFurniture(p)
   paintFurniture({object:'mat',x:0,y:5.54})
   if(!editing){
@@ -4602,40 +4646,105 @@ const playfield=(()=>{
   }
  }
  function navigate(next,px,py){
-  stop();changeArea(next)
-  const x=px*22-(lane?11:9),y=(py*13.42-7.04)/K
+  const x=next?px*laneMap.width+laneMap.left:px*22-9,y=(py*laneMap.depth+laneMap.top)/K
   if(y< -1.2){
-   if(lane)return travel(x< -3?'west':x>3?'east':'house')
-   if(Math.abs(x)<2&&y< -4.8)return travel('grove')
-   if(x>2&&x<6.8)return travel('shop')
-   if(x< -2)return travel('boutique')
+   if(next){
+    const home=laneHouses.find(h=>Math.abs(h.x-x)<3.17)
+    if(home)return travel(home.key,true)
+   }else{
+    if(Math.abs(x)<2&&y< -4.8)return travel('grove')
+    if(x>2&&x<6.8)return travel('shop')
+    if(x< -2)return travel('boutique')
+   }
   }
-  if(!lane&&y>7.35&&x> -5.12&&x< -.7)return travel('garden')
+  if(!next&&y>7.35&&x> -5.12&&x< -.7)return travel('garden')
+  stop();changeArea(next)
+  // The whole lane is much longer than a phone screen. Start distant
+  // map walks on the same block, keeping taps in the world continuous.
+  if(next&&Math.abs(x-hero.x)>9)arriveOnLane(clamp(x,-8.5,59.5))
   go(x,y)
  }
- function travel(id){
+ function arriveOnLane(x){
+  visits.cancelOffer()
+  Object.assign(hero,{x,y:1.64,angle:4})
+  residents();camera(1)
+ }
+ function travel(id,shortcut=false){
   if(!stops[id])return
   stop()
-  const next=['lane','house','west','east'].includes(id)
+  if(id==='home_biscuit'&&!state.biscuit)return flash('Claim your first daily gift to meet Biscuit.')
+  if(indoors?.id===id)return
+  const next=id==='lane'||laneHouses.some(h=>h.key===id)
   changeArea(next)
   const [,x,y]=stops[id]
+  if(next&&(shortcut||Math.abs(x-hero.x)>9))arriveOnLane(x)
   go(x,y);arrival=id
  }
- function houseLayer(ctx,x,y,scale){
-  const frame=homeFrame()
+ function houseLayer(ctx,x,y,scale,home){
+  const frame=home.id?home.frame:homeFrame()
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale)
   ctx.beginPath();ctx.ellipse(.14,.13,2.64,1.1,0,0,tau);ctx.fillStyle='#5f331b2c';ctx.fill()
-  ctx.drawImage(assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,-3.3,-5,6.6,6.6)
+  ctx.drawImage(home.id?assets.cottages:assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,-3.3,-5,6.6,6.6)
+  ctx.restore()
+ }
+ function laneLayer(ctx,origin,top,scale,screenWidth){
+  const span=27.6*scale
+  for(let i=0;i<3;i++){
+   const left=origin-16*scale+i*span
+   if(left>=screenWidth||left+span<0)continue
+   ctx.drawImage(assets['lane'+i],left,top-12*scale,span+.65,24*scale)
+  }
+  for(const home of laneHouses){
+   const x=origin+home.x*scale
+   if(x+3.3*scale<0||x-3.3*scale>screenWidth)continue
+   houseLayer(ctx,x,top-4.05*K*scale,scale,home)
+  }
+ }
+ function nameplates(ctx,origin,top,scale,screenWidth,mini=false){
+  ctx.save()
+  const size=mini?scale*.83:clamp(scale*.37,13,19)
+  ctx.font='600 '+size+'px Fredoka, Nunito, sans-serif'
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  for(const {id,x} of laneHouses){
+   const cx=origin+x*scale
+   if(cx+2.3*scale<0||cx-2.3*scale>screenWidth)continue
+   let cy=mini?top-6.18*scale:Math.max(size+4,top-6.94*scale)
+   const name=id?villagers[id].name:'My home'
+   const width=ctx.measureText(name).width+size*1.5
+   if(!mini){
+    const half=width/2
+    // Only draw complete names. Keep the nearest one clear of the HUD,
+    // and fade distant labels as they reach the controls.
+    let margin=Math.min(cx-half,screenWidth-cx-half)
+    for(const r of labelBounds){
+     const gap=Math.max(r.left-cx-half,cx-half-r.right,cy-size-r.bottom,r.top-cy-size)
+     if(gap<8&&Math.abs(x-hero.x)<2.5)cy=Math.max(cy,r.bottom+size+8)
+     else margin=Math.min(margin,gap)
+    }
+    ctx.globalAlpha=clamp(margin/8,0,1)
+    if(!ctx.globalAlpha)continue
+   }
+   const ink=id?villagers[id].accent:'#347965'
+   ctx.fillStyle='#71391d59'
+   ctx.beginPath();ctx.roundRect(cx-width/2,cy-size*.65,width,size*1.6,size*.78);ctx.fill()
+   ctx.fillStyle='#fffae9'
+   ctx.beginPath();ctx.roundRect(cx-width/2,cy-size*.78,width,size*1.56,size*.78);ctx.fill()
+   ctx.strokeStyle=id?villagers[id].color:'#a3d9b9';ctx.lineWidth=size*.15;ctx.stroke()
+   ctx.fillStyle=ink;ctx.fillText(name,cx,cy)
+  }
   ctx.restore()
  }
  function paintMap(mapCanvas,next){
-  const ctx=mapCanvas.getContext('2d'),scale=mapCanvas.width/22
+  const ctx=mapCanvas.getContext('2d'),scale=mapCanvas.width/(next?laneMap.width:22)
   ctx.imageSmoothingQuality='high'
-  const x0=next?11:9,z0=7.04
+  const x0=next?-laneMap.left:9,z0=-laneMap.top
+  if(next){
+   laneLayer(ctx,x0*scale,z0*scale,scale,mapCanvas.width)
+   nameplates(ctx,x0*scale,z0*scale,scale,mapCanvas.width,true)
+  }
   ctx.scale(scale,scale);ctx.translate(x0,z0)
-  ctx.drawImage(next?assets.lane:assets.world,-16,-12,32,24)
-  if(next)houseLayer(ctx,0,-4.05*K,1)
-  else for(const [id,p] of Object.entries(state.placed)){
+  if(!next)ctx.drawImage(assets.world,-16,-12,32,24)
+  if(!next)for(const [id,p] of Object.entries(state.placed)){
    const im=assets[id],ratio=1.4/Math.max(im.width,im.height)
    ctx.drawImage(im,p.x-im.width*ratio*.5,p.y*K-im.height*ratio,im.width*ratio,im.height*ratio)
   }
@@ -4651,7 +4760,9 @@ const playfield=(()=>{
    const x=indoors?stops[indoors.id][1]:hero.x,y=indoors?stops[indoors.id][2]:hero.y
    ctx.beginPath();ctx.arc(x,y*K,.44,0,tau);ctx.fillStyle='#e96554';ctx.fill()
    ctx.strokeStyle='#fff';ctx.lineWidth=.15;ctx.stroke()
+   return (x+x0)/laneMap.width
   }
+  return x0/laneMap.width
  }
  async function setLook(look=state.look){
   const sheet=await Avatar.paint(look)
@@ -4675,8 +4786,8 @@ const playfield=(()=>{
   [6.26,11.68,1.44,2.56,6.36,2] // bridge
  ]
  const lanePaths=[
-  [-9.45,9.26,-.18,4.75],[-7.5,7.55,4.5,6.52,0,4.61],
-  ...[-6.35,0,6.35].map(x=>[x-1.08,x+1.08,-1.19,.33,x,.2])
+  [-9.45,60,-.18,4.75],[-7.5,58.55,4.5,6.52,0,4.61],
+  ...laneHouses.map(({x})=>[x-1.08,x+1.08,-1.19,.33,x,.2])
  ]
  const paths=()=>lane?lanePaths:squarePaths
  const inside=([left,right,top,bottom],x,y)=>x>=left&&x<=right&&y>=top&&y<=bottom
@@ -4784,7 +4895,7 @@ const playfield=(()=>{
   else if(y!==oy&&legal(ox,y))hero.y=y
   else if(walk){walk=null;arrival=''}
   if(manual&&dy<0&&hero.y<-.93){
-   const door=(lane?['west','house','east']:['boutique']).find(id=>Math.abs(stops[id][1]-hero.x)<.83)
+   const door=lane?laneHouses.find(p=>Math.abs(p.x-hero.x)<.99)?.key:Math.abs(stops.boutique[1]-hero.x)<.83?'boutique':''
    if(door){stop();landmark(door);return}
   }
   recordStep(ox,oy)
@@ -4796,9 +4907,9 @@ const playfield=(()=>{
  function hit(x,y){
   if(indoors)return indoorHit(x,y)
   if(lane){
-   if(y< -1.4&&y> -10.9){
-    if(Math.abs(x)<2.72)return 'travel:house'
-    if(Math.abs(Math.abs(x)-6.3)<2.35)return x<0?'travel:west':'travel:east'
+   if(y< -1.4&&y> -13.85){
+    const home=laneHouses.find(p=>Math.abs(p.x-x)<2.7)
+    if(home)return 'travel:'+home.key
    }
    return
   }
@@ -4928,24 +5039,26 @@ const playfield=(()=>{
   const blinking=embrace&&hug>.8||!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
   const facing=main&&speaker?Math.sign(speaker.x-hero.x):p.angle
   const col=main?Math.abs(facing):p.i>=5?p.i-5:5+p.i%2
+  const left=main&&facing<0&&col!==4
+  const player=left?avatarSheet?.left:avatarSheet
   const row=main?(p.moving?1+Math.round(p.stride*4/1.6)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
   const bob=reduced?0:(p===buddy||p===partner)&&p.moving?Math.sin(p.stride*Math.PI/0.8)**2*.04:visits.isCaller(p)&&p.moving?Math.abs(Math.sin(time*12))*.055:main?0:Math.sin(time*2.82+(p.i||0)*3.6)*.014
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
-  c.save();c.translate(x,y);if(main&&facing<0)c.scale(-1,1)
+  c.save();c.translate(x,y);if(left)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
   if(embrace)c.rotate((main?.064:speaker.x<hero.x?.09:-.09)*hug)
-  if(main&&p.moving&&avatarSheet?.walk){
+  if(main&&p.moving&&player?.walk){
    // The shoe contact and arm swing are modeled at the same camera angle
    // as the ground. Only the head rises slightly as a foot passes the other.
    const phase=p.stride*12/1.6,step=Math.round(phase)%12
    const rise=reduced?0:1.5*Math.sin(phase*Math.PI/6)**2
    c.translate(-1.2*k,-2.02*k)
    c.scale(k/80,k/80)
-   c.drawImage(avatarSheet.walk,col*112,step*112,112,112,40,72,112,112)
-   c.drawImage(avatarSheet.walkHead,col*192,0,192,192,0,-rise,192,192)
+   c.drawImage(player.walk,col*112,step*112,112,112,40,72,112,112)
+   c.drawImage(player.walkHead,col*192,0,192,192,0,-rise,192,192)
   }else{
-   const cell=main&&avatarSheet?192:224
-   c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
+   const cell=main&&player?192:224
+   c.drawImage(main?(player||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
   }
   c.restore()
   if(main&&!placing&&!speaker){
@@ -5018,10 +5131,11 @@ const playfield=(()=>{
   frameChat(dt)
   if(indoors)drawRoom(time)
   else{
-   c.drawImage(lane?assets.lane:assets.world,l-16*u,t-12*u,32*u,24*u)
-   if(lane)houseLayer(c,X(0),Y(-4.05),u)
+   if(lane)laneLayer(c,l,t,u,w)
+   else c.drawImage(assets.world,l-16*u,t-12*u,32*u,24*u)
    paintAmbience({c,w,h,u,X,Y,lane,time,reduced,placing,now:new Date()})
    if(!lane)orchard.paint({c,u,X,Y,time,reduced})
+   else if(!speaker)nameplates(c,l,t,u,w)
   }
   if(walk){
    let p=walk.at(-1)
@@ -5073,7 +5187,7 @@ const playfield=(()=>{
   markers();requestAnimationFrame(frame)
  }
  async function start(){
-  await Promise.all(['world','figures','neighbors','homestead','lane','turns',...roomAssets,...Object.keys(catalog)].map(async id=>{
+  await Promise.all(['world','figures','neighbors','homestead','cottages','lane0','lane1','lane2','turns',...roomAssets,...Object.keys(catalog)].map(async id=>{
    const im=assets[id]=new Image()
    im.src='assets/'+id+'.webp'+(["world","lane","homestead","threshold","interior","sky","lilac","studio","bed","sofa","rug","table","books","plant","lamp","plush","rack","mirror","wardrobe","mat"].includes(id)?'?v=5':'')
    await im.decode()
