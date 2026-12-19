@@ -936,16 +936,130 @@ function villageMap(lane=playfield.inLane()){
 }
 
 ;
-// Each style has three hats. The eight sets of clothes share the same
+// UV outlines in pocket.webp. Keep the three original front poses on the
+// same foot line as their modeled turns, with no background or baked shadow.
+const pocketPoses = (()=>{
+ const looks=[
+  {name:'Daisy',body:0,style:8,cut:7,skin:6,hair:0,outfit:2},
+  {name:'Coco',body:0,style:9,cut:8,skin:7,hair:0,outfit:5},
+  {name:'Kit',body:1,style:10,cut:9,skin:6,hair:0,outfit:0}
+ ].map(p=>({...p,tall:false,hat:1}))
+ const outlines=[
+  {x:237,neck:476,eyes:[[193,397,18,27,-.16],[313,381,15,27,-.17]],
+   shape:`M263 199 C232 145 87 168 54 288 C44 344 35 337 24 361
+   C10 391 19 422 40 438 C34 475 61 494 91 489 Q110 515 146 504
+   Q149 516 165 522 C179 558 202 548 206 537 L204 552 Q197 558 175 599
+   Q173 608 209 617 L207 658 L204 658 L202 675 Q190 699 194 713
+   Q197 721 240 718 Q249 718 250 714 Q259 720 300 716 Q312 715 305 693 L287 671
+   L284 656 L283 622 Q321 614 308 595 C333 605 353 569 316 559 L299 531
+   Q307 526 298 516 L286 497 Q309 506 327 486 Q367 502 384 457
+   C410 438 420 399 397 369 Q374 343 373 321 C365 239 301 185 263 199 Z
+   M239 624 L253 624 L254 657 L251 658 L248 681 L244 677 L240 658 L237 657 Z`},
+  {x:581,neck:488,eyes:[],
+   shape:`M505 181 C488 140 408 151 406 205 C375 202 355 249 379 273
+   Q366 313 406 326 Q407 339 424 346 Q410 375 438 407 C420 427 430 452 450 461
+   C443 491 479 484 474 504 C470 509 458 501 461 514 C486 527 499 492 479 482
+   Q465 474 473 467 L483 463 Q509 487 555 489 Q533 487 524 518 Q515 521 521 532
+   L503 554 C474 550 467 587 497 586 Q518 584 529 563 L510 599 Q505 615 544 623
+   L541 662 L539 662 L537 679 Q518 696 527 714 Q553 722 579 716 Q608 721 636 716
+   Q645 702 623 676 L620 661 L618 626 Q663 617 655 601 L635 562 Q650 588 671 585
+   C690 582 696 551 661 554 L644 532 Q653 523 643 518 Q638 490 607 486
+   Q662 483 686 446 L700 448 C716 467 671 473 689 500 Q699 509 710 502
+   Q715 493 704 496 C691 479 741 477 720 437 Q716 434 719 427 Q725 410 716 401
+   Q734 378 716 354 L715 326 Q750 315 738 269 C763 246 746 192 710 193
+   C706 142 634 137 615 178 Q575 176 571 229 Q562 227 545 231 Q550 186 505 181 Z
+   M573 630 L588 630 L589 663 L586 663 L582 684 L577 681 L575 662 L571 661 Z`},
+  {x:905,neck:482,eyes:[[849,385,17,27,.14],[969,393,17,27,.14]],
+   shape:`M927 178 C868 138 807 165 813 210 Q790 217 784 200
+   C766 188 747 239 772 260 C744 272 731 321 760 342 Q737 366 773 384
+   C752 408 772 451 809 440 Q827 471 885 482 Q871 483 845 521 Q839 527 848 531
+   L832 558 C808 566 808 597 834 596 Q850 596 860 568 L861 577 L858 600
+   Q849 622 868 624 L865 657 L862 659 L859 674 Q842 695 847 713
+   Q864 721 899 717 Q905 716 906 712 Q914 719 953 716 Q976 714 946 673
+   L944 658 L942 626 Q964 627 952 600 L951 578 Q956 573 948 560
+   Q967 575 990 562 Q1004 553 995 540 Q1014 517 997 500
+   Q1009 497 1009 480 Q990 476 978 492 Q973 474 967 484 L971 497
+   Q957 494 947 502 Q933 486 916 484 Q983 480 1008 458 C1037 480 1078 443 1060 413
+   Q1074 408 1078 393 Q1104 379 1091 339 C1111 318 1101 280 1088 296
+   Q1080 300 1072 291 C1078 251 1051 216 1017 218 C1017 168 947 140 927 178 Z
+   M897 628 L912 628 L913 658 L909 659 L906 694 L900 678 L898 658 L894 657 Z`}
+ ]
+ // The head layer follows the same shoulder joint on a walk and when
+ // switching clothes. Clip out the raised hand and shirt at the neckline.
+ const lower=[
+  'M140 502 Q149 475 163 480 Q177 486 187 481 L190 502 L209 490 L230 477 L261 474 L285 496 L310 508 L369 495 L414 470 L414 100 L0 100 L0 510Z',
+  'M401 535 L512 531 L526 502 L543 488 L580 488 L609 485 L651 495 L667 523 L753 527 L753 100 L362 100 L362 529Z',
+  'M736 480 L824 465 L880 481 L913 484 L960 476 L990 458 L1014 466 L1079 471 L1111 441 L1111 110 L732 110Z'
+ ]
+ const meshes=outlines.map((o,i)=>({...o,path:new Path2D(o.shape),hairline:new Path2D(lower[i])}))
+ // Draw eyelids in the local frame of the face to give the idle pose a blink.
+ function smile(ctx,[x,y,rx,ry,theta]){
+  ctx.save()
+  ctx.translate(x,y);ctx.rotate(theta)
+  const g=ctx.createLinearGradient(0,-ry-6,0,ry+7)
+  g.addColorStop(0,'#ffb87a');g.addColorStop(1,'#ffa86c')
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,rx+3,ry+4,0,0,Math.PI*2);ctx.fill()
+  ctx.lineWidth=8;ctx.strokeStyle='#422214';ctx.lineCap='round'
+  ctx.beginPath();ctx.moveTo(-rx,4);ctx.quadraticCurveTo(0,-20,rx,4);ctx.stroke()
+  ctx.restore()
+ }
+ function frontHead(sheet,p,atlas,cell){
+  const i=p.style-8,sample=looks[i]
+  if(!sample||p.hat!==1||p.skin!==sample.skin||p.hair!==sample.hair)return
+  const pose=meshes[i],ctx=sheet.getContext('2d')
+  const scale=cell*.00131*(p.tall?.85:1)
+  const neck=(cell===512?.581:.542)-(p.tall?.04:0)
+  const stride=[0,-4,0,-4,0,0]
+  for(let row=0;row<sheet.height/cell;row++){
+   ctx.save()
+   ctx.clearRect(0,row*cell,cell,cell)
+   ctx.translate(.5*cell-pose.x*scale,(row+neck)*cell-pose.neck*scale+stride[row])
+   ctx.scale(scale,scale)
+   ctx.clip(pose.path,'evenodd')
+   ctx.clip(pose.hairline)
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(atlas,0,0)
+   if(row===5)pose.eyes.forEach(e=>smile(ctx,e))
+   ctx.restore()
+  }
+ }
+ function matches(p){
+  const sample=looks[p.style-8]
+  return sample&&!p.tall&&p.hat===1&&p.skin===sample.skin&&p.hair===sample.hair&&
+   p.outfit===sample.outfit&&p.suit===sample.cut+1
+ }
+ function front(sheet,p,atlas,cell){
+  if(!matches(p))return
+  const pose=meshes[p.style-8],ctx=sheet.getContext('2d')
+  const scale=cell*.00131
+  const foot=cell===512?.895:.857
+  for(const row of (cell===512?[0]:[0,5])){
+   ctx.save()
+   ctx.clearRect(0,row*cell,cell,cell)
+   ctx.translate(.5*cell-pose.x*scale,(row+foot)*cell-719*scale)
+   ctx.scale(scale,scale)
+   ctx.clip(pose.path,'evenodd')
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(atlas,0,0)
+   if(row)pose.eyes.forEach(e=>smile(ctx,e))
+   ctx.restore()
+  }
+ }
+ return {looks,front,frontHead,matches}
+})()
+
+;
+// Each style has three hats. All sets of clothes share the same
 // joints and the same 5 directions × 6 poses as the heads.
 window.Avatar = (() => {
   const swatches = entries => entries.map(([name, color]) => ({name, color}))
   const choices = {
     body: [{name:'Girl'},{name:'Boy'}],
-    style: ['Braids','Side part','Waves','Tousle','Bookworm','Puffs','Petal','Finch'].map(name=>({name})),
+    style: ['Braids','Side part','Waves','Tousle','Bookworm','Puffs','Petal','Finch',...pocketPoses.looks.map(p=>p.name)].map(name=>({name})),
     skin: swatches([
       ['Peach', '#ffc698'], ['Porcelain', '#ffe0ca'], ['Honey', '#e9a36c'],
-      ['Amber', '#c77e50'], ['Chestnut', '#9c5a39'], ['Cocoa', '#713e31']
+      ['Amber', '#c77e50'], ['Chestnut', '#9c5a39'], ['Cocoa', '#713e31'],
+      ['Apricot', '#ffb16b'], ['Caramel', '#db8545']
     ]),
     hair: swatches([
       ['Hazelnut', '#743b2b'], ['Espresso', '#30232d'], ['Copper', '#cd5732'],
@@ -987,12 +1101,12 @@ window.Avatar = (() => {
   }
 
   const animations = new Map()
-  let portraits, loading, previous
+  let portraits, loading, previous, poseAtlas
   const valid=(i,n,alt=0)=>Number.isInteger(i)&&i>=0&&i<n?i:alt
   function parts(look={}){
-    const body=valid(look.body,2), cut=valid(look.cut,7)
+    const body=valid(look.body,2), cut=valid(look.cut,10)
     return {style:valid(look.style,choices.style.length,6+body), suit:cut?cut+1:body, hat:valid(look.hat,3), tall:!!look.tall,
-        skin:valid(look.skin,6),hair:valid(look.hair,6),outfit:valid(look.outfit,6)}
+        skin:valid(look.skin,choices.skin.length),hair:valid(look.hair,6),outfit:valid(look.outfit,6)}
   }
   const pair=base=>Promise.all(['','_masks'].map(s=>image('assets/'+base+s+'.webp')))
   // Keep a small number of decoded animation sheets on phones. A fitting
@@ -1016,10 +1130,12 @@ window.Avatar = (() => {
     out.width=w;out.height=h
     return out
   }
-  function paintPart([litSource,maskSource],x,y,w,h,{skin,hair,outfit}){
+  function paintPart([litSource,maskSource],x,y,w,h,{skin,hair,outfit},suit=0){
+    // The denim and daisy outfits have blue and gold base fabric.
+    const swatch=suit===8?2:suit===9?5:0
     const out=canvas(w,h),ctx=out.getContext('2d',{willReadFrequently:true})
     ctx.drawImage(litSource,x,y,w,h,0,0,w,h)
-    if(!skin&&!hair&&!outfit)return out
+    if(!skin&&!hair&&outfit===swatch)return out
     const frame=ctx.getImageData(0,0,w,h)
     const pixels=frame.data
     ctx.clearRect(0,0,w,h)
@@ -1027,7 +1143,8 @@ window.Avatar = (() => {
     const mask=ctx.getImageData(0,0,w,h).data
     const face = palette(choices.skin[0].color, choices.skin[skin].color)
     const locks = palette(choices.hair[0].color, choices.hair[hair].color)
-    const fabric = palette(choices.outfit[0].color, choices.outfit[outfit].color)
+    const cloth=suit===8?'#3864a1':suit===9?'#ffb21a':choices.outfit[0].color
+    const fabric = palette(cloth, outfit===swatch?cloth:choices.outfit[outfit].color)
     const denim = palette(overalls[0], overalls[outfit])
     for(let i=0;i<pixels.length;i+=4){
       if(!pixels[i+3])continue
@@ -1060,12 +1177,16 @@ window.Avatar = (() => {
     }
     return out
   }
-  function compose(head,garment,scale,tall){
-    if(tall){
-      const cell=scale===1?192:512
-      head=fitted(head,cell,.85,.54,-.04)
+  function compose(head,garment,scale,p){
+    const cell=scale===1?192:512
+    const socket=scale===1?.546:.585
+    if(p.tall){
+      head=fitted(head,cell,.85,socket,-.04)
       garment=fitted(garment,cell,1.13,.87,0)
+    }else if(p.style>=8&&p.hat===1){
+      head=fitted(head,cell,[1.09,.94,1.12][p.style-8],socket,0)
     }
+    pocketPoses.frontHead(head,p,poseAtlas,cell)
     const ctx=garment.getContext('2d')
     ctx.save()
     // Clip the soft shadow at the garment's edges.
@@ -1076,14 +1197,22 @@ window.Avatar = (() => {
     ctx.drawImage(head,0,0)
     ctx.restore()
     ctx.drawImage(head,0,0)
+    pocketPoses.front(garment,p,poseAtlas,cell)
     return garment
   }
   function portrait(look){
     const p=parts(look)
-    const extra=p.style>=6
-    const head=paintPart(portraits[extra?2:0],p.hat*512,(extra?p.style-6:p.style)*512,512,512,p)
-    const clothes=paintPart(portraits[1],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p)
-    return compose(head,clothes,2,p.tall)
+    if(pocketPoses.matches(p)){
+      const card=canvas(512,512)
+      pocketPoses.front(card,p,poseAtlas,512)
+      return card
+    }
+    const [src,offset]=p.style>=8?[3,8]:p.style>=6?[2,6]:[0,0]
+    const head=paintPart(portraits[src],p.hat*512,(p.style-offset)*512,512,512,p)
+    const clothes=p.suit>=8
+      ?paintPart(portraits[4],(p.suit-8)*512,0,512,512,p,p.suit)
+      :paintPart(portraits[1],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p,p.suit)
+    return compose(head,clothes,2,p)
   }
   async function paint(look){
     const p=parts(look),key=JSON.stringify(p)
@@ -1091,14 +1220,17 @@ window.Avatar = (() => {
     const [heads,suits]=await Promise.all([animation('style'+p.style),animation('suit'+p.suit)])
     const w=5*192,h=6*192
     const head=paintPart(heads,p.hat*w,0,w,h,p)
-    const clothes=paintPart(suits,0,0,w,h,p)
-    const sheet=compose(head,clothes,1,p.tall)
+    const clothes=paintPart(suits,0,0,w,h,p,p.suit)
+    if(p.style>=8)await load()
+    const sheet=compose(head,clothes,1,p)
     previous={key,sheet}
     return sheet
   }
   async function load(){
-    loading??=Promise.all([pair('styles'),pair('suits'),pair('stylespair')])
+    loading??=Promise.all([pair('styles'),pair('suits'),pair('stylespair'),
+      pair('pocketheads'),pair('pocketwear'),image('assets/pocket.webp')])
     portraits=await loading
+    poseAtlas=portraits[5]
   }
   return {choices,load,paint,portrait}
 })();
@@ -1490,9 +1622,11 @@ function lifeAction(act,id){
 // Buying one cut unlocks it on every character and in all six fabrics.
 const tailoring=[
  ['Starter',0],['Daisy dress',60],['Bear hoodie',75],['Sailor dress',100],
- ['Berry pinafore',90],['Trail jacket',120],['Café apron',85]
+ ['Berry pinafore',90],['Trail jacket',120],['Café apron',85],
+ ['Clover denim',0],['Sun dress',0],['Apple tee',0]
 ]
 const lookbook=[
+ ...pocketPoses.looks,
  {name:'Petal',tall:true,body:0,style:6,hat:1,skin:0,hair:0,outfit:0,cut:0},
  {name:'Finch',tall:true,body:1,style:7,hat:0,skin:2,hair:1,outfit:1,cut:0},
  {name:'Honey',tall:true,body:0,style:2,hat:1,skin:1,hair:0,outfit:5,cut:1},
@@ -1506,7 +1640,7 @@ function sampleLook(i){
  const {name,...look}=lookbook[i]
  return look
 }
-const ownsCut=id=>id===0||state.closet.includes(id)
+const ownsCut=id=>tailoring[id]?.[1]===0||state.closet.includes(id)
 const outfitName=look=>look.cut?tailoring[look.cut][0]:look.body?'Star shirt':'Overalls'
 const tabsFor=(act,labels,active)=>'<div class="tabs rail">'+labels.map((label,i)=>btn(act+':'+i,label,i===active?'on':'',label,'aria-pressed="'+(i===active)+'"')).join('')+'</div>'
 let fittingTab=0,returnShop='',savingLook=false
@@ -1535,18 +1669,19 @@ function wardrobe(reset=true,cut,back=''){
  let detail='<div class="fitting"><div class="doll"><canvas id="doll" width="512" height="512" aria-label="Outfit preview"></canvas>'+
  '<span class="dollLabel">'+outfitName(d)+chip+'</span>'+cost(state.coins)+'</div><div class="lookOptions">'+tools
  if(fittingTab===0){
-  detail+='<div class="fitSamples">'+lookbook.map((look,i)=>tile('sampleLook:'+i,look.name,look,i===selected,'<small>'+outfitName(look)+'</small>')).join('')+'</div>'+
-   '<p class="sub center">Try any look. Faces are free. Each outfit includes all six colors.</p>'
+  const cards=lookbook.map((look,i)=>tile('sampleLook:'+i,look.name,look,i===selected,'<small>'+outfitName(look)+'</small>'))
+  detail+='<div class="fitSamples starters">'+cards.slice(0,3).join('')+'</div>'+
+    '<div class="fitSamples">'+cards.slice(3).join('')+'</div>'
  }else if(fittingTab===1){
   detail+='<div class="fitShape">'+tabsFor('person',['Girl','Boy'],d.body)+tabsFor('shape',['Toy','Tall'],Number(d.tall))+'</div>'
-  detail+='<div class="fitSamples faceTiles">'+[6,7,0,1,2,3,4,5].map(i=>
+  detail+='<div class="fitSamples faceTiles">'+[8,9,10,6,7,0,1,2,3,4,5].map(i=>
    tile('color:style-'+i,Avatar.choices.style[i].name,{...d,style:i,hat:1},i===d.style,'',true)).join('')+'</div>'
   detail+=swatchLine('skin','Skin tone')+swatchLine('hair','Hair color')
  }else{
   detail+='<div class="wardrobeCuts">'+tailoring.map(([name,price],i)=>
     btn('tryCut:'+i,'<span>'+outfitName({...d,cut:i})+'</span>'+(ownsCut(i)?icon('Check',14):cost(price)),
      'cutChip'+(i===d.cut?' chosen':''),name,'aria-pressed="'+(i===d.cut)+'"')).join('')+'</div>'
-  detail+=swatchLine('outfit','Fabric color')+'<div class="choice"><div class="row"><b>Headwear</b></div>'+tabsFor('headpiece',Avatar.choices.hat.map(v=>v.name),d.hat)+'</div>'
+  detail+=swatchLine('outfit','Fabric color')+'<div class="choice"><div class="row"><b>Headwear</b></div>'+tabsFor('headpiece',Avatar.choices.hat.map((v,i)=>i===1&&d.style>=9?'No hat':v.name),d.hat)+'</div>'
  }
  detail+='</div></div>'
  const buy=btn('confirmCut','Buy & wear '+cost(tailoring[d.cut][1]),'action gold')
@@ -1556,7 +1691,8 @@ function wardrobe(reset=true,cut,back=''){
  modal.querySelectorAll('.styleTile canvas').forEach((canvas,i)=>{
    const {face,look}=art[i],src=Avatar.portrait(look)
    const ctx=canvas.getContext('2d')
-   if(face)ctx.drawImage(src,97,35,318,289,0,0,220,200)
+   if(face&&look.style>=8)ctx.drawImage(src,66,52,380,345,0,0,220,200)
+   else if(face)ctx.drawImage(src,97,35,318,289,0,0,220,200)
    else ctx.drawImage(src,20,28,472,429,0,0,220,200)
  })
 }
@@ -1597,7 +1733,7 @@ function boutiqueAction(act,id,plan=null){
  }
  case 'fittingTab':fittingTab=+id;break
  case 'tryCut':d.cut=+id;break
- case 'person':d.body=+id;d.style=6+d.body;break
+ case 'person':d.body=+id;d.style=d.body?10:8;break
  case 'shape':d.tall=!!+id;break
  case 'headpiece':d.hat=+id;break
  case 'color':{
@@ -1608,7 +1744,8 @@ function boutiqueAction(act,id,plan=null){
  case 'shuffle':{
   const random=n=>Math.floor(Math.random()*n)
   for(const [k,options] of Object.entries(Avatar.choices))d[k]=random(options.length)
-  d.cut=[0,...state.closet][random(state.closet.length+1)]
+  const cuts=tailoring.map((_,i)=>i).filter(ownsCut)
+  d.cut=cuts[random(cuts.length)]
   break
  }
  case 'wear':wearDraft(false);return true
@@ -1810,7 +1947,7 @@ window.openingStory=(()=>{
   ['mallow','Heart','If getting started feels hard, come talk to me. Choose <strong>Ask for help</strong> before you start. We’ll take the first step together, and you’ll earn <strong>10 extra coins</strong> when you finish.'],
   ['pip','House','Tap to walk or pick a stop on the <strong>Map</strong>. Open <strong>Home</strong> to build over six active days. Tasks earn planks, chats earn hearts, and coins pay for each step.']
  ]
- let panel=null,step=0,body=0,name=''
+ let panel=null,step=0,chosen=0,name=''
  const clover='<svg viewBox="0 0 70 70" aria-hidden="true">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 35 35)" fill="'+(a%180?'#57bb89':'#49a16a')+'" d="M33 33C23 34 3 30 5 17Q6 7 14 8 Q18 0 26 5Q35 9 33 33"/>').join('')+'<circle cx="35" cy="35" r="6" fill="#ffd765"/></svg>'
  const control=(id,label,css,title='')=>'<button type="button" class="ic-'+css+'" data-story="'+id+'"'+(title?' aria-label="'+title+'"':'')+'>'+label+'</button>'
  function sound(){
@@ -1823,7 +1960,7 @@ window.openingStory=(()=>{
   if(panel||(!replay&&state.introSeen))return
   if(modal.open)closePanel()
   playfield.stop()
-  step=0;body=state.look?.body===1?1:0
+  step=0;chosen=state.introSeen?-1:0
   name=state.name||''
   panel=document.createElement('dialog')
   panel.id='opening'
@@ -1864,9 +2001,9 @@ window.openingStory=(()=>{
   if(last){
    content='<div class="ic-custom"><h2>Meet your villager</h2><label for="ic-name">What should we call you?</label>'+
     '<input id="ic-name" placeholder="Your name (optional)" maxlength="25" autocomplete="off" enterkeyhint="done">'+
-    '<div class="ic-looks" role="group" aria-label="Choose your villager">'+['Girl','Boy'].map((title,i)=>
+    '<div class="ic-looks" role="group" aria-label="Choose your villager">'+pocketPoses.looks.map(({name:title},i)=>
     control('look'+i,'<span>'+title+'</span>'+icon('Check',19),'look')).join('')+
-    '</div><p>You can change your style anytime in Look.</p></div>'
+    '</div><p>'+(state.introSeen?control('keep','Keep my current look','keep'):'Change your style anytime in Look.')+'</p></div>'
   }else{
    const [speaker,emblem,line]=scene
    const v=villagers[speaker]
@@ -1887,23 +2024,20 @@ window.openingStory=(()=>{
    stage.querySelector('input').value=name
    const buttons=stage.querySelectorAll('.ic-look')
    buttons.forEach((el,i)=>{
-    const art=Avatar.portrait(arrivalLook(i))
+    const art=Avatar.portrait(sampleLook(i))
     art.setAttribute('aria-hidden','true')
     el.prepend(art)
    })
-   select(body)
+   select(chosen)
    audio.play('open')
   }else audio.speak(scene[0])
   stage.querySelector('.ic-next').focus({preventScroll:true})
   panel.scrollTop=0
  }
- function arrivalLook(which){
-  if(which===state.look.body)return state.look
-  return state.introSeen?{...state.look,body:which,style:6+which}:sampleLook(which)
- }
  function select(which){
-  body=which
-  panel.querySelectorAll('.ic-look').forEach((el,i)=>el.setAttribute('aria-pressed',i===body?'true':'false'))
+  chosen=which
+  panel.querySelectorAll('.ic-look').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===which)))
+  panel.querySelector('.ic-keep')?.setAttribute('aria-pressed',String(which===-1))
  }
  function click(ev){
   const action=ev.target.closest('[data-story]')?.dataset.story
@@ -1916,17 +2050,18 @@ window.openingStory=(()=>{
   if(action==='skip')finish(false)
   if(action==='next')go(1)
   if(action==='back')go(-1)
-  if(action==='look0'||action==='look1'){select(+action.slice(-1));audio.play('tap')}
+  if(action==='keep')select(-1)
+  if(/^look[0-2]$/.test(action)){select(+action.slice(-1));audio.play('tap')}
  }
  function finish(commit){
   if(!panel)return
   if(commit){
    state.name=panel.querySelector('input').value.trim()
-   if(body!==state.look.body){
-    const old=state.look
-    state.look=arrivalLook(body)
+   if(chosen>=0){
+    const old=state.look,next=sampleLook(chosen)
+    state.look=next
     playfield.setLook().catch(()=>{
-     if(state.look.body===body&&state.look.style===6+body){
+     if(state.look===next){
       state.look=old;G.save();flash('Couldn’t load that look. Try again in Look.')
      }
     })
@@ -4736,10 +4871,23 @@ const playfield=(()=>{
    if(p.life<0)particles.splice(i,1)
   }
  }
+ // Ease back to the character's signature pose after a walk.
+ let turnTime=0
+ function faceForward(dt){
+  if(hero.moving||walk||!hero.angle||modal.open||editing||placing||state.look.style<8){
+   turnTime=0
+   return
+  }
+  turnTime+=dt
+  if(turnTime<1.6)return
+  hero.angle=reduced?0:hero.angle-Math.sign(hero.angle)
+  turnTime-=.095
+ }
  function frame(ms){
   const elapsed=Math.max(0,(ms-prior)/1000),dt=Math.min(.066,elapsed),time=ms/1000;prior=ms
   if(!modal.open)move(dt)
   else if(hero.moving||walk||keys.size||steering.power)stop()
+  faceForward(dt)
   if(!placing)visits.tick(Math.min(.2,elapsed))
   follow(dt)
   camera(dt)
