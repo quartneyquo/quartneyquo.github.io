@@ -930,16 +930,17 @@ function mapTabs(current){
   btn('region:'+id,title,current===id?'on':'',title,'aria-pressed="'+(current===id)+'"')).join('')+'</div>'
 }
 function cottageMap(){
- const cards=laneHouses.filter(p=>p.id).map(({id,key,frame})=>{
+ const cards=laneHouses.filter(p=>p.id).sort((a,b)=>Number(!!playfield.location(b.id).other)-Number(!!playfield.location(a.id).other)).map(({id,key,frame})=>{
   const v=villagers[id],locked=id==='biscuit'&&!state.biscuit
   const name=roomDefs[key].name,here=indoors?.id===key
-  const note=locked?'First daily gift':here?'You’re here':name
+  const {place,other,owner,withYou}=playfield.location(id)
+  const note=locked?'First daily gift':other?'With '+villagers[other].name:withYou?'With you':owner===id?'At home':owner?'At '+villagers[owner].name+'’s':place
   const art='<span class="houseSketch" style="background-position:'+(frame%4*100/3)+'% '+Math.floor(frame/4)*50+'%"></span>'
-  return btn('visitCottage:'+key,art+portrait(id)+'<b>'+v.name+'</b><small>'+esc(note)+'</small>',
-   'cottageCard'+(here?' here':''),v.name+' · '+(locked?'Claim your first daily gift':here?note:'Visit '+name),
+  return btn('visitCottage:'+key,art+portrait(id)+(other?portrait(other):'')+'<b>'+v.name+'</b><small>'+esc(note)+'</small>',
+   'cottageCard'+(here?' here':''),v.name+' · '+(locked?'Claim your first daily gift':'Visit '+name+' · '+note),
    'style="--tint:'+v.color+';--ink:'+v.accent+'"'+(locked?' disabled':''))
  }).join('')
- page('map',mapArt+'Village map',mapTabs('homes')+'<p class="mapNote sub">Choose a home to visit its owner.</p><div class="cottageList">'+cards+'</div>')
+ page('map',mapArt+'Village map',mapTabs('homes')+'<p class="mapNote sub">Two faces mean friends are together. Tap a cottage to step inside.</p><div class="cottageList">'+cards+'</div>')
 }
 function villageMap(lane=playfield.inLane()){
  const ids=lane?['house','lane']:['plaza','boutique','shop','bridge','grove','garden']
@@ -1002,7 +1003,7 @@ window.Avatar = (() => {
   const overalls = ['#4d80b9', '#7c563b', '#356193', '#55548f', '#844669', '#497f64']
   function image(path) {
     const im = new Image()
-    im.src = typeof packed === 'undefined' ? path+(/(suit8|pocketwear)(_masks)?[.]webp$/.test(path)?'?v=12':'') : packed[path]
+    im.src = typeof packed === 'undefined' ? path+(/walk[0-9]+(left)?(_masks)?[.]webp$/.test(path)?'?v=13':/(suit8|pocketwear)(_masks)?[.]webp$/.test(path)?'?v=12':'') : packed[path]
     return im.decode().then(() => im)
   }
 
@@ -1147,6 +1148,25 @@ window.Avatar = (() => {
     garment.walkHead=canvas(w,192)
     garment.walkHead.getContext('2d').drawImage(head,0,0)
     garment.walk=steps
+    // Keep the chin and hair shadows on the moving outfit. Bake once per
+    // fitting so the game never has to run a blur in the animation loop.
+    if(steps){
+      const shade=canvas(w,192),brush=shade.getContext('2d')
+      brush.shadowColor='rgba(83,39,25,.28)'
+      brush.shadowBlur=3.5
+      brush.shadowOffsetY=3
+      brush.drawImage(garment.walkHead,0,0)
+      brush.globalCompositeOperation='source-in'
+      brush.fillStyle='#532719'
+      brush.fillRect(0,0,w,192)
+      const body=steps.getContext('2d')
+      body.save()
+      body.globalCompositeOperation='source-atop'
+      for(let col=0;col<5;col++)for(let row=0;row<steps.height/112;row++){
+        body.drawImage(shade,col*192+40,72,112,112,col*112,row*112,112,112)
+      }
+      body.restore()
+    }
     return overlay(garment,head,1)
   }
   async function paint(look){
@@ -1163,10 +1183,11 @@ window.Avatar = (() => {
     const clothes=paintPart(suits,0,0,960,1152,p,p.suit)
     const other=canvas(960,1152)
     if(!apple)other.getContext('2d').drawImage(clothes,0,0)
-    const walking=pair=>pair&&paintPart(pair,0,0,560,1344,p,p.suit)
+    const walking=pair=>pair&&paintPart(pair,0,0,560,pair[0].naturalHeight,p,p.suit)
     const sheet=outfit(face,clothes,walking(steps),false)
     sheet.left=outfit(face,apple?paintPart(opposite,0,0,960,1152,p,p.suit):other,
-        apple?walking(returnSteps):sheet.walk,true)
+        apple?walking(returnSteps):walking(steps),true)
+    sheet.left.asymmetric=apple
     if(steps&&(!apple||returnSteps))previous={key,sheet}
     return sheet
   }
@@ -1526,13 +1547,12 @@ const propSizes={
 const roomAssets=['threshold',...Object.keys(propSizes),...new Set(Object.values(roomDefs).map(r=>r.art))]
 const tilePoint=i=>({x:(i%4-1.5)*2.68,y:(Math.floor(i/4)-1)*3.14})
 let indoors=null,editing=false,selection=''
-function makeRoom(id,guest=''){
+function makeRoom(id){
  const def=roomDefs[id],hosts=Object.entries(def.hosts).map(([id,i])=>({id,...roomLayout.point(i)}))
  const layout=id==='house'?state.house.inside:def.layout
  const props=Object.entries(layout).map(([object,pos])=>({object,...roomLayout.point(pos)}))
  if(id==='boutique')props.find(p=>p.object==='rug').x=0
  const barriers=props.flatMap(roomLayout.barrier)
- for(const p of hosts)if(p.id!==guest)barriers.push([p.x-.81,p.x+.81,p.y-.78,p.y+.78])
  return {id,...def,hosts,props,lit:true,routes:floorRoutes([-5.92,5.92,-4.58,5.94],barriers)}
 }
 function roomToolbar(){
@@ -1548,7 +1568,7 @@ function roomToolbar(){
  let controls=btn('map',mapArt,'indoorMap surface round','Village map')
  if(own)controls+=btn('decorate',icon('Palette',23)+'Decorate','action decorate')
  else if(studio)controls+=btn('boutique',icon('Shirt',23)+'Change look','action decorate')
- else controls+=btn('greet',icon('MessageCircleMore',21)+'Chat','action decorate')
+ else controls+=btn('greet',icon('MessageCircleMore',21)+(indoors.present?'Chat':'Call '+villagers[indoors.owner].name),'action decorate')
  const options=indoors.owner?'<button type="button" class="surface pieceStory" aria-label="Ask '+villagers[indoors.owner].name+' about the '+indoors.item.toLowerCase()+'">'+icon('Sparkles',17,true)+villagers[indoors.owner].name+'’s '+indoors.item.toLowerCase()+'</button>':own?btn('remodel',icon('House',19)+'Exterior','surface')+btn('boutique',icon('Shirt',19)+'Look','surface'):''
  if(!editing){
   ui.innerHTML='<div class="entryway">'+leave+journal+'</div><div class="roomOptions">'+options+'</div><div class="roomActions">'+controls+'</div>'
@@ -1659,7 +1679,7 @@ function keepsakeChat(answer){
  const text=answer?answer[1]:question
  const marker='style="--tint:'+v.color+';--accent:'+v.accent+'"'
  const heading='<span class="speakerName" '+marker+'>'+v.name+'</span>'
- const piece='<div class="row identity">'+img('keepsake_'+owner)+'<div><b>'+item+'</b><p class="sub">'+name+'</p></div></div>'
+ const piece='<div class="row identity">'+img('keepsake_'+owner)+'<div><b>'+item+'</b><p class="sub">'+(indoors.present?name:'Calling '+v.name+' · '+playfield.location(owner).place)+'</p></div></div>'
  const replies=answer?'':'<div class="replies">'+answers.map(([label],i)=>
   '<button type="button" class="reply" data-answer="'+i+'">'+label+icon('ChevronRight',18)+'</button>').join('')+'</div>'
  const scene='<div class="conversation cottageStory" '+marker+'>'+piece+'<div class="words"><p class="talk" aria-live="polite">'+text+'</p>'+replies+'</div></div>'
@@ -3202,7 +3222,7 @@ const outings={
    btn('palOut',icon(villagers[id].symbol,18)+esc(outings[id].label),'action light')
   if(playfield.visits.visiting()===id)footer+=btn('visitBye','Say goodbye')
   else if(id!=='biscuit')footer+=btn('palWalk',icon('Footprints',18)+(walking(id)?'End walk':'Walk together'))
-  else footer+=btn('palBack','Back to chat')
+  else footer+=btn('palBiscuit',icon('Footprints',18)+(state.biscuitRoams?'Follow me':'Let Biscuit roam'))
   return footer
  }
  function album(id){
@@ -3242,6 +3262,7 @@ const outings={
   if(!personal)backTopic=currentTopic.startsWith('checkIn')?'small0':currentTopic
   if(action==='palBook'){personalTopic=currentTopic;return album(id)}
   if(action==='palBack')return chatPage(backTopic)
+  if(action==='palBiscuit'&&id==='biscuit'){closePanel();return playfield.toggleBiscuit()}
   if(action==='palWalk'&&id!=='biscuit'){
    closePanel()
    return playfield.walkWith(walking(id)?'':id)
@@ -3433,7 +3454,7 @@ const furnitureRemarks={
 ;
 // Invitations run on active play time. A villager walks over before asking.
 // Only the history is saved. Closing the game never leaves a guest stuck.
-function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,visible}) {
+function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,visible,area}) {
  const box=document.createElement('section')
  box.id='visitBox'
  box.setAttribute('aria-live','polite')
@@ -3469,7 +3490,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
    actor.el.querySelector('.asideLine')?.remove()
    const locals=people(),index=locals.indexOf(actor)
    if(index>=0){
-    if(original){locals[index]=original;original.lastCSS=null}
+    if(original&&original.area===area()){locals[index]=original;original.lastCSS=null}
     else{locals.splice(index,1);actor.el.hidden=true}
    }
   }
@@ -3482,7 +3503,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
   e.phase='return';e.elapsed=0
   e.pause=line?2.1:0
   bubble(e.actor,line,2.8)
-  e.path=route(e.actor,e.original)
+  e.next=0
  }
  function show(){
   const e=event,v=villagers[e.id],name=pals.name(e.id)
@@ -3511,7 +3532,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
  function begin(){
   const door=indoors?.id==='house'
   const history=state.invites||{}
-  const locals=door?roster:people().filter(p=>Object.hasOwn(callers,p.id)&&distance(p,hero)<16)
+  const locals=door?roster:people().filter(p=>Object.hasOwn(callers,p.id)&&p.fade>.9&&distance(p,hero)<16)
   if(!locals.length)return
   // Rotate neighbours, with a small preference for a familiar face.
   const score=p=>{
@@ -3527,7 +3548,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
    show()
    return
   }
-  const actor={...original,lastCSS:null,moving:false}
+  const actor={...original,lastCSS:null,moving:false,fade:1,angle:0}
   people()[people().indexOf(original)]=actor
   actor.el.classList.add('calling')
   event={id,kind,original,actor,phase:'approach',elapsed:0,next:0,side:actor.x<hero.x?-1:1}
@@ -3538,7 +3559,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
   p.moving=false
   if(!q)return true
   const d=distance(p,q),n=Math.min(d,dt*speed)
-  if(d>.00001){p.x+=(q.x-p.x)*n/d;p.y+=(q.y-p.y)*n/d;p.moving=d>.025}
+  if(d>.00001){p.x+=(q.x-p.x)*n/d;p.y+=(q.y-p.y)*n/d;p.moving=d>.025;p.stride=(p.stride||0)+n;p.angle=Math.round(Math.atan2(q.x-p.x,q.y-p.y)*4/Math.PI)}
   if(d<=n+.00001)e.path.shift()
   if(!e.path.length)p.moving=false
   return !e.path.length
@@ -3549,7 +3570,7 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
   stop()
   const arriving=indoors?.id!=='house'
   if(arriving)visitHome()
-  const actor={...roster.find(p=>p.id===id),...indoors.routes.nearest(0,5.54),moving:false,lastCSS:null}
+  const actor={...roster.find(p=>p.id===id),...indoors.routes.nearest(0,5.54),moving:false,lastCSS:null,fade:1,angle:0}
   event={id,actor,phase:'inside',elapsed:0,seen:[],phaseTime:0,arriving}
   addGuest()
   box.className='guestBar surface'
@@ -3668,7 +3689,17 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
    return
   }
   if(e.phase==='return'){
-   if(e.elapsed>=e.pause&&(step(e,dt,2.95)||e.elapsed>10))dismiss()
+   if(e.elapsed<e.pause)return
+   // A routine can move on during the invitation. Rejoin it on the
+   // path, or leave by the right exit when it has gone off-screen.
+   if((e.next-=dt)<=0){
+    e.next=.16
+    const original=e.original,here=area()
+    const dest=original.area===here?original:here==='square'?{x:11.49,y:2}:
+     original.area==='square'?{x:-9.21,y:2}:{x:stops[original.area][1],y:-1.04}
+    e.path=route(p,dest)
+   }
+   if(step(e,dt,3.3))dismiss()
    return
   }
   if(e.phase==='offer'){
@@ -3691,6 +3722,194 @@ function neighborVisits({hero,roster,people,walkMate,meet,route,visitHome,stop,v
    box.querySelector('[data-do=visitYes]')?.focus({preventScroll:true})
    return true
   },cancelOffer(){if(event&&!visiting()&&event.phase!=='goodbye')dismiss()}}
+}
+
+;
+// One itinerary per villager, including the parts the player can't see.
+// Adjacent departures are staggered by half a minute. The next stop on
+// each round is a friend's home, while that friend is still in to host.
+function dailyRounds(roster,now=new Date()){
+ const period=270
+ const order=['poppy','mallow','mochi','pip','sprig','sunny','fern','miso','hazel']
+ const hour=now.getHours(),part=h=>h<5||h>=21?3:h<12?0:h<17?1:2
+ if((now.getDay()+part(hour))%2)order.reverse()
+ const homes=Object.fromEntries(laneHouses.filter(h=>h.id).map(h=>[h.id,h.x]))
+ const name=id=>villagers[id].name
+ const doors={},mat={x:0,y:5.45}
+ for(const id of Object.keys(homes)){
+  const room=makeRoom('home_'+id),host=room.hosts[0]
+  const seat=room.routes.nearest(-Math.sign(host.x)*1.55,2.68)
+  doors[id]={host,seat,routes:room.routes}
+ }
+ // The first four stops are favorite morning, afternoon, evening and
+ // late-night activities. Others fill in the walk between them.
+ const spots={
+  wool:[-3.13,1.2,'Choosing yarn colors'],tea:[-1.64,4.56,'Having tea'],knit:[2.79,4.19,'Knitting a scarf'],
+  moon:[-2.95,5.88,'Moon watching'],sun:[-3.66,3.16,'Testing a sunbeam'],nap:[1.9,5.04,'Taking a catnap'],
+  book:[-2.69,5.74,'Reading a chapter'],clues:[-4.45,.04,'Looking for clues'],stars:[3.21,3.97,'Counting stars'],
+  birds:[.12,-3.95,'Watching birds'],apple:[-.28,-2.29,'Picking apples'],light:[-2.67,7.96,'Finding fireflies'],
+  water:[-2.55,7.31,'Watering flowers'],roses:[-1.97,4.74,'Picking petals'],show:[2.79,3.83,'Rehearsing a waltz'],
+  shop:[4.12,-.99,'Tending the shop'],errand:[3.29,.61,'Running errands'],window:[-4.22,-.48,'Window shopping'],
+  wind:[3.33,4.86,'Checking the wind'],plane:[-2.84,.67,'Practicing landings'],race:[-3.53,4.34,'Training for a race'],
+  cheer:[2.71,3.69,'Cheering on friends'],rail:[5.74,2,'Checking the bridge'],gate:[-2.93,.51,'Mending the fence'],
+  bugs:[3.22,3.75,'Counting beetles'],leaf:[-1.44,.37,'Collecting leaves'],tea2:[1.77,.28,'Sharing biscuits'],
+  stroll:[-2.83,2.93,'Taking a stroll'],pond:[5.06,4.12,'Watching the river'],hop:[2.35,4.48,'Practicing hops']
+ }
+ const favorites={
+  mallow:'wool knit tea moon window roses tea2',miso:'sun nap errand moon tea book stroll',
+  sprig:'wind plane stars pond apple cheer rail',pip:'shop shop apple errand tea2 window stroll',
+  poppy:'water roses show moon window tea errand',mochi:'clues book tea stars window apple stroll',
+  fern:'birds bugs leaf light roses pond tea2',sunny:'race cheer pond stars errand stroll hop',
+  hazel:'gate rail shop moon stroll tea2 pond',biscuit:'hop tea2 roses stars leaf window stroll'
+ }
+ const exchanges={
+  mallow:['Hold this end for me?','Is it a scarf?','It was. Now it’s a rug!'],
+  miso:['Shh. Pillow test.','How long does it take?','Another five minutes…'],
+  sprig:['You can be the pilot!','Where do we land?','See that cushion?'],
+  pip:['Sample my apple butter?','One more spoonful?','That’s the spirit!'],
+  poppy:['Ready for my solo?','Front row, please!','Ahem. La la LAAA!'],
+  mochi:['The key is missing.','Check your pocket.','Oh. Short book.'],
+  fern:['My fern has a guest!','A tiny red beetle?','She has seven spots!'],
+  sunny:['Rematch?','Best of three?','Best of thirteen!'],
+  hazel:['I made you a stool.','It’s just my size!','I measured your footprints.']
+ }
+ const hobbies=['Matching wool to flowers','Hunting for a nap spot','Testing a flight path','Delivering parcels','Following butterflies','Gathering petals','Hunting for clues','Watching butterflies','Running laps','Inspecting the fences']
+ const tracks=[]
+ function plan(p,index,daypart){
+  const id=p.id,baby=id==='biscuit',friend=baby?'mallow':order[(index+1)%order.length]
+  const home='home_'+id,visit='home_'+friend,own=doors[id],other=doors[friend]
+  const pace=[1.61,1.46,2.03,1.89,1.72,1.86,1.6,1.71,2.13,1.72][p.i]
+  const steps=[]
+  let clock=0,dist=0,point=own.host,area=home
+  function add(q,duration,activity,angle=0){
+   if(duration<=0)return
+   const dx=q.x-point.x,dy=q.y-point.y,d=Math.hypot(dx,dy)
+   steps.push({area,x:point.x,y:point.y,dx,dy,d,dist,start:clock,end:clock+duration,
+    angle:d>.001?Math.round(Math.atan2(dx,dy)*4/Math.PI):angle,activity})
+   dist+=d;clock+=duration;point=q
+  }
+  const hold=(until,text,angle)=>add(point,until-clock,text,angle)
+  const move=(x,y,text,speed=pace)=>add({x,y},Math.hypot(x-point.x,y-point.y)/speed,text)
+  const cross=(place,x,y)=>{area=place;point={x,y}}
+  function indoorsTo(room,q,text){
+   for(const a of room.routes.route(point,q))move(a.x,a.y,text,2)
+  }
+  function emerge(who,text){
+   cross('lane',homes[who],-1.08)
+   move(point.x,1.35,text)
+  }
+  function laneWalk(end,x,y,speed,text){
+   // Those who live close by have time to explore the little gardens.
+   const hobby=hobbies[p.i]
+   let n=0
+   const eta=(px,py)=>Math.hypot(x-px,y-py)/speed
+   while(end-clock-eta(point.x,point.y)>7){
+    const dir=(n+p.i)%2===0?1:-1
+    let px=point.x+dir*(4.2+p.i%4)
+    if(px< -7||px>58)px=point.x-dir*4.5
+    const py=point.y<3?4.42:.72
+    if(clock+Math.hypot(px-point.x,py-point.y)/speed+eta(px,py)>end)break
+    move(px,py,hobby,speed)
+    hold(Math.min(end-eta(px,py),clock+3.5+n%2),hobby)
+    n++
+   }
+   hold(end-eta(point.x,point.y),hobby)
+   move(x,y,text,speed)
+  }
+  const toFriend='Off to see '+name(friend),out='To the square',back='Heading home'
+  const at='Visiting '+name(friend)
+  hold(28,'At home')
+  indoorsTo(own,mat,toFriend)
+  emerge(id,toFriend)
+  move(homes[friend],1.35,toFriend,Math.max(1.65,pace))
+  move(homes[friend],-1.08,toFriend)
+  cross(visit,mat.x,mat.y)
+  indoorsTo(other,other.seat,at)
+  const chatStart=clock
+  hold(56.6,at,Math.sign(other.host.x))
+  indoorsTo(other,mat,at)
+  emerge(friend,out)
+  // Use separate sides of the lane for outbound and homeward traffic.
+  // Shorter journeys leave time for a detour near the player's plot.
+  const bridge=-9.23,x=homes[friend]
+  const laneSpeed=Math.max(pace,(x-bridge)/35)
+  move(Math.max(-6.95,x-Math.max(2.15,(x-bridge)*.65)),1.28,out,laneSpeed)
+  laneWalk(99,bridge,1.75,laneSpeed,out)
+  cross('square',11.51,1.75)
+  move(6.39,1.75,out)
+  // Personal circuits take the paths around the hedges and flower beds.
+  const prefs=favorites[id].split(' ')
+  const circuit=[prefs[daypart],prefs[4],prefs[(daypart+1)%4],prefs[5],prefs[6],prefs[(daypart+2)%4]]
+  let last='',stop=0
+  const garden=y=>y>6.8,grove=y=>y< -1.25
+  function pathTo(x,y,text){
+   const from=point
+   if(garden(from.y))move(-2.36,4.73,text)
+   else if(grove(from.y))move(.06,.18,text)
+   else if(from.y<0)move(from.x,.4,text)
+   if(garden(y))move(-2.36,4.73,text)
+   else if(grove(y))move(.06,.18,text)
+   else if(y<0)move(x,.4,text)
+   move(x,y,text)
+  }
+  while(clock<193){
+   const next=circuit[stop++%circuit.length]
+   if(last===next)continue
+   const [x,y,text]=spots[next]
+   pathTo(x,y,text)
+   const rest=next==='nap'?8.4:2.95+((p.i*7+stop*3)%6)*.58
+   hold(Math.min(201,clock+rest),text,x>1?-1:1)
+   last=next
+  }
+  pathTo(6.37,2.3,back)
+  move(11.51,2.3,back)
+  cross('lane',bridge,2.3)
+  const to=homes[id],speed=Math.max(pace,(to-bridge)/35)
+  move((to+bridge)/2,3.76,back,speed)
+  laneWalk(249,to,3.76,speed,back)
+  move(to,-1.08,back)
+  cross(home,mat.x,mat.y)
+  indoorsTo(own,own.host,'At home')
+  hold(period,'At home')
+  return {steps,friend,chatStart}
+ }
+ for(const p of roster){
+  const baby=p.id==='biscuit',i=baby?order.indexOf('mallow'):order.indexOf(p.id)
+  // Biscuit gets the early visit, just before Mallow's other guest.
+  tracks.push({p,index:i,offset:(period-i*30+(baby?50:0))%period,...plan(p,i,part(hour))})
+ }
+ let clock=(hour*3600+now.getMinutes()*60+now.getSeconds())%period
+ function sample(dt){
+  clock=(clock+dt)%period
+  for(const track of tracks){
+   const {p,index,offset}=track,t=(clock+offset)%period
+   if(t<track.t)Object.assign(track,plan(p,index,part(new Date().getHours())))
+   track.t=t
+   const s=track.steps.find(step=>t<step.end)||track.steps.at(-1)
+   const n=Math.min(1,(t-s.start)/(s.end-s.start))
+   p.area=s.area;p.x=s.x+n*s.dx;p.y=s.y+n*s.dy;p.activity=s.activity
+   p.moving=s.d>.001;p.stride=s.dist+s.d*n;p.angle=s.angle
+   p.vx=s.dx/(s.end-s.start);p.vy=s.dy/(s.end-s.start)
+   p.fade=s.area==='lane'?Math.min(1,(p.y+1.08)*1.6):s.area==='square'?Math.min(1,(11.51-p.x)*1.4):Math.min(1,(5.45-p.y)*1.7)
+   if(s.area==='lane'&&p.x< -8.6)p.fade=Math.min(p.fade,(p.x+9.23)*1.6)
+   p.line='';p.social=''
+  }
+ }
+ function mingle(people,owner){
+  const host=people.find(p=>p.id===owner)
+  if(!host)return
+  host.line=host.social=''
+  for(const track of tracks){
+   const {p,friend,chatStart,t}=track
+   if(owner!==friend||t<chatStart||t>56.6||!people.includes(p))continue
+   const time=t-chatStart,i=Math.floor(time/4)%3
+   host.social=p.id;p.social=host.id
+   host.angle=Math.sign(p.x-host.x)
+   if(time%4<3.6)(i===1?p:host).line=exchanges[friend][i]
+  }
+ }
+ sample(0)
+ return {sample,mingle}
 }
 
 ;
@@ -3890,11 +4109,15 @@ function shop(bag=false,keep=false,section=0){
  })
 }
 function friends(){
- let body='<div class="stack"><p class="sub">Say hello for a daily heart or tap Visit to step inside a friend’s home.</p>'
+ let body='<div class="stack"><p class="sub">Tap a friend to chat, or find them on their rounds.</p>'
  for(let [id,v] of Object.entries(villagers)){
   if(id==='biscuit'&&!state.biscuit){body+='<div class="tile row">'+portrait(id)+'<p class="sub">Claim your first daily gift to meet Biscuit, the baby alpaca.</p></div>';continue}
-  const chat=btn('talk:'+id,portrait(id)+'<span class="grow"><b>'+v.name+'</b><span class="interest" style="color:'+v.accent+'">'+v.role+'</span><span class="meta">'+pals.status(id)+' · '+(Object.keys(villagers).indexOf(id)>=5?'Blossom Lane':id==='biscuit'?'Companion':'Square')+'</span></span>'+heart(state.friendship[id]),'row friend','Talk to '+v.name)
-  const visit=btn('visitCottage:home_'+id,icon('House',21)+'Visit','visitFriend','Visit '+v.name+' at home')
+  const {place,activity,withYou,owner}=playfield.location(id)
+  const home=owner===id||withYou
+  const note=activity===place||owner&&owner!==id||withYou?activity:place+' · '+activity
+  const chat=btn('talk:'+id,portrait(id)+'<span class="grow"><b>'+v.name+'</b><span class="interest" style="color:'+v.accent+'">'+v.role+'</span><span class="meta">'+pals.status(id)+'</span><span class="where">'+esc(note)+'</span></span>'+heart(state.friendship[id]),'row friend','Talk to '+v.name)
+  const visit=home?btn('visitCottage:home_'+id,icon('House',21)+'Visit','visitFriend','Visit '+v.name+'’s home'):
+    btn('findFriend:'+id,icon('Footprints',21)+'Find','visitFriend','Find '+v.name+' · '+place)
   body+='<div class="friendLine">'+chat+visit+'</div>'
  }
  page('friends',img('friends')+'Friends',body+'</div>')
@@ -4030,6 +4253,7 @@ function actions(cmd){
  case 'giveApple':orchard.give(id);break
  case 'map':villageMap();break
  case 'region':id==='homes'?cottageMap():villageMap(id==='lane');break
+ case 'findFriend':closePanel();playfield.findFriend(id);break
  case 'visitCottage':closePanel();playfield.travel(id,true);break
  case 'pan':{
   const map=$('#mapView')
@@ -4076,7 +4300,7 @@ function actions(cmd){
    audio.play('day');playfield.celebrate(true);hud();if(view==='tasks')journal(true)
    if(first){
     playfield.welcome()
-    page('welcome',img('gift')+'Daily gift','<div class="stack center empty">'+portrait('biscuit')+'<h2>Meet Biscuit!</h2><p>You earned 50 extra coins and a new friend. This baby alpaca will follow you around the village.</p></div>',btn('talk:biscuit','Say hello')+btn('close','Explore','action light'))
+    page('welcome',img('gift')+'Daily gift','<div class="stack center empty">'+portrait('biscuit')+'<h2>Meet Biscuit!</h2><p>You earned 50 extra coins and a new friend. Biscuit will follow you. When you hang out, you can also let this little alpaca explore alone.</p></div>',btn('talk:biscuit','Say hello')+btn('close','Explore','action light'))
    }else flash('Daily gift collected! +50 coins')
   }
   break
@@ -4097,7 +4321,7 @@ function actions(cmd){
  case 'bag':shop(true);break
  case 'friends':friends();break
  case 'palBook':case 'palRead':case 'palBack':case 'palHang':case 'palDay':case 'palHug':
- case 'palMood':case 'palWalk':case 'palOut':case 'palPick':case 'palAgain':pals.act(act,id);break
+ case 'palMood':case 'palBiscuit':case 'palWalk':case 'palOut':case 'palPick':case 'palAgain':pals.act(act,id);break
  case 'talk':talk(id);break
  case 'more':talk(lastFriend,true);break
  case 'answer':answerFriend(+id);break
@@ -4164,10 +4388,6 @@ const playfield=(()=>{
   u=Math.max(w/31.9,h/19,Math.min(Math.max(w/18.9,h/14.6),h/11.3))
   if(w/h<1)u=Math.max(h/19.6,Math.min(w/8.65,h/12.2))
   if(placing)u=Math.max(w/31.8,h/23.8,Math.min(u,w/14.6))
-  for(const p of mainFriends){
-   const initial=defs[p.i][1],narrow=[-2.77,-1.7,2.74,3.18][p.i]
-   p.x=narrow+(initial-narrow)*clamp((w/u-8.7)/3,0,1)
-  }
   if(w/h>2.25)u=Math.max(w/31.8,h/9.8)
   if(indoors){
    if(editing){
@@ -4216,9 +4436,9 @@ const playfield=(()=>{
   let friend=people.find(p=>p.id===lastFriend)
   if(!friend){
    if(guest?.id!==lastFriend){
-    const person=[...mainFriends,...laneFriends].find(p=>p.id===lastFriend)
+    const person=roster.find(p=>p.id===lastFriend)
     if(!person)return
-    guest={...person,...togetherSpot(hero.x>0?-1:1,person)}
+    guest={...person,...togetherSpot(hero.x>0?-1:1,person),moving:false,fade:1}
    }
    friend=guest
   }else guest=null
@@ -4251,23 +4471,29 @@ const playfield=(()=>{
  }
  const mainFriends=defs.map(resident)
  const laneFriends=laneDefs.map((d,i)=>resident(d,i+5))
- laneFriends.forEach(p=>p.el.hidden=true)
- let people=mainFriends.slice()
- let buddy
+ const baby=resident(['biscuit',0,0,.84,1],4)
+ const roster=[...mainFriends,baby,...laneFriends]
+ for(const p of roster)p.el.hidden=true
+ const rounds=dailyRounds(roster)
+ let people=[],buddy
  function welcome(){
-  if(buddy)return
-  buddy=resident(['biscuit',hero.x+1.26,hero.y+.34,.84,1],4)
-  if(!indoors&&!legal(buddy.x,buddy.y))buddy.x=hero.x-1.26
-  if(indoors?.owner)Object.assign(buddy,togetherSpot(partner?-partner.side:-1,buddy))
-  people.push(buddy)
+  if(buddy||state.biscuitRoams)return
+  buddy={...baby,moving:false,fade:1,stride:0,angle:0}
+  residents()
  }
-
+ function toggleBiscuit(){
+  if(!state.biscuit)return
+  state.biscuitRoams=!state.biscuitRoams;G.save()
+  if(state.biscuitRoams){buddy=null;residents()}
+  else welcome()
+  flash(buddy?'Biscuit is following you.':'Biscuit is off exploring!')
+ }
  // A visitor borrows their resident's sprite and hit target. Leave their
  // normal map location intact so ending a walk returns them home.
  let partner=null,outingTime=0,remark=0
  const visits=neighborVisits({
   hero,roster:[...mainFriends,...laneFriends],people:()=>people,walkMate:()=>partner,
-  meet:togetherSpot,route:outdoorRoute,visitHome,stop,
+  meet:togetherSpot,route:outdoorRoute,visitHome,stop,area:currentArea,
   visible:p=>X(p.x)>24&&X(p.x)<w-24&&Y(p.y)>80&&Y(p.y)<h-70
  })
  const walkLines={
@@ -4304,35 +4530,130 @@ const playfield=(()=>{
   }
   return best
  }
- function residents(){
-  for(const p of people){p.el.hidden=true;p.el.classList.remove('onWalk');p.el.querySelector('.asideLine')?.remove()}
-  const hosts=indoors?indoors.hosts.map(({id,x,y})=>{
-   const resident=id==='biscuit'?buddy:[...mainFriends,...laneFriends].find(p=>p.id===id)
-   return {...resident,x,y}
-  }):(lane?laneFriends:mainFriends)
-  people=hosts.filter(p=>p.id!==partner?.id)
-  if(partner){
-   Object.assign(partner,togetherSpot(partner.side,partner),{next:0,trail:[],moving:false})
-   partner.el.classList.add('onWalk')
-   people.push(partner)
+ function currentArea(){return indoors?.id||(lane?'lane':'square')}
+ const available=p=>p.id!==partner?.id&&(p!==baby||state.biscuit&&!buddy)
+ function location(id){
+  const p=roster.find(r=>r.id===id)
+  const caller=people.find(q=>q.id===id&&visits.isCaller(q))
+  const companion=id===partner?.id||id==='biscuit'&&buddy||caller
+  const area=companion?currentArea():p.area,owner=roomDefs[area]?.owner
+  const other=owner===id&&roster.find(q=>q.id!==id&&available(q)&&q.area===area&&!people.some(a=>a.id===q.id&&visits.isCaller(a)))
+  const place=area==='square'?'Village square':area==='lane'?'Blossom Lane':owner===id?'At home':owner?villagers[owner].name+'’s home':roomDefs[area]?.name
+  const activity=companion?'With you':other?'Hosting '+villagers[other.id].name:p.activity
+  return {area,owner,other:other?.id,place,activity,withYou:!!companion}
+ }
+ // Borrowed actors keep their own live button until the walk or call ends.
+ // Only change the cast when someone actually crosses an area boundary.
+ function syncResidents(){
+  const area=currentArea()
+  for(const p of roster){
+   if(people.some(q=>q.id===p.id&&q!==p))continue
+   const show=available(p)&&p.area===area
+   const i=people.indexOf(p)
+   if(show&&i<0){
+    people.push(p);p.el.hidden=false;p.lastCSS=null;p.dodge=null
+   }else if(!show&&i>=0){
+    people.splice(i,1);p.el.hidden=true
+    p.el.querySelector('.chatter')?.remove()
+   }
   }
-  if(buddy&&indoors?.owner!=='biscuit'){
-   Object.assign(buddy,togetherSpot(partner?-partner.side:-1,buddy),{next:0,trail:[],moving:false})
-   people.push(buddy)
+  if(indoors?.owner){
+   rounds.mingle(people,indoors.owner)
+   const home=people.some(p=>p.id===indoors.owner)
+   if(home!==indoors.present){
+    indoors.present=home
+    const greet=$('[data-do="greet"]')
+    if(greet)greet.innerHTML=icon('MessageCircleMore',21)+(home?'Chat':'Call '+villagers[indoors.owner].name)
+   }
+  }
+ }
+ // Make room for someone approaching from the other direction. Look
+ // ahead on the current leg and sidestep gradually, then ease back onto
+ // the route. Steering offsets never change the times of house calls.
+ function passNeighbors(dt){
+  if(indoors)return
+  const walkers=people.filter(p=>roster.includes(p))
+  const field=paths()[0],obstacles=[hero,...people]
+  for(const p of walkers){
+   let x=0,y=0
+   const first=!p.dodge,offset=p.dodge??={x:0,y:0}
+   if(inside(field,p.x,p.y))for(const q of obstacles){
+    if(p===q||Math.abs(q.x-p.x)>3.8||Math.abs(q.y-p.y)>4)continue
+    const both=walkers.includes(q)
+    if(!p.moving&&q.moving)continue
+    const dx=p.x-q.x,dy=(p.y-q.y)*.68
+    const vx=p.vx-(both?q.vx:0),vy=(p.vy-(both?q.vy:0))*.68
+    const speed=vx*vx+vy*vy
+    const ahead=speed?clamp(-(dx*vx+dy*vy)/speed,-.38,.67):0
+    let ax=dx+vx*ahead,ay=dy+vy*ahead
+    const space=q===hero?1.78:1.72
+    if(Math.hypot(ax,ay)>=space)continue
+    if(Math.hypot(ax,ay)<.13){
+     ax=speed?-vy:p.i<(q.i??10)?-1:1
+     ay=speed?vx:0
+     const n=.1/Math.hypot(ax,ay)
+     ax*=n;ay*=n
+    }
+    const d=Math.hypot(ax,ay)
+    const push=(space-d)*clamp(2.3-Math.abs(ahead)*3,0,1)*(both&&p.moving===q.moving?.5:1)
+    x+=ax/d*push;y+=ay/d*push/.68
+   }
+   const dx=x-offset.x,dy=y-offset.y
+   const f=dt&&!first?Math.min(1-Math.exp(-dt*7),dt*2/Math.max(.01,Math.hypot(dx,dy))):1
+   offset.x=clamp(offset.x+dx*f,-1.36,1.36)
+   offset.y=clamp(offset.y+dy*f,-1.86,1.86)
+  }
+  for(const p of walkers){
+   // Taper back to the centerline at doors, paths and bridge entrances.
+   const [left,right,top,bottom]=field
+   const room=Math.max(0,Math.min(1.6,p.x-left,right-p.x,p.y-top,bottom-p.y))
+   const n=Math.min(1,room/Math.max(.01,Math.hypot(p.dodge.x,p.dodge.y)))
+   p.x+=p.dodge.x*n;p.y+=p.dodge.y*n
+  }
+ }
+ function residents(){
+  for(const p of people){
+   p.el.hidden=true;p.el.classList.remove('onWalk')
+   p.el.querySelector('.asideLine')?.remove();p.el.querySelector('.chatter')?.remove()
+  }
+  people=[]
+  syncResidents()
+  for(const p of [partner,buddy]){
+   if(!p)continue
+   const side=p===partner?p.side:partner?-partner.side:-1
+   Object.assign(p,togetherSpot(side,p),{next:0,trail:[],moving:false,fade:1,angle:0,line:'',social:''})
+   if(p===partner)p.el.classList.add('onWalk')
+   people.push(p)
   }
   for(const p of people){p.el.hidden=false;p.lastCSS=null}
   visits.refresh()
+  syncResidents()
+ }
+ function findFriend(id){
+  const p=roster.find(q=>q.id===id)
+  if(!p||id==='biscuit'&&!state.biscuit)return
+  const where=location(id)
+  if(where.withYou)return talk(id)
+  if(where.owner){
+   if(indoors?.owner===where.owner)return talk(id)
+   return travel(where.area,true)
+  }
+  stop();visits.cancelOffer();changeArea(where.area==='lane')
+  const point=nearest(p.x+(p.x>0?-1:1)*1.83,p.y+1.42)
+  Object.assign(hero,point,{angle:0})
+  residents();camera(1)
+  flash(villagers[id].name+' · '+p.activity)
  }
  function walkWith(id){
   const next=[...mainFriends,...laneFriends].find(p=>p.id===id)
   if(id&&!next)return
   const old=partner
   stop()
-  partner=next?{...next,side:next.x<hero.x?-1:1,moving:false}:null
+  partner=next?{...next,side:next.x<hero.x?-1:1,moving:false,fade:1}:null
   outingTime=0;remark=0
   if(indoors){
    const {lit}=indoors
-   indoors={...makeRoom(indoors.id,id),lit}
+   indoors={...makeRoom(indoors.id),lit}
    Object.assign(hero,indoors.routes.nearest(hero.x,hero.y))
   }
   residents()
@@ -4379,7 +4700,7 @@ const playfield=(()=>{
    const step=Math.min(d,dt*4.8,final?Math.max(dt*.72,d*(1-Math.exp(-dt*8))):d)
    if(d>.001){
     p.x+=dx*step/d;p.y+=dy*step/d
-    p.stride=((p.stride||0)+step)%1.6;p.moving=d>.03
+    p.stride=(p.stride||0)+step;p.moving=d>.03;p.angle=Math.round(Math.atan2(dx,dy)*4/Math.PI)
    }
    if(d<=step+.001)p.trail.shift()
   }
@@ -4408,10 +4729,16 @@ const playfield=(()=>{
     bubble.innerHTML=icon(v.symbol,18,['Star','Heart','Moon'].includes(v.symbol))
     el.append(bubble)
    }
-   const css='left:'+left.toFixed(2)+'px;top:'+top.toFixed(2)+'px;width:'+width+'px;height:'+height+'px'
+   const css='opacity:'+Math.max(0,p.fade??1).toFixed(2)+';left:'+left.toFixed(2)+'px;top:'+top.toFixed(2)+'px;width:'+width+'px;height:'+height+'px'
    // Keep the player's path visible, including on narrow screens.
    const overlaps=Math.abs(p.x-hero.x)*u<.82*u+20&&top>Y(hero.y)-2.8*u&&top<Y(hero.y)+30
    el.classList.toggle('nearPlayer',overlaps)
+   const words=indoors?.owner&&p.social&&!speaker?p.line:''
+   let chat=el.querySelector('.chatter')
+   if(words){
+    if(!chat){chat=document.createElement('span');chat.className='asideLine chatter';el.append(chat)}
+    if(chat.textContent!==words)chat.textContent=words
+   }else chat?.remove()
    const line=el.querySelector('.asideLine')
    if(line){
     const a=line.offsetWidth/2+7
@@ -4473,11 +4800,16 @@ const playfield=(()=>{
    return flash('Claim your first daily gift to meet Biscuit.')
   }
   $('#flash').className=''
-  indoors=makeRoom(id,partner?.id)
+  indoors=makeRoom(id)
   Object.assign(hero,indoors.routes.nearest(0,4.5),{angle:4})
   residents()
   crossing.hidden=true
   roomToolbar();resize()
+  if(indoors.owner){
+   const here=location(indoors.owner)
+   if(!indoors.present)flash(villagers[indoors.owner].name+' is out · '+here.place)
+   else if(here.other)flash(villagers[here.other].name+' is visiting '+villagers[indoors.owner].name+'!')
+  }
   canvas.setAttribute('aria-label',indoors.name+'. Walk with arrows or tap the floor. Walk down onto the clover mat to leave.')
   doorTransition();audio.play('open')
   go(0,1.98);arrival='entered'
@@ -4510,8 +4842,9 @@ const playfield=(()=>{
  }
  function greet(){
   stop()
+  if(indoors?.owner)return talk(indoors.owner)
   const near=p=>Math.hypot(hero.x-p.x,hero.y-p.y)
-  const friend=people.find(p=>p.id===indoors?.owner)||people.filter(p=>p!==buddy).sort((a,b)=>near(a)-near(b))[0]
+  const friend=people.filter(p=>p!==buddy).sort((a,b)=>near(a)-near(b))[0]
   if(friend)talk(friend.id)
   else if(indoors.id==='boutique')wardrobe()
   else decorate(true)
@@ -4749,7 +5082,7 @@ const playfield=(()=>{
    ctx.drawImage(im,p.x-im.width*ratio*.5,p.y*K-im.height*ratio,im.width*ratio,im.height*ratio)
   }
   const caller=people.find(visits.isCaller)
-  const neighbors=(next?laneFriends:mainFriends).filter(p=>p.id!==partner?.id&&p.id!==caller?.id)
+  const neighbors=roster.filter(p=>available(p)&&p.area===(next?'lane':'square')&&p.id!==caller?.id)
   if(caller&&next===lane)neighbors.push(indoors?{...caller,x:stops[indoors.id][1]+1,y:.25}:caller)
   if(partner&&next===lane)neighbors.push(indoors?{...partner,x:stops[indoors.id][1]+1,y:.25}:partner)
   for(const p of neighbors){
@@ -4792,7 +5125,8 @@ const playfield=(()=>{
  const paths=()=>lane?lanePaths:squarePaths
  const inside=([left,right,top,bottom],x,y)=>x>=left&&x<=right&&y>=top&&y<=bottom
  function legal(x,y){return paths().some(rect=>inside(rect,x,y))}
- if(state.biscuit)welcome()
+ if(state.biscuit&&!state.biscuitRoams)welcome()
+ else residents()
  function canPlace(x,y){
   if(!legal(x,y)||x>6.43||y<-.05||y>6.9||Math.hypot(hero.x-x,hero.y-y)<1.03)return false
   return !people.some(p=>Math.hypot(p.x-x,(p.y-y)*.74)<1.46)&&
@@ -4851,7 +5185,7 @@ const playfield=(()=>{
    const arrived=arrival;arrival='';hero.angle=0;hero.moving=false;landmark(arrived);return
   }
   const manual=!walk
-  let step=dt*(walk?3.6:3.05)
+  let step=dt*(walk?3.12:2.74)
   if(steering.power){
    dx=steering.x;dy=steering.y/K;step*=steering.power*(1.02+.15*Math.abs(steering.y))
   }
@@ -5035,30 +5369,44 @@ const playfield=(()=>{
    x+=((X(hero.x)+X(speaker.x))/2+direction*.52*u-x)*hug
    y+=(Y(Math.max(hero.y,speaker.y))+(main?0:.12*u)-y)*hug
   }
-  const gesture=reduced?null:main?happyHop(time-cheerStart):mannerism(p,time)
+  const gesture=reduced?null:main?happyHop(time-cheerStart):p.moving?null:mannerism(p,time)
   const blinking=embrace&&hug>.8||!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
   const facing=main&&speaker?Math.sign(speaker.x-hero.x):p.angle
   const col=main?Math.abs(facing):p.i>=5?p.i-5:5+p.i%2
   const left=main&&facing<0&&col!==4
   const player=left?avatarSheet?.left:avatarSheet
-  const row=main?(p.moving?1+Math.round(p.stride*4/1.6)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
-  const bob=reduced?0:(p===buddy||p===partner)&&p.moving?Math.sin(p.stride*Math.PI/0.8)**2*.04:visits.isCaller(p)&&p.moving?Math.abs(Math.sin(time*12))*.055:main?0:Math.sin(time*2.82+(p.i||0)*3.6)*.014
+  const row=p.moving?1+Math.round(p.stride*4/1.6)%4:blinking?5:0
+  const bob=reduced||p.moving||main?0:Math.sin(time*2.82+(p.i||0)*3.6)*.014
+  c.save()
+  if(!main&&p!==speaker)c.globalAlpha*=clamp(p.fade??1,0,1)
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
-  c.save();c.translate(x,y);if(left)c.scale(-1,1)
+  c.translate(x,y);if(left)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
   if(embrace)c.rotate((main?.064:speaker.x<hero.x?.09:-.09)*hug)
-  if(main&&p.moving&&player?.walk){
-   // The shoe contact and arm swing are modeled at the same camera angle
-   // as the ground. Only the head rises slightly as a foot passes the other.
-   const phase=p.stride*12/1.6,step=Math.round(phase)%12
-   const rise=reduced?0:1.5*Math.sin(phase*Math.PI/6)**2
+  if(!main){
+   const sheet=p.i>=5?assets.stroll2:assets.stroll
+   const moving=p.moving&&p!==speaker
+   const heading=p===speaker?Math.sign(hero.x-p.x):moving||p.social||roster.includes(p)?p.angle:0
+   const step=moving?Math.round(p.paw*8)%8:blinking?9:8
+   const sx=((heading+8)%8+8*(step>=5))*120,sy=((p.i%5)*5+step%5)*160
+   c.drawImage(sheet,sx,sy,120,160,-.9*k,(-2.02-bob)*k,1.8*k,2.4*k)
+  }else if((p.moving||p.settling)&&player?.walk&&!speaker){
+   const count=player.walk.height/112
+   // When a mirrored body takes over, exchange left and right strides.
+   // The apple outfit has separate left and right renders.
+   const turn=p.stride/1.6+(left&&!player.asymmetric?.5:0),step=Math.round(turn*count)%count
+   const theta=turn*tau,yaw=col*Math.PI/4
+   // Daisy transfers her weight to the planted foot. The same small
+   // lateral shift projects into depth as she turns toward a profile.
+   const sway=reduced||count!==24?0:.98*Math.sin(theta+.23)
+   const rise=reduced?0:count===24?-1.05+2.83*Math.cos(theta-.59)**2+.53*sway*Math.sin(yaw):-1.5*Math.sin(theta)**2
    c.translate(-1.2*k,-2.02*k)
    c.scale(k/80,k/80)
    c.drawImage(player.walk,col*112,step*112,112,112,40,72,112,112)
-   c.drawImage(player.walkHead,col*192,0,192,192,0,-rise,192,192)
+   c.drawImage(player.walkHead,col*192,0,192,192,sway*Math.cos(yaw),rise,192,192)
   }else{
-   const cell=main&&player?192:224
-   c.drawImage(main?(player||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
+   const cell=player?192:224
+   c.drawImage(player||assets.figures,col*cell,row*cell,cell,cell,-1.2*k,-2.02*k,2.4*k,2.4*k)
   }
   c.restore()
   if(main&&!placing&&!speaker){
@@ -5116,12 +5464,34 @@ const playfield=(()=>{
    if(p.life<0)particles.splice(i,1)
   }
  }
+ function animateSteps(dt){
+  // Ease back into the passing pose before standing. Never move the
+  // player's position after releasing a control.
+  hero.settling=false
+  if(!hero.moving&&avatarSheet?.walk?.height===2688){
+   const delta=1/3+Math.round((hero.stride-1/3)/.8)*.8-hero.stride
+   hero.settling=!reduced&&!modal.open&&Math.abs(delta)>dt*4.2
+   hero.stride+=hero.settling?Math.sign(delta)*dt*4.2:delta
+  }
+  for(const p of people){
+   if(p.paw===undefined)p.paw=0
+   const d=Math.abs((p.stride||0)-(p.lastStride||0))
+   if(p.moving)p.paw=(p.paw+Math.min(2.38*dt,d/(.62*p.k)))%1
+   p.lastStride=p.stride
+  }
+ }
  function frame(ms){
   const elapsed=Math.max(0,(ms-prior)/1000),dt=Math.min(.066,elapsed),time=ms/1000;prior=ms
   if(!modal.open)move(dt)
   else if(hero.moving||walk||keys.size||steering.power)stop()
+  if(!modal.open&&!document.hidden&&!openingStory.active&&!editing&&!placing){
+   rounds.sample(dt)
+   syncResidents()
+   passNeighbors(dt)
+  }
   if(!placing)visits.tick(Math.min(.2,elapsed))
   follow(dt)
+  animateSteps(dt)
   camera(dt)
   if(pendingCheer&&!modal.open&&!openingStory.active&&!editing&&!placing&&time-cheerStart>.72){
    if(!hero.moving)hero.angle=0
@@ -5151,7 +5521,7 @@ const playfield=(()=>{
    else if(p.object)decor(p.object,p.x,p.y)
    else if(!speaker&&p!==hero&&p.y>hero.y&&p.y-hero.y<4.6&&Math.abs(p.x-hero.x)<1.5){
     // Fade a resident just enough to see our feet pass behind them.
-    const cover=clamp((1.5-Math.abs(p.x-hero.x))/.87,0,1)*clamp((4.6-p.y+hero.y)/2,0,1)
+    const cover=clamp((1.24-Math.abs(p.x-hero.x))/.79,0,1)*clamp((3.34-p.y+hero.y)/2,0,1)
     c.save();c.globalAlpha=1-.65*cover;sprite(p,time);c.restore()
    }else sprite(p,time)
   }
@@ -5187,7 +5557,7 @@ const playfield=(()=>{
   markers();requestAnimationFrame(frame)
  }
  async function start(){
-  await Promise.all(['world','figures','neighbors','homestead','cottages','lane0','lane1','lane2','turns',...roomAssets,...Object.keys(catalog)].map(async id=>{
+  await Promise.all(['world','figures','neighbors','stroll','stroll2','homestead','cottages','lane0','lane1','lane2','turns',...roomAssets,...Object.keys(catalog)].map(async id=>{
    const im=assets[id]=new Image()
    im.src='assets/'+id+'.webp'+(["world","lane","homestead","threshold","interior","sky","lilac","studio","bed","sofa","rug","table","books","plant","lamp","plush","rack","mirror","wardrobe","mat"].includes(id)?'?v=5':'')
    await im.decode()
@@ -5200,7 +5570,7 @@ const playfield=(()=>{
   if(!G.persistent)flash('Storage unavailable. Progress will last for this session.')
  }
  start().catch(err=>{$('#startup').textContent='Couldn’t load the village. Please reload.';console.error(err)})
- return {stop,place,welcome,walkWith,visits,walkingWith:()=>partner?.id||"",paintMap,previewBuilding(canvas,frame){
+ return {stop,place,welcome,toggleBiscuit,location,findFriend,walkWith,visits,walkingWith:()=>partner?.id||"",paintMap,previewBuilding(canvas,frame){
   canvas.getContext('2d').drawImage(assets.homestead,frame%4*528,Math.floor(frame/4)*528,528,528,0,0,528,528)
  },navigate,travel,setLook,inLane:()=>lane,visitHome,planRoom,objectAt,ground,drawSwatch,enter,leave,greet,decorate,celebrate}
 })()

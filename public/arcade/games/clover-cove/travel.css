@@ -106,3 +106,8 @@
  .laneArrows{margin-bottom:2px;gap:10px}
  .laneArrows .round{height:34px;width:34px}
 }
+.friendLine .where{display:block;margin-top:3px;color:#367860;font:800 13px/1.26 Nunito}
+.cottageCard .portrait+.portrait{left:auto;right:6px}
+.cottageCard:has(.portrait+.portrait){box-shadow:inset 0 0 0 3px #7dbe9a,0 3px #568e77}
+.target:has(.chatter){z-index:2}
+@media(max-width:404px){.friendLine .where{font-size:12px}}

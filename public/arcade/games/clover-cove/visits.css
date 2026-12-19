@@ -23,17 +23,17 @@
 .visitTalk .portrait{height:45px;width:45px}
 .visitTalk small{display:block;font:800 13px Nunito;color:var(--green);white-space:nowrap}
 .endVisit{padding:10px 14px;background:#f7eacc;color:#815736;border-radius:23px;font-size:14px;white-space:nowrap}
-:is(.visiting,.calling) .nameTag{opacity:1;font-size:14px;background:#a8574af5}
-:is(.visiting,.calling) .asideLine{
+:is(.visiting,.calling,.target:has(.chatter)) .nameTag{opacity:1;font-size:14px;background:#a8574af5}
+:is(.visiting,.calling,.target:has(.chatter)) .asideLine{
  pointer-events:none;position:absolute;bottom:calc(100% + 9px);translate:-50% 0;
  background:#fff9e8;color:#69472e;width:max-content;max-width:min(218px,56vw);
  padding:9px 14px;font:800 15px/1.25 Nunito;border-radius:20px;
  box-shadow:0 3px 0 #9a5f3540,0 3px 12px #69432636;z-index:1
 }
-:is(.visiting,.calling) .asideLine::after{
+:is(.visiting,.calling,.target:has(.chatter)) .asideLine::after{
  content:"";position:absolute;top:100%;left:var(--tail,calc(50% - 8px));border:8px solid transparent;border-top-color:#fff9e8
 }
-:is(.visiting,.calling):has(.asideLine) .bubble{display:none}
+:is(.visiting,.calling,.target:has(.chatter)):has(.asideLine) .bubble{display:none}
 .hasInvite .calling .bubble{opacity:1}
 @media(min-width:1190px) and (pointer:fine){
  #visitBox.invitation{left:46%;bottom:max(var(--edge),env(safe-area-inset-bottom))}
