@@ -1,0 +1,224 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Run the shipped PeerJS adapter and lobby without booting the WebGL renderer.
+const html = fs.readFileSync(path.resolve(__dirname, '../public/arcade/games/island-rally/index.html'), 'utf8');
+const start = html.indexOf('var o4="ABCDEFGH');
+const end = html.indexOf('xt();St();yt();', html.indexOf('function A4('));
+assert.ok(start >= 0 && end > start, 'Expected Island Rally networking code in the game bundle');
+const loadLobby = new Function('D1', 'document', `
+  const e4 = { iceServers: [] }, ri = Array(9), cs = i => Number.isInteger(i) && i >= 0 && i < ri.length;
+  const $n = [{name: 'Track'}], qt = [''], je = () => '', Js = je, g2 = je, xt = je, St = je, yt = je;
+  ${html.slice(start, end)}
+  return A4;
+`);
+
+function room(t, size) {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval', 'setTimeout'] });
+  function advance(ms = 0) {
+    // Step the clock so heartbeats and connection attempts see elapsed time in order.
+    for (; ms > 0; ms -= 250) t.mock.timers.tick(Math.min(ms, 250));
+    t.mock.timers.tick(0);
+  }
+
+  const peers = new Map();
+  const network = { attempts: [], drop: () => false, stallNext: false };
+  class Channel extends EventEmitter {
+    send(message) {
+      if (!this.open || network.drop(message)) return;
+      const data = structuredClone(message);
+      setTimeout(() => this.remote.emit('data', data), 0);
+    }
+    close() {
+      for (const end of [this, this.remote]) {
+        if (end.open) {
+          end.open = false;
+          end.emit('close');
+        }
+      }
+    }
+  }
+
+  class Peer extends EventEmitter {
+    constructor(id) {
+      super();
+      this.id = id;
+      peers.set(id, this);
+      setTimeout(() => this.emit('open', id), 0);
+    }
+    connect(id, options) {
+      const host = peers.get(id);
+      const guestEnd = Object.assign(new Channel(), options, { peer: id });
+      const hostEnd = Object.assign(new Channel(), options, { peer: this.id });
+      guestEnd.remote = hostEnd;
+      hostEnd.remote = guestEnd;
+      network.attempts.push(guestEnd);
+      if (network.stallNext) network.stallNext = false;
+      else setTimeout(() => {
+        host.emit('connection', hostEnd);
+        hostEnd.open = guestEnd.open = true;
+        hostEnd.emit('open');
+        guestEnd.emit('open');
+      }, 0);
+      return guestEnd;
+    }
+    destroy() { peers.delete(this.id); }
+  }
+
+  function player() {
+    const ui = {
+      createRoom: { querySelector: () => ({}) },
+      roomMsg: { classList: { add() {} } },
+      morePlayers: { focus() {} },
+    };
+    const choice = { dataset: { players: size }, setAttribute() {} };
+    const createLobby = loadLobby(Peer, {
+      getElementById: id => ui[id] ??= {},
+      querySelectorAll: selector => selector === '[data-players]' ? [choice] : [],
+    });
+    const lobby = createLobby({
+      show() {},
+      profile: () => ({ driver: 0, map: 0, cc: 100 }),
+      begin: race => { ui.race = race; },
+    });
+    lobby.open();
+    ui.lobby = lobby;
+    return { ui, choice };
+  }
+
+  const { ui: host, choice } = player();
+  choice.onclick();
+  host.createRoom.onclick();
+  advance();
+  const code = host.panel.innerHTML.match(/id="roomCode">([^<]+)/)[1];
+  function join() {
+    const { ui } = player();
+    ui.code.value = code;
+    ui.joinForm.onsubmit({ preventDefault() {} });
+    return ui;
+  }
+  return { host, join, advance, network };
+}
+
+for (const size of [2, 3, 6]) {
+  test(`${size} players join concurrently, respect capacity and start with distinct drivers`, t => {
+    const { host, join, advance } = room(t, size);
+    const guests = Array.from({ length: size - 1 }, join);
+    advance();
+    const extra = join();
+    advance();
+    assert.match(extra.roomMsg.textContent, /room is full/i);
+    for (const guest of guests) guest.roomAction.onclick();
+    advance();
+    host.roomAction.onclick();
+    advance();
+    assert.equal(new Set(host.race.choices).size, size);
+    const racers = [host, ...guests];
+    assert.equal(new Set(racers.map(ui => ui.race.seat)).size, size);
+    for (const ui of racers) assert.deepEqual(ui.race.choices, host.race.choices);
+  });
+}
+
+test('a third player can retry the same code when the host adds a seat', t => {
+  const { host, join, advance } = room(t, 2);
+  const first = join();
+  advance();
+  const second = join();
+  advance();
+  assert.match(second.roomMsg.textContent, /tap \+/);
+  host.morePlayers.onclick();
+  advance();
+  second.joinForm.onsubmit({ preventDefault() {} });
+  advance();
+  for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('closing a guest channel frees a seat immediately, even during the lobby grace period', t => {
+  const { host, join, advance, network } = room(t, 3);
+  join();
+  const staying = join();
+  advance();
+  network.attempts[0].close();
+  advance();
+  assert.match(host.panel.innerHTML, /2\/3/);
+  const replacement = join();
+  advance();
+  for (const ui of [host, staying, replacement]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('a 25-second heartbeat gap while sharing an invite preserves the lobby', t => {
+  const { host, join, advance, network } = room(t, 3);
+  const first = join();
+  advance();
+  network.drop = msg => msg.k === 'ping';
+  advance(25000);
+  network.drop = () => false;
+  const second = join();
+  advance(5000);
+  for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('waiting for a slow third device and the countdown do not use up the driving timeout', t => {
+  const { host, join, advance, network } = room(t, 3);
+  const first = join();
+  const second = join();
+  advance();
+  first.roomAction.onclick();
+  second.roomAction.onclick();
+  advance();
+  host.roomAction.onclick();
+  advance();
+  host.lobby.match.ready();
+  first.lobby.match.ready();
+  advance(12000);
+  second.lobby.match.ready();
+  advance(3000);
+  assert.ok(host.lobby.match.loaded);
+
+  // The host finishes the countdown slightly before either guest.
+  const race = { cars: [], step() {} };
+  host.lobby.match.run(0.04, race);
+  advance(1500);
+  assert.ok(network.attempts.every(channel => channel.open));
+  first.lobby.match.run(0.04, race);
+  second.lobby.match.run(0.04, race);
+  advance();
+  assert.ok(host.lobby.match.received(1) > 0);
+  assert.ok(host.lobby.match.received(2) > 0);
+});
+
+test('a stalled third connection retries and late callbacks cannot evict its replacement', t => {
+  const { host, join, advance, network } = room(t, 3);
+  const first = join();
+  advance();
+  network.stallNext = true;
+  const second = join();
+  advance(15000);
+  assert.equal(network.attempts.length, 3);
+  const stale = network.attempts[1];
+  stale.emit('open');
+  stale.emit('close');
+  advance(5000);
+  for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+for (const kind of ['hello', 'room']) {
+  test(`lost initial ${kind} message recovers without taking two seats`, t => {
+    const { host, join, advance, network } = room(t, 3);
+    const first = join();
+    advance();
+    let lost = false;
+    network.drop = msg => {
+      if (lost || msg.k !== kind || (kind === 'room' && msg.self !== 2)) return false;
+      lost = true;
+      return true;
+    };
+    const second = join();
+    advance(10000);
+    assert.ok(lost);
+    for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+  });
+}
