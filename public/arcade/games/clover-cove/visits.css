@@ -74,4 +74,6 @@
  .indoors #visitBox.guestBar{right:215px;bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){#visitBox{animation:none}}
-@media(min-width:365px){.fitSamples{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.target .bubble{transition:opacity .14s}
+.target.nearPlayer:not(:focus-visible) .bubble{opacity:0}

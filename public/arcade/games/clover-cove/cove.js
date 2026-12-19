@@ -992,12 +992,92 @@ const pocketPoses = (()=>{
   'M736 480 L824 465 L880 481 L913 484 L960 476 L990 458 L1014 466 L1079 471 L1111 441 L1111 110 L732 110Z'
  ]
  const meshes=outlines.map((o,i)=>({...o,path:new Path2D(o.shape),hairline:new Path2D(lower[i])}))
+ // Material boundaries on the three original poses. Swatches only affect
+ // pigment. They never choose a different face, clothing mesh or pose.
+ const regions=[
+  {
+   left:12,right:416,
+   skin:`M135 356 Q193 336 224 287 Q218 311 208 333 C201 359 278 339 274 263 L342 342 Q350 371 350 405 Q353 463 259 473 L260 490 L231 491 L229 477 Q184 478 158 467 L167 453 Q122 440 135 356 Z
+   M144 500 Q150 463 177 488 Q193 473 191 512 Q214 529 209 548 L173 552Z
+   M284 539 L302 528 L354 578 L321 606 L300 588Z
+   M202 615 Q243 631 286 621 L286 657 L200 657Z`,
+   hair:'M0 120 H421 V510 H285 L263 478 H220 L187 512 H0Z',
+   fabric:'M205 486 L230 478 L248 509 L264 510 L262 477 L283 481 L296 555 L315 616 L247 629 L168 613 L206 540 L215 509Z'
+  },
+  {
+   left:362,right:756,
+   skin:`M477 394 Q475 359 504 351 Q514 282 576 289 Q657 271 662 346 L688 366 Q701 398 688 427 L692 445 Q681 475 607 486 L597 501 L567 502 L555 488 Q501 487 484 465 Q503 443 477 414Z
+   M441 405 Q465 424 465 438 L449 463 L420 461 L421 403Z M717 401 Q738 413 719 440 L712 416Z
+   M522 531 L544 546 L512 594 L469 586 L481 550Z M644 531 L623 546 L655 594 L700 586 L685 550Z
+   M538 621 Q576 638 623 625 L622 662 H538Z`,
+   hair:'M360 120H753V522H652L615 486H544L509 522H360Z',
+   fabric:'M512 519 L538 487 L553 488 Q560 529 585 506 Q612 532 615 488 L638 491 L654 522 L619 544 L661 611 L620 637 H541 L500 611 L545 544Z'
+  },
+  {
+   left:736,right:1108,
+   skin:`M769 382 L801 405 L808 344 Q821 352 823 327 Q855 331 885 307 L881 332 Q923 355 926 282 Q961 272 985 286 L1013 302 Q1018 341 1030 355 L1021 427 Q1044 423 1052 403 L1076 422 L1050 474 L1006 459 Q985 480 922 484 L919 494 L892 494 L886 482 Q826 475 809 440 L761 451Z
+   M848 531 L867 542 L854 603 H800 L816 552Z
+   M946 534 L966 549 Q985 533 999 543 L1000 580 L951 574Z
+   M861 623 L945 627 L946 657 H862Z`,
+   hair:'M730 130H1110V469H1014L949 480H851L734 440Z',
+   fabric:'M839 523 L866 483 L933 480 L950 505 Q932 527 950 553 L958 580 Q891 594 861 572 L866 542 L843 530Z'
+  }
+ ]
+ const colors=[], surfaces=[]
+ function pigment(p,atlas){
+  const i=p.style-8,base=looks[i],sig=[p.skin,p.hair,p.outfit].join('/')
+  if(base.skin===p.skin&&base.hair===p.hair&&base.outfit===p.outfit)return atlas
+  if(colors[i]?.sig===sig)return colors[i].tex
+  const region=regions[i],left=region.left,w=region.right-left,top=144,h=524
+  const tex=document.createElement('canvas')
+  tex.width=region.right;tex.height=724
+  const ctx=tex.getContext('2d',{willReadFrequently:true})
+  if(!surfaces[i]){
+   for(const [name,color] of [['hair','#0f0'],['skin','#f00'],['fabric','#00f']]){
+    ctx.fillStyle=color;ctx.fill(new Path2D(region[name]))
+   }
+   surfaces[i]=ctx.getImageData(left,top,w,h).data
+  }
+  const mask=surfaces[i]
+  ctx.drawImage(atlas,0,0)
+  const frame=ctx.getImageData(left,top,w,h),a=frame.data
+  const rgb=k=>[1,3,5].map(j=>parseInt(Avatar.choices[k][p[k]].color.slice(j,j+2),16))
+  const skin=rgb('skin'),hair=rgb('hair'),fabric=rgb('outfit')
+  const tone=i===1?[249,148,79]:[255,176,108]
+  for(let j=0;j<a.length;j+=4){
+   if(!mask[j+3])continue
+   const x=left+(j/4)%w,y=top+Math.floor(j/4/w),r=a[j],g=a[j+1],b=a[j+2]
+   if(mask[j]>127){
+    // Protect eyes, brows, smile and teeth. Keep freckles and highlights.
+    if(p.skin===base.skin||r<100||y<480&&(g<46||r>g*2.65||b>190))continue
+    if(i===1&&y>417&&y<466&&Math.abs(x-591)<31&&g<110||
+       i===2&&y>415&&y<459&&Math.abs(x-906)<28&&g<110)continue
+    for(let k=0;k<3;k++){
+     const v=a[j+k],mid=tone[k]
+     a[j+k]=skin[k]*v/mid
+    }
+   }else if(mask[j+1]>127){
+    if(!p.hair||i===0&&x<162&&y<336&&g>131&&r>195||i===1&&y<294&&r>189&&g>107&&b<g*.49)continue
+    const shade=Math.pow(Math.min(1,r/139),1.23),shine=Math.pow(Math.max(0,(r-139)/116),1.32)
+    for(let k=0;k<3;k++)a[j+k]=hair[k]*shade+(255-hair[k])*shine
+   }else if(mask[j+2]>127&&p.outfit!==base.outfit){
+    const cloth=i===0?b>r+12:i===1?b<g*.55&&r>g+16:r>g*1.52&&b>g*.62
+    if(!cloth)continue
+    const light=i===0?b/157:(r+g+b)/(i===1?454:435)
+    for(let k=0;k<3;k++)a[j+k]=fabric[k]*Math.min(light,1)+(255-fabric[k])*Math.max(0,light-1)
+   }
+  }
+  ctx.putImageData(frame,left,top)
+  colors[i]={sig,tex}
+  return tex
+ }
  // Draw eyelids in the local frame of the face to give the idle pose a blink.
- function smile(ctx,[x,y,rx,ry,theta]){
+ function smile(ctx,[x,y,rx,ry,theta],p){
   ctx.save()
   ctx.translate(x,y);ctx.rotate(theta)
   const g=ctx.createLinearGradient(0,-ry-6,0,ry+7)
-  g.addColorStop(0,'#ffb87a');g.addColorStop(1,'#ffa86c')
+  const tone=Avatar.choices.skin[p.skin].color
+  g.addColorStop(0,p.skin===6?'#ffb87a':tone);g.addColorStop(1,p.skin===6?'#ffa86c':tone)
   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,rx+3,ry+4,0,0,Math.PI*2);ctx.fill()
   ctx.lineWidth=8;ctx.strokeStyle='#422214';ctx.lineCap='round'
   ctx.beginPath();ctx.moveTo(-rx,4);ctx.quadraticCurveTo(0,-20,rx,4);ctx.stroke()
@@ -1005,10 +1085,11 @@ const pocketPoses = (()=>{
  }
  function frontHead(sheet,p,atlas,cell){
   const i=p.style-8,sample=looks[i]
-  if(!sample||p.hat!==1||p.skin!==sample.skin||p.hair!==sample.hair)return
+  if(!sample||p.hat!==1)return
+  const art=pigment(p,atlas)
   const pose=meshes[i],ctx=sheet.getContext('2d')
-  const scale=cell*.00131*(p.tall?.85:1)
-  const neck=(cell===512?.581:.542)-(p.tall?.04:0)
+  const scale=cell*.00131
+  const neck=cell===512?.581:.542
   const stride=[0,-4,0,-4,0,0]
   for(let row=0;row<sheet.height/cell;row++){
    ctx.save()
@@ -1016,20 +1097,25 @@ const pocketPoses = (()=>{
    ctx.translate(.5*cell-pose.x*scale,(row+neck)*cell-pose.neck*scale+stride[row])
    ctx.scale(scale,scale)
    ctx.clip(pose.path,'evenodd')
+   // Continue Daisy's curl behind the hand when she lowers it to walk.
+   if(i===0){
+    ctx.fillStyle=Avatar.choices.hair[p.hair].color
+    ctx.beginPath();ctx.ellipse(162,476,51,25,0,0,Math.PI*2);ctx.fill()
+   }
    ctx.clip(pose.hairline)
    ctx.imageSmoothingQuality='high'
-   ctx.drawImage(atlas,0,0)
-   if(row===5)pose.eyes.forEach(e=>smile(ctx,e))
+   ctx.drawImage(art,0,0)
+   if(row===5)pose.eyes.forEach(e=>smile(ctx,e,p))
    ctx.restore()
   }
  }
  function matches(p){
   const sample=looks[p.style-8]
-  return sample&&!p.tall&&p.hat===1&&p.skin===sample.skin&&p.hair===sample.hair&&
-   p.outfit===sample.outfit&&p.suit===sample.cut+1
+  return sample&&p.hat===1&&p.suit===sample.cut+1
  }
  function front(sheet,p,atlas,cell){
   if(!matches(p))return
+  const art=pigment(p,atlas)
   const pose=meshes[p.style-8],ctx=sheet.getContext('2d')
   const scale=cell*.00131
   const foot=cell===512?.895:.857
@@ -1040,8 +1126,8 @@ const pocketPoses = (()=>{
    ctx.scale(scale,scale)
    ctx.clip(pose.path,'evenodd')
    ctx.imageSmoothingQuality='high'
-   ctx.drawImage(atlas,0,0)
-   if(row)pose.eyes.forEach(e=>smile(ctx,e))
+   ctx.drawImage(art,0,0)
+   if(row)pose.eyes.forEach(e=>smile(ctx,e,p))
    ctx.restore()
   }
  }
@@ -1054,8 +1140,6 @@ const pocketPoses = (()=>{
 window.Avatar = (() => {
   const swatches = entries => entries.map(([name, color]) => ({name, color}))
   const choices = {
-    body: [{name:'Girl'},{name:'Boy'}],
-    style: ['Braids','Side part','Waves','Tousle','Bookworm','Puffs','Petal','Finch',...pocketPoses.looks.map(p=>p.name)].map(name=>({name})),
     skin: swatches([
       ['Peach', '#ffc698'], ['Porcelain', '#ffe0ca'], ['Honey', '#e9a36c'],
       ['Amber', '#c77e50'], ['Chestnut', '#9c5a39'], ['Cocoa', '#713e31'],
@@ -1105,7 +1189,8 @@ window.Avatar = (() => {
   const valid=(i,n,alt=0)=>Number.isInteger(i)&&i>=0&&i<n?i:alt
   function parts(look={}){
     const body=valid(look.body,2), cut=valid(look.cut,10)
-    return {style:valid(look.style,choices.style.length,6+body), suit:cut?cut+1:body, hat:valid(look.hat,3), tall:!!look.tall,
+    const style=pocketPoses.looks.some(p=>p.style===look.style)?look.style:(body?10:8)
+    return {style,suit:cut?cut+1:body,hat:valid(look.hat,3),
         skin:valid(look.skin,choices.skin.length),hair:valid(look.hair,6),outfit:valid(look.outfit,6)}
   }
   const pair=base=>Promise.all(['','_masks'].map(s=>image('assets/'+base+s+'.webp')))
@@ -1119,7 +1204,7 @@ window.Avatar = (() => {
     }
     const entry=pair(key)
     animations.set(key,entry)
-    if(animations.size>4)animations.delete(animations.keys().next().value)
+    if(animations.size>6)animations.delete(animations.keys().next().value)
     try{return await entry}catch(e){
       if(animations.get(key)===entry)animations.delete(key)
       throw e
@@ -1159,14 +1244,13 @@ window.Avatar = (() => {
       for(let k=0;k<3;k++){
         const base=pixels[i+k]
         pixels[i+k]+=Math.min(light,1.09)*skinAmount*face.delta[k]
-          +dye(base,locks,light,b/coverage,k)+dye(base,fabric,light,c/coverage,k)+dye(base,denim,light,d/coverage,k)
+          +dye(base,locks,Math.min(1.12,light*.85),b/coverage,k)+dye(base,fabric,light,c/coverage,k)+dye(base,denim,light,d/coverage,k)
       }
     }
     ctx.putImageData(frame,0,0)
     return out
   }
-  // In the taller fit the body grows upwards from the sole and the head
-  // sits on the new shoulder line. Each part keeps its original aspect ratio.
+  // Align the three silhouettes at the shared collar joint.
   function fitted(part,cell,size,anchor,shift){
     const out=canvas(part.width,part.height),ctx=out.getContext('2d')
     ctx.imageSmoothingQuality='high'
@@ -1180,13 +1264,14 @@ window.Avatar = (() => {
   function compose(head,garment,scale,p){
     const cell=scale===1?192:512
     const socket=scale===1?.546:.585
-    if(p.tall){
-      head=fitted(head,cell,.85,socket,-.04)
-      garment=fitted(garment,cell,1.13,.87,0)
-    }else if(p.style>=8&&p.hat===1){
+    if(p.hat===1){
       head=fitted(head,cell,[1.09,.94,1.12][p.style-8],socket,0)
     }
     pocketPoses.frontHead(head,p,poseAtlas,cell)
+    if(scale===1){
+      garment.walkHead=canvas(head.width,cell)
+      garment.walkHead.getContext('2d').drawImage(head,0,0)
+    }
     const ctx=garment.getContext('2d')
     ctx.save()
     // Clip the soft shadow at the garment's edges.
@@ -1207,30 +1292,35 @@ window.Avatar = (() => {
       pocketPoses.front(card,p,poseAtlas,512)
       return card
     }
-    const [src,offset]=p.style>=8?[3,8]:p.style>=6?[2,6]:[0,0]
-    const head=paintPart(portraits[src],p.hat*512,(p.style-offset)*512,512,512,p)
+    const head=paintPart(portraits[1],p.hat*512,(p.style-8)*512,512,512,p)
     const clothes=p.suit>=8
-      ?paintPart(portraits[4],(p.suit-8)*512,0,512,512,p,p.suit)
-      :paintPart(portraits[1],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p,p.suit)
+      ?paintPart(portraits[2],(p.suit-8)*512,0,512,512,p,p.suit)
+      :paintPart(portraits[0],p.suit%4*512,Math.floor(p.suit/4)*512,512,512,p,p.suit)
     return compose(head,clothes,2,p)
   }
   async function paint(look){
     const p=parts(look),key=JSON.stringify(p)
     if(previous?.key===key)return previous.sheet
-    const [heads,suits]=await Promise.all([animation('style'+p.style),animation('suit'+p.suit)])
+    const [heads,suits,steps]=await Promise.all([
+      animation('style'+p.style),animation('suit'+p.suit),
+      animation('walk'+p.suit).catch(()=>null)
+    ])
     const w=5*192,h=6*192
     const head=paintPart(heads,p.hat*w,0,w,h,p)
     const clothes=paintPart(suits,0,0,w,h,p,p.suit)
-    if(p.style>=8)await load()
+    await load()
     const sheet=compose(head,clothes,1,p)
-    previous={key,sheet}
+    if(steps){
+      sheet.walk=paintPart(steps,0,0,560,1344,p,p.suit)
+      previous={key,sheet}
+    }
     return sheet
   }
   async function load(){
-    loading??=Promise.all([pair('styles'),pair('suits'),pair('stylespair'),
+    loading??=Promise.all([pair('suits'),
       pair('pocketheads'),pair('pocketwear'),image('assets/pocket.webp')])
     portraits=await loading
-    poseAtlas=portraits[5]
+    poseAtlas=portraits[3]
   }
   return {choices,load,paint,portrait}
 })();
@@ -1578,12 +1668,25 @@ const furniture={
 }
 let lookDraft,houseDraft
 function setupVillage(){
- state.look??=sampleLook(0)
- state.look.body??=0
- state.look.style??=state.look.body
- state.look.tall??=false
- state.look.cut??=0
  state.closet??=[]
+ // Old saves carry the earlier style IDs. Replace the equipped look once,
+ // without changing the wardrobe, account, routines or village progress.
+ const old=state.look
+ if(!old||!lookbook.some(p=>p.style===old.style)){
+  const index=old?.body===1||[1,3,7].includes(old?.style)?2:old?.style===5?1:0
+  const next=sampleLook(index)
+  if(old){
+   for(const key of ['skin','hair','hat','outfit']){
+    if(Number.isInteger(old[key])&&Avatar.choices[key][old[key]])next[key]=old[key]
+   }
+   if(Number.isInteger(old.cut)&&tailoring[old.cut])next.cut=old.cut
+  }
+  state.look=next
+  if(old||state.introSeen)G.save()
+ }else if(old.tall){
+  state.look={...old,tall:false}
+  G.save()
+ }
  $('#life').innerHTML=btn('house',icon('House',18)+' Home','surface','My home')+btn('boutique',icon('Shirt',18)+' Look','surface','Change my look')
 }
 function homeFrame(o=state.house){
@@ -1625,17 +1728,7 @@ const tailoring=[
  ['Berry pinafore',90],['Trail jacket',120],['Café apron',85],
  ['Clover denim',0],['Sun dress',0],['Apple tee',0]
 ]
-const lookbook=[
- ...pocketPoses.looks,
- {name:'Petal',tall:true,body:0,style:6,hat:1,skin:0,hair:0,outfit:0,cut:0},
- {name:'Finch',tall:true,body:1,style:7,hat:0,skin:2,hair:1,outfit:1,cut:0},
- {name:'Honey',tall:true,body:0,style:2,hat:1,skin:1,hair:0,outfit:5,cut:1},
- {name:'Sky',tall:false,body:1,style:3,hat:2,skin:2,hair:1,outfit:2,cut:2},
- {name:'Pearl',tall:true,body:0,style:4,hat:1,skin:0,hair:5,outfit:0,cut:3},
- {name:'Berry',tall:false,body:0,style:5,hat:1,skin:4,hair:1,outfit:4,cut:4},
- {name:'Cedar',tall:true,body:1,style:1,hat:0,skin:3,hair:2,outfit:1,cut:5},
- {name:'Maple',tall:false,body:0,style:0,hat:1,skin:2,hair:0,outfit:0,cut:6}
-]
+const lookbook=pocketPoses.looks
 function sampleLook(i){
  const {name,...look}=lookbook[i]
  return look
@@ -1670,12 +1763,10 @@ function wardrobe(reset=true,cut,back=''){
  '<span class="dollLabel">'+outfitName(d)+chip+'</span>'+cost(state.coins)+'</div><div class="lookOptions">'+tools
  if(fittingTab===0){
   const cards=lookbook.map((look,i)=>tile('sampleLook:'+i,look.name,look,i===selected,'<small>'+outfitName(look)+'</small>'))
-  detail+='<div class="fitSamples starters">'+cards.slice(0,3).join('')+'</div>'+
-    '<div class="fitSamples">'+cards.slice(3).join('')+'</div>'
+  detail+='<div class="fitSamples starters">'+cards.join('')+'</div>'
  }else if(fittingTab===1){
-  detail+='<div class="fitShape">'+tabsFor('person',['Girl','Boy'],d.body)+tabsFor('shape',['Toy','Tall'],Number(d.tall))+'</div>'
-  detail+='<div class="fitSamples faceTiles">'+[8,9,10,6,7,0,1,2,3,4,5].map(i=>
-   tile('color:style-'+i,Avatar.choices.style[i].name,{...d,style:i,hat:1},i===d.style,'',true)).join('')+'</div>'
+  detail+='<div class="fitSamples faceTiles">'+lookbook.map(({name,style,body})=>
+   tile('color:style-'+style,name,{...d,body,style,hat:1},style===d.style,'',true)).join('')+'</div>'
   detail+=swatchLine('skin','Skin tone')+swatchLine('hair','Hair color')
  }else{
   detail+='<div class="wardrobeCuts">'+tailoring.map(([name,price],i)=>
@@ -1691,8 +1782,7 @@ function wardrobe(reset=true,cut,back=''){
  modal.querySelectorAll('.styleTile canvas').forEach((canvas,i)=>{
    const {face,look}=art[i],src=Avatar.portrait(look)
    const ctx=canvas.getContext('2d')
-   if(face&&look.style>=8)ctx.drawImage(src,66,52,380,345,0,0,220,200)
-   else if(face)ctx.drawImage(src,97,35,318,289,0,0,220,200)
+   if(face)ctx.drawImage(src,66,52,380,345,0,0,220,200)
    else ctx.drawImage(src,20,28,472,429,0,0,220,200)
  })
 }
@@ -1729,21 +1819,28 @@ function boutiqueAction(act,id,plan=null){
  const h=state.house,d=lookDraft
  switch(act){
  case 'sampleLook':{
+  if(!lookbook[+id])return true
   lookDraft=sampleLook(+id);break
  }
  case 'fittingTab':fittingTab=+id;break
  case 'tryCut':d.cut=+id;break
- case 'person':d.body=+id;d.style=d.body?10:8;break
- case 'shape':d.tall=!!+id;break
  case 'headpiece':d.hat=+id;break
  case 'color':{
   const [key,n]=id.split('-')
-  if(!Avatar.choices[key]?.[+n])return true
+  if(key==='style'){
+   const next=lookbook.find(p=>p.style===+n)
+   if(!next)return true
+   d.style=next.style;d.body=next.body
+   break
+  }
+  if(!['hair','skin','outfit'].includes(key)||!Avatar.choices[key][+n])return true
   d[key]=+n;break
  }
  case 'shuffle':{
   const random=n=>Math.floor(Math.random()*n)
-  for(const [k,options] of Object.entries(Avatar.choices))d[k]=random(options.length)
+  const base=lookbook[random(lookbook.length)]
+  d.style=base.style;d.body=base.body
+  for(const key of ['skin','hair','hat','outfit'])d[key]=random(Avatar.choices[key].length)
   const cuts=tailoring.map((_,i)=>i).filter(ownsCut)
   d.cut=cuts[random(cuts.length)]
   break
@@ -1754,7 +1851,7 @@ function boutiqueAction(act,id,plan=null){
   if(ownsCut(d.cut))return true
   if(price>state.coins){flash('Earn '+(price-state.coins)+' more coins to buy this outfit.');return true}
   page('tailor',icon('Shirt',23)+'Buy & wear?', '<div class="stack center"><div class="doll"><canvas width="512" height="512" id="doll"></canvas></div><h2>'+name+'</h2>'+
-    '<p>Keep all six colors for both characters. You’ll have '+(state.coins-price)+' coins left.</p></div>',
+    '<p>Keep all six colors for all three characters. You’ll have '+(state.coins-price)+' coins left.</p></div>',
     btn('fittingBack','Keep trying','action light')+btn('payTailor','Buy '+cost(price),'action gold'),'fittingBack')
   previewAvatar($('#doll'),d);return true
  }
@@ -4225,7 +4322,7 @@ const playfield=(()=>{
    const side=p===partner?p.side:partner?-partner.side:-1
    p.next=(p.next||0)-dt
    if(p.next<=0){
-    p.next=.19
+    p.next=hero.moving?.066:.19
     let aim=togetherSpot(side,p)
     if(p===buddy&&partner&&Math.hypot(aim.x-partner.x,aim.y-partner.y)<.89)aim={x:hero.x,y:hero.y}
     if(indoors){
@@ -4237,9 +4334,13 @@ const playfield=(()=>{
    p.moving=false
    if(!target)continue
    const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)
-   const step=Math.min(d,dt*6.7)
+   // Ease into position beside the player instead of sprinting and
+   // stopping every time the follower receives a new waypoint.
+   const final=p.trail.length===1
+   const step=Math.min(d,dt*4.8,final?Math.max(dt*.72,d*(1-Math.exp(-dt*8))):d)
    if(d>.001){
-    p.x+=dx*step/d;p.y+=dy*step/d;p.moving=d>.08
+    p.x+=dx*step/d;p.y+=dy*step/d
+    p.stride=((p.stride||0)+step)%1.6;p.moving=d>.03
    }
    if(d<=step+.001)p.trail.shift()
   }
@@ -4269,6 +4370,9 @@ const playfield=(()=>{
     el.append(bubble)
    }
    const css='left:'+left.toFixed(2)+'px;top:'+top.toFixed(2)+'px;width:'+width+'px;height:'+height+'px'
+   // Keep the player's path visible, including on narrow screens.
+   const overlaps=Math.abs(p.x-hero.x)*u<.82*u+20&&top>Y(hero.y)-2.8*u&&top<Y(hero.y)+30
+   el.classList.toggle('nearPlayer',overlaps)
    const line=el.querySelector('.asideLine')
    if(line){
     const a=line.offsetWidth/2+7
@@ -4618,15 +4722,27 @@ const playfield=(()=>{
   }
   return result
  }
+ // Each full cycle covers 1.6 world units. Use actual displacement so
+ // sliding along a wall and slow joystick input keep feet in step.
+ function recordStep(ox,oy){
+  const dx=hero.x-ox,dy=hero.y-oy,d=Math.hypot(dx,dy)
+  if(d<=.0001)return
+  hero.moving=true
+  hero.stride=(hero.stride+d)%1.6
+  const heading=Math.atan2(dx,dy)*4/Math.PI
+  const delta=Math.abs(heading-hero.angle)
+  // Leave a small dead band at the seams between the eight directions.
+  if(Math.min(delta,8-delta)>.58)hero.angle=Math.round(heading)
+ }
  function move(dt){
   let dx=+keys.has('right')-keys.has('left'),dy=+keys.has('down')-keys.has('up')
   if(!walk&&arrival){
    const arrived=arrival;arrival='';hero.angle=0;hero.moving=false;landmark(arrived);return
   }
   const manual=!walk
-  let step=dt*(walk?5.55:4.63)
+  let step=dt*(walk?3.6:3.05)
   if(steering.power){
-   dx=steering.x;dy=steering.y/K;step*=steering.power*(1.15+.29*Math.abs(steering.y))
+   dx=steering.x;dy=steering.y/K;step*=steering.power*(1.02+.15*Math.abs(steering.y))
   }
   if(walk){
    const goal=walk[0]
@@ -4637,14 +4753,12 @@ const playfield=(()=>{
   const len=Math.hypot(dx,dy)
   hero.moving=false
   if(!len)return
-  hero.angle=Math.round(Math.atan2(dx,dy)*4/Math.PI)
   const ox=hero.x,oy=hero.y
   let x=ox+step*dx/len,y=oy+step*dy/len
   if(indoors){
    const point=manual?indoors.routes.step(hero,x-ox,y-oy):{x,y}
    hero.x=point.x;hero.y=point.y
-   const progress=Math.hypot(hero.x-ox,hero.y-oy)
-   hero.stride+=progress;hero.moving=progress>.0001
+   recordStep(ox,oy)
    if(Math.abs(hero.x)<1.18&&hero.y>5.18&&dy>0)leave()
    return
   }
@@ -4656,6 +4770,13 @@ const playfield=(()=>{
   if(manual&&!lane&&dx>0&&ox>6.33&&ox<6.66&&Math.abs(oy-2)<1.3&&Math.abs(dy)<.45){
    y=oy+clamp(2-oy,-step,step)
   }
+  // The two path assists above can steer diagonally. Preserve walking
+  // speed through the corner, even with the stick held straight ahead.
+  const travel=Math.hypot(x-ox,y-oy)
+  if(travel>step){
+   x=ox+(x-ox)*step/travel
+   y=oy+(y-oy)*step/travel
+  }
   if(!lane&&x>11.48&&ox>10.7&&dx>0)return changeArea(true,-8.37,2)
   if(lane&&x< -9.19&&ox< -8.6&&dx<0)return changeArea(false,10.81,2)
   if(legal(x,y)){hero.x=x;hero.y=y}
@@ -4666,8 +4787,7 @@ const playfield=(()=>{
    const door=(lane?['west','house','east']:['boutique']).find(id=>Math.abs(stops[id][1]-hero.x)<.83)
    if(door){stop();landmark(door);return}
   }
-  const progress=Math.hypot(hero.x-ox,hero.y-oy)
-  hero.stride+=progress;hero.moving=progress>.0001
+  recordStep(ox,oy)
  }
  function ground(e){
   const x=(e.clientX-l)/u,y=(e.clientY-t)/(u*K)
@@ -4796,7 +4916,8 @@ const playfield=(()=>{
  }
  function sprite(p,time){
   const main=p===hero,k=u*p.k
-  let x=X(p.x),y=Y(p.y)-(!lane&&p.x>6.74?.24*u:0)
+  const bridge=indoors||lane?0:clamp((p.x-6.45)/.93,0,1)
+  let x=X(p.x),y=Y(p.y)-.24*u*bridge*bridge*(3-2*bridge)
   const embrace=speaker&&hug>.001&&(main||p===speaker)
   if(embrace){
    const direction=(speaker.x<hero.x?-1:1)*(main?-1:1)
@@ -4807,14 +4928,25 @@ const playfield=(()=>{
   const blinking=embrace&&hug>.8||!reduced&&(gesture?.rest||(time+(p.i||0)*1.72)%4.53<.128)
   const facing=main&&speaker?Math.sign(speaker.x-hero.x):p.angle
   const col=main?Math.abs(facing):p.i>=5?p.i-5:5+p.i%2
-  const row=main?(p.moving?1+Math.floor(p.stride*3.2)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
-  const bob=reduced?0:(p===buddy||p===partner||visits.isCaller(p))&&p.moving?Math.abs(Math.sin(time*12))*.12:main&&p.moving?Math.abs(Math.sin(p.stride*5))*.051:Math.sin(time*2.82+(p.i||0)*3.6)*.014
+  const row=main?(p.moving?1+Math.round(p.stride*4/1.6)%4:blinking?5:0):(p.i>=5?0:Math.floor(p.i/2)*2)+Number(blinking)
+  const bob=reduced?0:(p===buddy||p===partner)&&p.moving?Math.sin(p.stride*Math.PI/0.8)**2*.04:visits.isCaller(p)&&p.moving?Math.abs(Math.sin(time*12))*.055:main?0:Math.sin(time*2.82+(p.i||0)*3.6)*.014
   shadow(x+k*.066,y-k*.032,k*(main?.54-.55*Math.max(0,gesture?.lift||0):.56))
   c.save();c.translate(x,y);if(main&&facing<0)c.scale(-1,1)
   if(gesture){c.translate(0,-gesture.lift*k);c.rotate(gesture.tilt)}
   if(embrace)c.rotate((main?.064:speaker.x<hero.x?.09:-.09)*hug)
-  const cell=main&&avatarSheet?192:224
-  c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
+  if(main&&p.moving&&avatarSheet?.walk){
+   // The shoe contact and arm swing are modeled at the same camera angle
+   // as the ground. Only the head rises slightly as a foot passes the other.
+   const phase=p.stride*12/1.6,step=Math.round(phase)%12
+   const rise=reduced?0:1.5*Math.sin(phase*Math.PI/6)**2
+   c.translate(-1.2*k,-2.02*k)
+   c.scale(k/80,k/80)
+   c.drawImage(avatarSheet.walk,col*112,step*112,112,112,40,72,112,112)
+   c.drawImage(avatarSheet.walkHead,col*192,0,192,192,0,-rise,192,192)
+  }else{
+   const cell=main&&avatarSheet?192:224
+   c.drawImage(main?(avatarSheet||assets.figures):p.i>=5?assets.neighbors:assets.figures,col*cell,row*cell,cell,cell,-1.2*k,(-2.02-bob)*k,2.4*k,2.4*k)
+  }
   c.restore()
   if(main&&!placing&&!speaker){
    const a=clamp(u*.146,7,13)
@@ -4871,23 +5003,10 @@ const playfield=(()=>{
    if(p.life<0)particles.splice(i,1)
   }
  }
- // Ease back to the character's signature pose after a walk.
- let turnTime=0
- function faceForward(dt){
-  if(hero.moving||walk||!hero.angle||modal.open||editing||placing||state.look.style<8){
-   turnTime=0
-   return
-  }
-  turnTime+=dt
-  if(turnTime<1.6)return
-  hero.angle=reduced?0:hero.angle-Math.sign(hero.angle)
-  turnTime-=.095
- }
  function frame(ms){
   const elapsed=Math.max(0,(ms-prior)/1000),dt=Math.min(.066,elapsed),time=ms/1000;prior=ms
   if(!modal.open)move(dt)
   else if(hero.moving||walk||keys.size||steering.power)stop()
-  faceForward(dt)
   if(!placing)visits.tick(Math.min(.2,elapsed))
   follow(dt)
   camera(dt)
@@ -4916,7 +5035,11 @@ const playfield=(()=>{
    if(speaker&&p!==speaker&&p!==hero&&!p.object&&[speaker,hero].some(q=>Math.hypot(q.x-p.x,(q.y-p.y)*K)<1.66))continue
    if(indoors&&p.object)paintFurniture(p)
    else if(p.object)decor(p.object,p.x,p.y)
-   else sprite(p,time)
+   else if(!speaker&&p!==hero&&p.y>hero.y&&p.y-hero.y<4.6&&Math.abs(p.x-hero.x)<1.5){
+    // Fade a resident just enough to see our feet pass behind them.
+    const cover=clamp((1.5-Math.abs(p.x-hero.x))/.87,0,1)*clamp((4.6-p.y+hero.y)/2,0,1)
+    c.save();c.globalAlpha=1-.65*cover;sprite(p,time);c.restore()
+   }else sprite(p,time)
   }
   if(indoors){
    const front=Y(7.4)

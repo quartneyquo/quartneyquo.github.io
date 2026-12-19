@@ -59,18 +59,18 @@
   align-items: end;
   width: 100%;
   justify-content: center;
-  margin-top: clamp(32px, 13vh, 165px);
+  overflow-x: clip;
 }
 .coveFriends i {
   position: relative;
-  flex: 0 0 40%;
+  flex: 0 0 53%;
   aspect-ratio: 1;
-  margin: 0 -7%;
+  margin: 0 -10%;
 }
 .coveFriends i::before {
   content: "";
   position: absolute;
-  inset: 83% 24% 6%;
+  inset: 85% 29% 6%;
   background: #65422957;
   border-radius: 50%;
   filter: blur(4px);
@@ -79,10 +79,11 @@
   position: absolute;
   content: "";
   inset: 0;
-  background: url(assets/figures.webp) 83.33333% 0 / 700% 600%;
+  background: url(assets/welcome.webp) 0 0 / 300% 100% no-repeat;
+  filter: drop-shadow(0 3px 2px #63331a38);
 }
-.coveFriends i:nth-child(2) {flex-basis: 49%; z-index: 1; top: 1.6vw}
-.coveFriends i:nth-child(2)::after {background: url(assets/avatar_portrait.webp?v=3) 0 0 / 300% 100%}
+.coveFriends i:nth-child(2) {z-index: 1; top: min(1.2vw,18px)}
+.coveFriends i:nth-child(2)::after {background-position: 50% 0}
 .coveFriends i:last-child::after {background-position: 100% 0}
 #accountForm {
   flex-shrink: 0;
@@ -154,10 +155,7 @@
   .coveScene {width: min(100%, 540px); gap: 9px}
   .coveScene h1 {font-size: min(14.6vw, 80px)}
   .coveScene p {font-size: clamp(12px,3.4vw,18px)}
-  .coveFriends {margin: 0 0 max(-54px,-10vw); width: min(100%,51vh)}
-  .coveFriends i::before {display: none}
-  .coveFriends i:last-child {transform: translateY(-13%)}
-  .coveFriends i:nth-child(2) {top: 0}
+  .coveFriends {margin: 0 0 -1.5%; width: min(100%,45vh)}
   #accountForm {width: min(100%,440px); padding: 22px clamp(16px, 6vw, 38px) 16px; border-radius: 32px; z-index: 2}
   #accountTitle {font-size: 30px; margin-bottom: 16px}
   .coveField {margin-bottom: 11px}
@@ -165,10 +163,10 @@
   #accountSwitch {padding: 18px 0 13px}
   .coveNote {padding-top: 10px}
 }
-@media (max-width: 740px) and (max-height: 715px) {
+@media (max-width: 740px) and (max-height: 800px) {
   .coveScene p {display: none}
   .coveScene h1 {font-size: min(13vw, 53px)}
-  .coveFriends {width: min(100%, 285px); margin: -20px 0 max(-54px,-10vw)}
+  .coveFriends {width: min(100%, 285px); margin-top: -10px}
   #accountForm {padding-top: 14px; padding-bottom: 11px}
   #accountTitle {font-size: 26px; margin-bottom: 9px}
   .coveField {margin-bottom: 6px}
@@ -181,8 +179,7 @@
 @media (min-width: 871px), (min-width: 741px) and (orientation: landscape) {
   #account::before {background-size: auto, max(132vw,144vh) auto; background-position: center, 84% 34%}
   .coveScene {padding-bottom: min(12vh, 144px)}
-  .coveFriends {width: 88%; margin-top: clamp(40px,12vh,150px)}
-  .coveFriends i {margin: 0 -9.6%}
+  .coveFriends {width: 100%; margin-top: clamp(12px,4vh,64px)}
 }
 @media (orientation: landscape) and (min-width: 550px) and (max-height: 580px) {
   .coveWelcome {flex-direction: row; padding: 12px 3vw; gap: 2vw}
@@ -190,8 +187,6 @@
   .coveScene h1 {font-size: 6.6vw}
   .coveScene p {display: none}
   .coveFriends {width: 100%; margin: 5vh 0 0}
-  .coveFriends i::before {display: block}
-  .coveFriends i:last-child {transform: none}
   #accountForm {width: min(50vw,380px); padding: 13px 17px; border-radius: 26px}
   #accountTitle {font-size: 24px; margin-bottom: 8px}
   .coveField {margin-bottom: 6px}
