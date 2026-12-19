@@ -218,7 +218,20 @@ test('the third guest can join while the host reconnects to the signaling servic
   advance(5000);
   assert.match(second.status.textContent, /trying again/i);
   assert.match(host.panel.innerHTML, /2\/3/);
-  advance(45000);
+  advance(90000);
+  for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
+});
+
+test('a third player can join after the host is unreachable for 75 seconds', t => {
+  const { host, join, advance, network } = room(t, 3);
+  const first = join();
+  advance();
+  network.unavailableUntil = Date.now() + 75000;
+  const second = join();
+  advance(74000);
+  assert.match(host.panel.innerHTML, /2\/3/);
+  assert.equal(second.roomMsg.textContent, '');
+  advance(8000);
   for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
 });
 
@@ -234,12 +247,14 @@ test('a guest retries if the channel opens but closes before the roster arrives'
   for (const ui of [host, first, second]) assert.match(ui.panel.innerHTML, /3\/3/);
 });
 
-test('an unreachable host times out, preserves the code and stops retrying', t => {
+test('an unreachable host times out after 90 seconds, preserves the code and stops retrying', t => {
   const { join, advance, network } = room(t, 3);
   network.unavailableUntil = Infinity;
   const guest = join();
   const code = guest.code.value;
-  advance(41000);
+  advance(89999);
+  assert.equal(guest.roomMsg.textContent, '');
+  advance(1);
   assert.match(guest.roomMsg.textContent, /Room not found/);
   assert.equal(guest.code.value, code);
   const attempts = network.attempts.length;
@@ -254,7 +269,7 @@ test('canceling a join stops retries even if the room comes back', t => {
   advance(4000);
   guest.cancelConnect.onclick();
   const attempts = network.attempts.length;
-  advance(45000);
+  advance(90000);
   assert.equal(network.attempts.length, attempts);
   assert.match(host.panel.innerHTML, /1\/3/);
   assert.equal(guest.roomMsg.textContent, '');

@@ -4637,7 +4637,7 @@ function f4(code, hosting, { listening, connected, receive, departed, failed, in
   // A host returning from the share sheet may need several seconds to
   // re-register. Bound the entire join by time, including the roster reply.
   let admitted = false, joinError = serviceError;
-  const deadline = setTimeout(() => fail(joinError), hosting ? 25000 : 40000);
+  const deadline = setTimeout(() => fail(joinError), hosting ? 25000 : 90000);
   const heartbeat = setInterval(() => {
     const now = Date.now();
     if (!hosting && !admitted) {
