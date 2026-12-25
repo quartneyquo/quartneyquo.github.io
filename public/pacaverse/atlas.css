@@ -1,0 +1,119 @@
+/* One fixed painting. Its directory sits underneath on phones and beside it on a wide screen. */
+.world-scene.immersive-world,.world-scene.immersive-world:has([data-light=night]){
+ background:#faf8ee url(assets/paper.svg);background-blend-mode:multiply;
+ color:#344f40;container-type:size;touch-action:pan-y pinch-zoom
+}
+.atlas-page{
+ display:grid;align-items:center;gap:clamp(18px,2.8vw,48px);margin:auto;height:100%;
+ grid-template-columns:minmax(0,1fr) clamp(278px,24vw,360px);
+ max-width:calc(150cqh + clamp(278px,24vw,360px) - 50px);
+ grid-template-rows:minmax(0,1fr);padding:clamp(14px,2vw,36px)
+}
+.map-illustration{min-width:0;container-type:inline-size}
+.world-scene #world-spread{
+ position:relative;inset:auto;isolation:isolate;touch-action:pan-y pinch-zoom;cursor:pointer;overflow:clip;width:100%;aspect-ratio:3/2;
+ border-radius:18px;box-shadow:0 2px 10px #46493720;user-select:none;-webkit-user-select:none
+}
+.world-scene #immersive-plane{width:100%;height:100%;will-change:auto;--snack-size:clamp(26px,6.8cqw,42px)}
+.world-scene #world-paca{min-width:32px}
+.map-place{
+ position:absolute;z-index:3;width:var(--hit-width);height:var(--hit-height);transform:translate(-50%,-94%);
+ display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:16px
+}
+.map-pin,.map-row i{
+ display:flex;align-items:center;justify-content:center;flex:none;border-radius:50px;
+ background:#385e49;color:#fffdf4;font:600 .9rem/1 var(--sans)
+}
+.map-pin{
+ border:2px solid #fff9e4;box-shadow:0 2px 5px #53361b63;
+ min-width:clamp(21px,5.4cqw,30px);height:clamp(21px,5.4cqw,30px);font-size:clamp(.71rem,2.85cqw,.89rem)
+}
+.map-pin i{font-style:normal}
+.map-pin b{display:none}
+@container (min-width:700px){
+ .world-scene .map-pin{padding:0 10px 0 8px;gap:7px}
+ .world-scene .map-pin b{display:block;white-space:nowrap;font:400 1rem/1 var(--serif)}
+}
+.map-place:is(:hover,.selected,:focus-visible) .map-pin{background:#944f32;box-shadow:0 0 0 3px #ffe9aaab}
+.map-tools,.map-directory header,.map-directory footer{
+ display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.map-tools{padding:10px 0 0;font-size:.91rem;color:#475a45}
+.map-tools .scene-nav{gap:7px}
+.map-tools .scene-nav button{
+ border:1px solid #d6d9c1;background:#fffdf4;min-width:44px;min-height:44px;border-radius:28px;padding:0 11px;
+ font-size:.91rem;display:inline-flex;align-items:center;justify-content:center
+}
+.map-tools #world-pet{font:1.5rem/1 var(--sans);color:#9b525a}
+.map-tools #world-light{color:#96551f}
+.world-scene:has([data-light=night]) #world-light{color:#555b8f;background:#edecff}
+.map-tools button:hover{background:#f2efda}
+.map-directory{display:flex;flex-direction:column;min-width:0;max-height:100%;padding-block:5px;min-height:0}
+.map-directory header h1{margin:5px 0 0;font:400 clamp(2rem,3.2vw,3.5rem)/1 var(--serif);letter-spacing:-.045em}
+.map-directory header a{
+ text-decoration:none;font:500 .88rem/1 var(--sans);background:#4a6a50;color:#fffdf4;
+ padding:0 14px;min-height:44px;display:flex;align-items:center;border-radius:28px;white-space:nowrap
+}
+.map-directory header a:hover{background:#324f3b}
+.map-directory p{margin:7px 0 19px;font-size:.95rem;color:#52614e}
+.map-rows{
+ min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;
+ scrollbar-color:#c6ceb6 transparent;border-block:1px solid #d7d9c7
+}
+.map-row{
+ display:flex;width:100%;text-align:left;align-items:center;gap:12px;min-height:66px;
+ padding:10px 4px;text-decoration:none;color:#324e3e;outline-offset:-3px
+}
+.map-row+.map-row{border-top:1px solid #d7d9c7}
+.map-row i{width:29px;height:29px}
+.map-row span{flex:1;min-width:0;font:400 1.25rem/1.14 var(--serif)}
+.map-row small{display:block;margin-top:3px;font:400 .83rem/1.26 var(--sans);color:#52614e}
+.map-row .pv-icon{width:18px;color:#5e775e}
+.map-row:is(:hover,:focus-visible,.selected){background:#e2ead685}
+.map-row:is(:hover,:focus-visible,.selected) i{background:#944f32}
+.map-directory footer{font-size:.82rem;padding-top:18px;font-weight:500;flex-wrap:wrap}
+@media(orientation:portrait),(max-width:519px){
+ .atlas-page{--edge-left:max(12px,env(safe-area-inset-left,0px));--edge-right:max(12px,env(safe-area-inset-right,0px))}
+ .atlas-page{display:block;max-width:none;padding:0 0 max(24px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden}
+ .world-scene #world-spread{border-radius:0;box-shadow:none}
+ .map-tools{padding:10px var(--edge-right) 10px var(--edge-left);border-bottom:1px solid #dcdcc8}
+ .map-tools>span{font-size:.83rem;line-height:1.22;max-width:12em}
+ .map-directory{max-height:none;padding:20px max(18px,var(--edge-right)) 0 max(18px,var(--edge-left))}
+ .map-directory p{margin:4px 0 12px;font-size:.9rem}
+ .map-rows{overflow:visible}
+ .map-row{padding:11px 2px}
+}
+@media(orientation:portrait) and (min-width:700px){
+ .map-directory,.map-tools{padding-inline:4vw}
+ .map-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+ .map-row:nth-child(2){border-top:none}
+}
+@media(max-width:374px){
+ .map-tools .scene-nav{gap:3px}
+ .map-tools .scene-nav button{padding:0 7px}
+ .map-tools>span{font-size:.76rem}
+ .map-directory{padding-inline:13px}
+ .map-directory header a{padding-inline:11px;font-size:.81rem}
+}
+@media(min-width:520px) and (max-height:650px) and (orientation:landscape){
+ .atlas-page{padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));gap:16px;grid-template-columns:minmax(0,1fr) min(39vw,270px);max-width:calc(150cqh + min(39vw,270px) - 60px)}
+ .map-tools{padding-top:5px}
+ .map-tools>span{font-size:.78rem;line-height:1.2}
+ .map-directory header h1{font-size:1.7rem}
+ .map-directory p,.map-directory footer{display:none}
+ .map-rows{margin-top:6px}
+ .map-row{min-height:54px;padding:6px 2px;gap:8px}
+ .map-row span{font-size:1.06rem}
+ .map-row small{font-size:.78rem}
+ .map-directory header a{padding-inline:9px;font-size:.8rem}
+}
+
+@media(min-width:520px) and (max-width:650px) and (orientation:landscape){
+ .map-tools{justify-content:center}
+ .map-tools>span{display:none}
+ .map-directory header h1{font-size:1.4rem}
+ .map-directory header a{font-size:.76rem;padding-inline:7px}
+ .map-row{gap:6px}
+ .map-row i{width:23px;height:23px;font-size:.78rem}
+ .map-row .pv-icon{display:none}
+}

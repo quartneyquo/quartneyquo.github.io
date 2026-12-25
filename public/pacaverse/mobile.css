@@ -1,0 +1,192 @@
+/* Compact navigation is shared by the illustrated scenes and the reading pages. */
+#pv-menu,.menu-shade,#mast nav .pocket-link{display:none}
+@media(max-width:900px),(max-height:540px){
+ :root{
+  --edge-left:max(12px,env(safe-area-inset-left,0px));
+  --edge-right:max(12px,env(safe-area-inset-right,0px));
+  --foot:env(safe-area-inset-bottom,0px);
+  --dock:calc(130px + var(--foot));
+ }
+ body{overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+ #mast,body.in-game #mast,body:has(.immersive-world) #mast{
+  display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;position:sticky;top:0;
+  gap:7px;padding:calc(5px + env(safe-area-inset-top,0px)) var(--edge-right) 5px var(--edge-left);z-index:20;
+ }
+ #mast .brand{min-width:0;font-size:1.68rem;padding:3px 0 0;white-space:nowrap}
+ #mast .brand img{width:32px;height:32px;margin:0 5px 0 0}
+ #mast .brand span{font-size:1rem;margin:-.6rem 0 0 3px}
+ #mast #passport{min-height:44px;padding:7px 11px;gap:5px;font-size:.82rem;white-space:nowrap}
+ #mast #passport .pv-icon{width:17px;height:17px}#mast #tally{font-size:.78rem}
+ #pv-menu{display:grid;place-items:center;width:44px;height:44px;border:1px solid #b7bbaa82;border-radius:14px;color:inherit}
+ #pv-menu[aria-expanded=true]{background:#e3e9da}
+ #pv-menu[aria-expanded=true] svg{display:none}
+ #pv-menu[aria-expanded=true]:before{content:'×';font-size:1.65rem;line-height:1;color:#354934}
+ #mast #pv-destinations{
+  display:none;grid-area:auto;position:absolute;top:calc(100% + 6px);right:var(--edge-right);left:auto;
+  width:min(350px,calc(100vw - var(--edge-left) - var(--edge-right)));max-height:calc(100dvh - 74px - env(safe-area-inset-top) - var(--foot));
+  overflow:auto;overscroll-behavior:contain;background:#faf8ef;border:1px solid #d4d8cb;border-radius:19px;
+  padding:8px;box-shadow:0 10px 28px #344c3b35;grid-template-columns:minmax(0,1fr);gap:1px
+ }
+ #mast.menu-open #pv-destinations{display:grid}
+ #mast.menu-open+.menu-shade{display:block;position:fixed;inset:0;background:#21362f42;z-index:19;touch-action:none}
+ #mast #pv-destinations a{display:flex;align-items:center;min-height:46px;padding:9px 14px;border-radius:11px;font:500 1rem var(--sans);color:#3e5243}
+ #mast #pv-destinations a[aria-current]{background:#e7ecdf;color:#38523c;font-weight:600}
+ #mast #pv-destinations a[aria-current]:after{content:'✓';position:static;margin-left:auto;transform:none;border:0;height:auto}
+ #mast #pv-destinations .back-work{border-top:1px solid #d4d8cb;border-radius:0;margin-top:5px;padding-top:14px}
+ #mast #pv-destinations a[href^="../"]{font-size:.91rem;color:#65533d}
+ body:has(.immersive-world) #mast{background:#f9f8f0}
+
+ /* Leave room for Opaca's feet below the map and keep scene tools within reach. */
+ .pacaworld.immersive-world{background:#eeeade url(assets/paper.svg)}
+ .pacaworld #world-spread{bottom:var(--dock);isolation:isolate;overflow:clip}
+ .immersive-world .immersive-top{padding:12px var(--edge-right) 0 var(--edge-left);display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;background:none}
+ .immersive-world .immersive-title{padding:10px 14px 11px;max-width:59vw}
+ .immersive-world .immersive-title h1{font-size:clamp(1.4rem,6vw,2rem);line-height:1.08}
+ .immersive-world .immersive-title p{font-size:.62rem;letter-spacing:.055em;margin:0 0 3px}
+ .immersive-world .immersive-title span,.immersive-world .immersive-links,.immersive-world .scene-tools,
+ .immersive-actions #world-begin,.woods-route .immersive-actions a[href="#world"]{display:none}
+ .immersive-world .immersive-actions{display:flex;gap:6px;margin:0;flex:none;flex-wrap:nowrap;align-items:center}
+ .immersive-world .immersive-actions :is(a,button){
+  min-width:44px;height:44px;display:inline-flex;justify-content:center;align-items:center;gap:6px;
+  padding:0 12px;color:#374b3a;background:#fffdf2f7;border:1px solid #fff8ec;
+  border-radius:23px;font-size:.9rem;box-shadow:0 2px 9px #4c412c29;font-weight:600
+ }
+ .immersive-world .immersive-actions :is(#woods-light,#world-light),.village-scene .immersive-actions #scene-atlas{width:44px;padding:0}
+ .immersive-world .immersive-actions :is(#woods-light,#world-light) svg{width:22px;height:22px;color:#98602d}
+ .immersive-world:has([data-light=night]) .immersive-actions :is(#world-light,#woods-light) svg{color:#50558b;fill:#d5d6f5}
+ .village-scene .immersive-actions a{padding:0 11px 0 6px;gap:0}
+ .pacaworld .immersive-title p{display:none}
+ .pacaworld .world-place.selected .world-sign,.pacaworld .world-sign:not(.fits){visibility:hidden}
+ .pacaworld .world-sign{border-radius:7px;background:#fffcf1ed;box-shadow:0 2px 5px #39493920}
+ .pacaworld .world-place .world-sign span{font-size:var(--map-sign,18px)}
+ .immersive-world .immersive-bottom{
+  position:absolute;left:var(--edge-left);right:var(--edge-right);bottom:calc(10px + var(--foot));margin:auto;transform:none;
+  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,.95fr) 46px;grid-template-rows:46px 46px;
+  width:auto;max-width:520px;padding:8px;gap:6px;
+  background:#fffcf3f7;border:1px solid #fffef8;border-radius:22px;color:#374b3a;
+  box-shadow:0 3px 16px #37443233,inset 0 0 0 1px #99865c35
+ }
+ .immersive-world.woods-route .woods-controls{bottom:calc(16px + var(--foot))}
+ .woods-route .woods-progress{bottom:calc(6px + var(--foot));width:28vw;max-width:210px}
+ .immersive-world .immersive-bottom .scene-nav{display:contents}
+ .immersive-world .immersive-bottom .scene-status{
+  grid-column:2 / 4;grid-row:1;min-width:0;width:auto;max-width:none;align-self:center;text-align:center;
+  padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none
+ }
+ .immersive-world .immersive-bottom .scene-status b{
+  display:block;font:400 clamp(1.14rem,5.3vw,1.35rem)/1.08 var(--serif);max-width:none;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.025em
+ }
+ .immersive-world .immersive-bottom .scene-status span{
+  display:block;font:400 .8rem/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-top:2px;color:#566958
+ }
+ .immersive-world .immersive-bottom .scene-nav button{
+  min-width:0;min-height:44px;width:100%;height:100%;display:inline-flex;justify-content:center;
+  align-items:center;gap:5px;font:600 .94rem/1 var(--sans);border-radius:14px;padding:0 5px
+ }
+ .immersive-world .immersive-bottom .scene-nav button[hidden]{display:none}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-back,#world-prev,#woods-next,#world-next){
+  grid-row:1;background:#f4f1e7;color:#395240;border:1px solid #e1dfd0;width:46px;min-width:44px;border-radius:50%
+ }
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-back,#world-prev){grid-column:1}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-next,#world-next){grid-column:4}
+ .immersive-world .scene-nav :is(#woods-back,#world-prev,#woods-next,#world-next) svg{width:24px;height:24px}
+ .immersive-world .immersive-bottom .scene-nav .snack-basket{grid-column:1;grid-row:2;min-width:48px}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-enter,#world-enter){
+  grid-row:2;grid-column:2;color:#fffef8;background:#4c6b53;border-color:#41644d
+ }
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-stroll,#world-feed){
+  grid-row:2;grid-column:3;min-width:0;background:#e6eddf;color:#38563f;border-color:#c6d4bf
+ }
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-pet,#world-pet){
+  grid-row:2;grid-column:4;color:#944759;background:#fbf0eb;border-color:#ecd6cd;font:500 1.4rem/1 var(--sans)
+ }
+ .woods-route:has(#woods-stroll[hidden]) .immersive-bottom #woods-enter{grid-column:2/4}
+ .immersive-world :is(.scene-nav,.immersive-actions) button:active{filter:brightness(.92);transform:scale(.97)}
+ #notice{bottom:calc(154px + var(--foot));max-width:calc(100vw - 24px);padding:9px 14px;font-size:.9rem}
+
+ /* Full-bleed sheet with an independently scrolling body and a stable close button. */
+ body:has(#panel[open]){overflow:hidden}
+ #panel{inset:auto 0 0;margin:0 auto;width:100%;max-width:min(100%,660px);max-height:calc(100dvh - max(12px,env(safe-area-inset-top)));border-radius:23px 23px 0 0;border-bottom:0;padding-bottom:var(--foot);overflow:hidden}
+ #panel .cap{padding:14px 16px 12px;gap:8px}
+ #panel .cap>div{min-width:0}
+ #panel #kicker{font-size:.71rem;letter-spacing:.11em}
+ #panel h2{font-size:clamp(1.6rem,7.5vw,2rem);overflow-wrap:anywhere;margin-top:3px}
+ #panel .cap button{width:44px;height:44px}
+ #inner{padding:16px;min-height:0;overflow-x:hidden;touch-action:pan-y pinch-zoom}
+ #base:not(:empty){display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,auto);padding:10px 16px;gap:8px;line-height:1.25}
+ #base .pv-btn{white-space:normal;text-align:center;font-size:.9rem;padding:9px 12px}
+ #inner:has(.pv-project-story){display:flex;flex-direction:column}
+ #inner:has(.pv-project-story)>*{flex-shrink:0;min-width:0}
+ .pv-project-story{order:2;gap:12px;margin:20px 0 0;padding:12px}
+ .pv-project-story .pv-project-thumb{width:60px;height:60px}
+ .pv-stamps{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pv-stamp{font-size:.8rem;min-width:0;overflow-wrap:anywhere}
+ .pv-places{grid-template-columns:minmax(0,1fr)}
+ .pv-places button{min-height:56px}
+ .pv-inline button,.pv-text{min-height:44px}
+ .mu-page,.jr-page{width:min(100% - 32px,650px)}
+ .mu-controls .mu-play,.mu-expand{min-height:44px}
+ #trail-controls button{min-width:44px;min-height:44px}
+ #trail-controls{z-index:9}
+ .trail-guide a,.trail-guide button{min-height:44px;display:inline-flex;align-items:center}
+ .trail-caption h3{overflow-wrap:anywhere}
+}
+.pocket-map{position:relative;overflow:hidden;border-radius:15px;border:1px solid #e0d9c6;isolation:isolate}
+.pocket-map img{width:100%;height:auto;display:block}
+.pocket-map button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px}
+.pocket-map button span,.pocket-list i{display:grid;place-items:center;border-radius:50%;background:#3f664d;color:#fffdf5;width:28px;height:28px;font:600 .84rem var(--sans)}
+.pocket-map button span{border:2px solid #fff9e8;box-shadow:0 2px 6px #28382ead}
+.pocket-list{margin:10px 0;display:grid;grid-template-columns:1fr}
+.pocket-list button{display:flex;text-align:left;align-items:center;gap:11px;min-height:58px;padding:9px 3px;border-bottom:1px solid #dfd7be}
+.pocket-list i{background:#e3ead9;color:#35543e;flex:none}
+.pocket-list button span{flex:1;font:400 1.18rem/1.12 var(--serif)}
+.pocket-list button small{display:block;font:400 .81rem/1.25 var(--sans);color:#5b6358;margin-top:3px}
+.pocket-follow{min-height:44px;display:flex;align-items:center;gap:6px;color:#456651;font-weight:600}
+@media(max-width:365px){
+ #mast .brand{font-size:1.48rem}#mast .brand img{width:26px;margin-right:3px}#mast #passport{padding-inline:7px}
+ #mast #passport .pv-icon{display:none}
+ .immersive-world .immersive-title{padding:10px 12px;max-width:49vw}
+ .immersive-world .immersive-title p{font-size:.55rem}
+ .village-scene .immersive-title p{display:none}
+ .village-scene .immersive-actions{gap:4px}
+ .village-scene .immersive-actions a{font-size:.81rem;padding:0 7px 0 3px}
+ .immersive-world .immersive-bottom .scene-nav button{font-size:.84rem}
+ .immersive-world .immersive-bottom .scene-status span{font-size:.75rem}
+ #inner{padding:12px}
+ .pv-stamp i{width:57px;height:57px}
+ #base:not(:empty){padding:8px 12px}
+ .trail-progress{min-width:0;flex:1}
+ #trail-controls{width:calc(100% - 20px);padding:5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ :root{--dock:calc(70px + var(--foot))}
+ #mast,body.in-game #mast,body:has(.immersive-world) #mast{padding-block:0}
+ .immersive-world .immersive-top{padding-top:6px}
+ .immersive-world .immersive-title{padding:8px 12px}
+ .immersive-world .immersive-title p,.immersive-world .immersive-bottom .scene-status span{display:none}
+ .immersive-world .immersive-title h1{font-size:1.16rem}
+ .immersive-world .immersive-bottom{
+  grid-template-columns:44px minmax(72px,1fr) 44px auto minmax(70px,.5fr) minmax(53px,.45fr) 44px;
+  grid-template-rows:44px;max-width:700px;bottom:calc(6px + var(--foot));padding:5px;gap:4px
+ }
+ .immersive-world.woods-route .woods-controls{bottom:calc(8px + var(--foot))}
+ .immersive-world .immersive-bottom .scene-status{grid-column:2}
+ .immersive-world .immersive-bottom .scene-status b{font-size:1rem;white-space:normal;line-height:1}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-next,#world-next){grid-column:3;width:44px}
+ .immersive-world .immersive-bottom .scene-nav .snack-basket{grid-column:4;grid-row:1}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-enter,#world-enter){grid-column:5;grid-row:1;font-size:.8rem}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-stroll,#world-feed){grid-column:6;grid-row:1;font-size:.84rem}
+ .immersive-world .immersive-bottom .scene-nav :is(#woods-pet,#world-pet){grid-column:7;grid-row:1}
+ .woods-route:has(#woods-stroll[hidden]) .immersive-bottom #woods-enter{grid-column:5/7}
+ .woods-route .woods-progress{bottom:calc(2px + var(--foot))}
+ #panel{max-width:calc(100% - var(--edge-left) - var(--edge-right));max-height:98dvh}
+ #panel .cap{padding:4px 14px}#panel h2{font-size:1.35rem;margin:0}#panel #kicker{display:none}
+ #base:not(:empty){padding:5px 14px}#inner{padding-block:10px}
+ #notice{bottom:calc(85px + var(--foot))}
+}
+@media(min-width:901px) and (max-width:1060px) and (min-height:541px){
+ .pacaworld .immersive-bottom{gap:8px;padding-inline:10px}
+ .pacaworld .scene-nav button,.pacaworld .scene-tools button{padding-inline:7px}
+}

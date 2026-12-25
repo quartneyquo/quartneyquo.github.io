@@ -137,6 +137,7 @@ export default function Portfolio() {
         <button id="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
         <nav id="nav" aria-label="Main">
           <a href="#work">Work</a>
+          <a href="/pacaverse/">Pacaverse</a>
           <a href="#about">About</a>
           <a href="#bakes">Bakes by Paca</a>
           <a href="/Courtney_Ko_Resume.pdf" target="_blank" className="out">Résumé</a>
@@ -222,7 +223,7 @@ export default function Portfolio() {
               <path fill="none" stroke="#bd5337" strokeWidth="2" strokeDasharray="6 6" d="M0 62Q146 70 280 61T596 61T883 61T1200 61"/>
             </svg>
             <a href="#ai-valley">AI Valley</a><a href="#nvidia">NVIDIA</a><a href="#pearle">Pearle</a><a href="#bakes" aria-label="Bakes by Paca">Bakes</a>
-            <a href="/paca-village/" data-section="#village" aria-label="Paca Village">Village</a>
+            <a href="/pacaverse/#village-world" data-section="#village" aria-label="Paca Village">Village</a>
             <a href="#about">About</a><a href="#contact">Contact</a>
             <button id="hiker" aria-label="Panchita. Drag along the trail, use arrow keys, or press to open the map." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="Drag me or tap for the map"></button>
           </div>
@@ -337,7 +338,7 @@ export default function Portfolio() {
         </section>
         <section id="village">
           <div className="eyebrow">05 &nbsp; / &nbsp; Side projects</div>
-          <h2><a href="/paca-village/">Paca Village</a></h2>
+          <h2><a href="/pacaverse/#village-world">Paca Village</a></h2>
           <p>Find a recipe, play a game, or take a trip with Panchita.</p>
           <div className="houses">
             <a href="https://cook.courtneyko.com/"><img loading="lazy" src="/portfolio/photos/pacachef-house.webp" alt="" /><span className="out">PacaChef</span></a>
@@ -347,7 +348,7 @@ export default function Portfolio() {
           <div id="visit">Pick a building to take Panchita inside.</div>
           <div className="garden-entry">
             <Opaca place="Paca Village" />
-            <a className="outline out" href="/paca-village/">Visit the whole village</a>
+            <a className="outline out" href="/pacaverse/#village-world">Walk through the village</a>
           </div>
         </section>
         <article className="reverse" id="about">

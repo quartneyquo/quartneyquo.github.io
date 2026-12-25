@@ -207,7 +207,7 @@ function syncTrack(){
     ? Math.floor(locate(labelOffset,points))
     : Math.round(progress);
   // Keep a separate page selectable even when its chapter is already visible.
-  const selected=bounds[0].top>height+labelOffset || !links[stop].hash ? 0 : stop+1;
+  const selected=bounds[0].top>height+labelOffset || !isChapter(links[stop]) ? 0 : stop+1;
   if(destinationSelect.selectedIndex!==selected)destinationSelect.selectedIndex=selected;
   currentStop=stop;
   document.getElementById('journey').style.setProperty('--distance',(progress/(links.length-1)*100)+'%');

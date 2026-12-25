@@ -1,0 +1,45 @@
+.picnic-art{display:block;width:100%;height:auto;pointer-events:none}
+.snack-live{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#trail-controls .snack-basket,.immersive-world .scene-nav .snack-basket{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 9px;
+ color:#674627;font:600 .9rem var(--sans);font-variant-numeric:tabular-nums;background:#fff2d5;border-color:#e2cea6
+}
+.snack-basket .picnic-art{width:26px}
+:is(.immersive-plane,#trail-route) .trail-snack{
+ position:absolute;z-index:5;display:grid;place-items:center;transform:translate(-50%,-70%);
+ width:var(--snack-size,45px);height:var(--snack-size,45px);border-radius:50%;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+:is(.immersive-plane,#trail-route) .trail-snack[hidden]{display:none}
+.pacaworld .trail-snack .picnic-art{width:63%}
+.pacaworld .trail-snack:before{inset:70% 24% 13%}
+.pacaworld .trail-snack:after{right:10%;top:12%;width:18%;height:18%}
+.pacaworld .immersive-plane[data-view=overview] .trail-snack{display:none}
+.trail-snack .picnic-art{width:82%;position:relative;filter:drop-shadow(0 1px 1px #754d2b44);animation:snack-float 2.4s ease-in-out infinite alternate}
+.trail-snack:nth-child(2n) .picnic-art{animation-delay:-1.3s}
+.trail-snack:before{content:'';position:absolute;inset:78% 18% 4%;background:radial-gradient(ellipse,#88572e66,transparent 72%)}
+.trail-snack:after{content:'';position:absolute;right:0;top:9%;width:22%;height:22%;background:#fffbea;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);animation:snack-glint 2s ease-in-out infinite}
+[data-light=night] .trail-snack{background:radial-gradient(ellipse,#fff1ae9e,transparent 74%)}
+.picnic-pop{position:absolute;left:50%;bottom:95%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;color:#795026;background:#fff8e7;border:1px solid #d6ba8d;box-shadow:0 3px 7px #724d2328;border-radius:50px;padding:3px 9px;font:600 calc(var(--snack-size,45px)*.39) var(--sans);animation:snack-rise 1s ease-out forwards}
+.picnic-pop .picnic-art{width:calc(var(--snack-size,45px)*.64)}
+@keyframes snack-float{to{transform:translateY(-7%) rotate(5deg)}}
+@keyframes snack-glint{50%{opacity:.3;transform:scale(.55)}}
+@keyframes snack-rise{0%{opacity:0;translate:0 40%}22%,74%{opacity:1}100%{translate:0 -55%;opacity:0}}
+.picnic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.picnic-grid button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dfccb0;border-radius:16px;background:#fffbf3;padding:14px 5px;color:#4a593e;font-weight:600}
+.picnic-grid button:disabled{background:#f8f1e6;color:#7f6a54;font-weight:400}
+.picnic-grid button:disabled svg{opacity:.6}
+.picnic-grid svg{width:46px}
+#inner .picnic-help{margin:16px 0 0;color:#635449;font-size:.92rem}
+@media(max-width:540px){.picnic-grid button{flex-direction:column;font-size:.9rem}.immersive-world .scene-nav .snack-basket{padding:3px 6px;gap:2px}.snack-basket .picnic-art{width:24px}}
+@media(prefers-reduced-motion:reduce){.trail-snack:after,.trail-snack .picnic-art,.picnic-pop{animation:none}}
+
+#trail-route .trail-snack{z-index:3;transform:translate(-50%,-50%);--snack-size:44px}
+#trail-route .trail-snack svg{width:68%}
+#trail-controls .snack-basket{order:1;min-width:54px;padding-inline:6px}
+@media(max-width:445px){
+ #trail-controls{display:grid;grid-template-columns:44px 44px minmax(65px,1fr) 44px auto;gap:5px;width:min(360px,calc(100% - 18px));padding:6px}
+ #trail-controls .trail-progress{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between;align-items:center;max-width:none}
+ #trail-controls .trail-progress small{flex-shrink:0;font-size:.77rem}
+ #trail-controls .trail-progress span{font-size:.89rem}
+}

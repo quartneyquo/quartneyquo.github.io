@@ -1,0 +1,193 @@
+/* A full-bleed continuous painted world, with a camera that travels with Panchita. */
+body:has(.immersive-world){background:#e8e8dd;color:#424c46;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body:has(.immersive-world) #view{flex:1;min-height:0;display:flex;flex-direction:column}
+body:has(.immersive-world) #mast{background:#f9f8f2;border-bottom:1px solid #dedfd3;box-shadow:none;flex:none}
+body:has(.immersive-world) #mast .brand{color:#424c46}
+body:has(.immersive-world) #mast #passport{background:#647963;color:#fffefa}
+body:has(.immersive-world) #mast nav a{color:#59675b}
+body:has(.immersive-world) #mast nav a[aria-current]{color:#516b55}
+.immersive-world{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;isolation:isolate;background:#e5e8dc}
+.immersive-viewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;outline-offset:-4px}
+.immersive-viewport:active{cursor:grabbing}
+.immersive-plane{position:absolute;left:0;top:0;width:1200px;height:800px;transform-origin:0 0;will-change:transform;overflow:hidden;isolation:isolate;animation:paint-in .7s ease-out}
+@keyframes paint-in{from{opacity:.25}to{opacity:1}}
+.world-painting{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;transition:filter 1.8s}
+.immersive-plane[data-light=dusk] .world-painting{filter:sepia(.13) saturate(.82) brightness(.95) hue-rotate(-8deg)}
+/* The evening painting shares all daytime doorway and path coordinates. */
+.immersive-plane .moonlit{opacity:0;transition:opacity 1.1s ease}
+.immersive-plane[data-light=night] .moonlit{opacity:1}
+.immersive-world:has([data-light=night]) .immersive-top{background:linear-gradient(180deg,#454f901a,transparent)}
+.immersive-world:has([data-light=night]){background:#929ed2}
+@media(prefers-reduced-motion:reduce){.immersive-plane .moonlit{transition:none}}
+.world-place{position:absolute;z-index:3;width:23%;height:25%;transform:translate(-50%,-93%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;line-height:1.1;background:none;border:0;border-radius:12px;cursor:pointer;padding:0 1px}
+.world-place span{font:400 18px/1.13 var(--serif);color:#3e5044;background:#f9f8f0b8;padding:4px 8px;border-radius:4px;white-space:nowrap;transition:background .2s,transform .2s}
+.world-place small{display:none}
+.world-place:is(:hover,.selected,:focus-visible) span{transform:translateY(-3px);background:#fffdf4;color:#42684e;box-shadow:0 2px 9px #76684c24}
+#world-paca{position:absolute;width:var(--paca-size,5.5%);height:auto;aspect-ratio:1;transform:translate(-50%,-95%);pointer-events:none;z-index:6;filter:drop-shadow(0 2px 3px #69584935)}
+#world-paca i{position:absolute;inset:0;background:url(assets/panchita.webp) center/contain no-repeat;transform:scaleX(var(--face,1))}
+#world-paca.moving i{inset:0 -50%;background:url(assets/gallop.webp) 0 0/200% 200%;animation:world-gallop .45s steps(1,end) infinite}
+@keyframes world-gallop{0%{background-position:0 0;translate:0 0}25%{background-position:100% 0;translate:0 -4%}50%{background-position:0 100%;translate:0 -1%}75%{background-position:100% 100%;translate:0 -3%}}
+#world-paca.loved:after{position:absolute;top:0;right:0;content:'♡';color:#a15d78;font-size:27px;animation:world-love .95s ease-out forwards}
+@keyframes world-love{to{translate:0 -35px;opacity:0}}
+.meadow-secret{position:absolute;translate:-50% -50%;font-size:18px;color:#fff8df;z-index:5;opacity:.8;text-shadow:0 1px 4px #82795c;padding:8px}
+.immersive-top{position:absolute;top:0;left:0;right:0;padding:20px 30px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;background:linear-gradient(180deg,#f9f8f2b8,#f9f8f200);z-index:8}
+.immersive-title{pointer-events:none;text-shadow:0 1px 8px #fffefa95}
+.immersive-title p{font-size:.71rem;letter-spacing:.14em;color:#667663;font-weight:600;margin:0 0 7px}
+.immersive-title h1{font:400 clamp(2.8rem,5vw,4.9rem)/.96 var(--serif);letter-spacing:-.045em;color:#404d46;margin:0}
+.immersive-title span{font:400 1.12rem/1.5 var(--serif);color:#556855;display:block;margin:7px 0 0}
+.immersive-actions{display:flex;gap:9px;align-items:center;pointer-events:auto}
+.immersive-actions button,.immersive-actions a{font-size:.88rem;color:#445b4a;padding:10px 15px;border-radius:24px;border:1px solid #dee1d4;background:#f9f8f2ed;text-decoration:none;box-shadow:0 2px 8px #474b391a;font-weight:500}
+.immersive-actions #world-begin{background:#647963;color:#fffefa;border-color:#647963}
+.immersive-bottom{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 26px);display:flex;align-items:center;gap:15px;padding:10px 14px;border:1px solid #e1dfd4;border-radius:18px;background:#faf9f3e8;backdrop-filter:blur(12px);box-shadow:0 3px 15px #56564b20;z-index:9}
+.scene-status{min-width:150px;flex:1}
+.scene-status b{display:block;font:400 1.19rem var(--serif);color:#3b5443;white-space:nowrap}
+.scene-status span{display:block;font-size:.71rem;color:#7f8376;white-space:nowrap}
+.scene-nav,.scene-tools{display:flex;gap:5px;align-items:center}
+.scene-nav button,.scene-tools button{min-height:37px;border:1px solid #e2e2d7;padding:7px 11px;border-radius:17px;background:#f8f8f0;color:#516753;font-size:.8rem;font-weight:500;white-space:nowrap}
+.scene-nav #world-prev,.scene-nav #world-next,.scene-nav #world-pet{font-size:1.35rem;line-height:1.1;padding:3px 13px}
+.scene-nav #world-enter{background:#647963;color:#fffefa;border-color:#647963}
+.scene-nav #world-pet{color:#9b7386}
+.scene-tools #world-light{text-transform:capitalize}
+.immersive-links{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:.76rem;color:#53634d;white-space:nowrap;text-shadow:0 1px 4px #fffefa,0 1px 4px #fffefa;z-index:9}
+.immersive-links a{text-decoration:none;font-weight:600}
+.immersive-links span{margin:0 8px}
+#trail-panchita.is-walking i{position:absolute;inset:0 -50%;width:200%;height:100%;background-size:200% 200%;background-repeat:no-repeat}
+@media(max-width:760px){
+ .immersive-top{padding:15px 12px}
+ .immersive-title p{font-size:.58rem}
+ .immersive-title h1{font-size:2.6rem}
+ .immersive-title span{display:none}
+ .immersive-actions{gap:5px}
+ .immersive-actions button,.immersive-actions a{font-size:.74rem;padding:8px 9px}
+ .world-place span{font-size:20px}
+ .immersive-bottom{bottom:31px;width:calc(100% - 20px);max-width:540px;flex-wrap:wrap;gap:6px;padding:7px 9px;justify-content:center;border-radius:12px}
+ .scene-status{flex:1 1 100%;text-align:center}
+ .scene-status b{font-size:1rem}.scene-status span{font-size:.65rem}
+ .scene-nav,.scene-tools{gap:4px}
+ .scene-nav button,.scene-tools button{padding:6px 8px;font-size:.73rem;min-height:34px}
+ .scene-nav #world-prev,.scene-nav #world-next,.scene-nav #world-pet{padding:5px 10px;font-size:1.2rem}
+}
+@media(prefers-reduced-motion:reduce){.immersive-plane{animation:none}.world-place span{transition:none}#world-paca.moving i{animation:none;background:url(assets/panchita.webp) center/contain no-repeat;inset:0}}
+.atlas-journeys button{display:flex;flex-direction:column;text-align:left;justify-content:center;border:1px solid #d5d9ce;background:#f8f8f0;padding:12px 14px;border-radius:8px;min-height:64px;gap:4px}
+.atlas-journeys button:hover,.atlas-journeys button:focus-visible{background:#e9eee0}
+.atlas-journeys button small{display:block;font-size:.8rem;font-weight:400;color:#647963}
+/* Organic layout: every individual cottage has its own matched hit region. */
+.world-place{width:var(--hit-width,23%);height:var(--hit-height,25%);transform:translate(-50%,-94%)}
+.village-scene .world-place span{font-size:16px;padding:3px 7px;background:#f9f8efb8;border-radius:4px}
+.village-scene .world-place:is(:hover,.selected,:focus-visible) span{color:#465e47;background:#fffdf3}
+.scene-nav #world-feed{padding:7px 10px}
+@media(max-width:760px){.scene-nav #world-feed{padding:6px 8px}.village-scene .world-place span{font-size:17px}}
+
+.village-scene .immersive-top{padding-block:12px;background:linear-gradient(180deg,#f9f8f2b2,#f9f8f200 85%)}
+.village-scene .immersive-title p{font-size:.65rem;margin:0 0 2px}
+.village-scene .immersive-title h1{font-size:clamp(2.3rem,3.1vw,3.3rem)}
+.village-scene .immersive-title span{display:none}
+
+.village-scene .world-place span{font-size:16px;line-height:1.08}
+
+.world-sign{display:flex;flex-direction:column;align-items:center;gap:1px;background:#f9f8f0c9;padding:3px 7px;border-radius:4px;white-space:nowrap;transition:transform .2s,background .2s}
+.world-sign span,.village-scene .world-sign span{background:transparent;padding:0;box-shadow:none;transform:none!important}
+.world-place:is(:hover,.selected,:focus-visible) .world-sign{background:#fffdf4;transform:translateY(-3px)}
+
+/* The approved painting stays intact. Depth comes from the close-follow camera,
+   subtle foreground movement and warm light integrated into the actual windows. */
+.village-scene .world-place .world-sign{opacity:0;transition:opacity .35s,transform .25s,background .2s;pointer-events:none}
+.village-scene .immersive-plane[data-view=overview] .world-place .world-sign,
+.village-scene .world-place:is(.nearby,.selected,:hover,:focus-visible) .world-sign{opacity:1}
+.village-scene .world-place:not(.selected) .world-sign{background:#fbf8eedc}
+.village-scene .world-place.selected .world-sign{background:#fffdf6;box-shadow:0 3px 12px #675c453a}
+
+.village-light{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.6s}
+.village-light i{position:absolute;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#ffebb4f0 0,#ffd789c0 34%,#f3b75f46 58%,transparent 76%);mix-blend-mode:screen;border-radius:50%;filter:blur(1.8px)}
+.immersive-plane[data-light=dusk] .village-light{opacity:.47}
+.immersive-plane[data-light=night] .village-light{opacity:.25}
+.world-atmosphere{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.world-atmosphere i{position:absolute;width:4px;height:4px;background:#fff7da;border-radius:50%;opacity:0;filter:blur(.7px);animation:float-dust 10s ease-in-out infinite}
+.world-atmosphere i:nth-child(1){left:12%;top:72%;animation-delay:-4s}
+.world-atmosphere i:nth-child(2){left:42%;top:61%;animation-delay:-8s}
+.world-atmosphere i:nth-child(3){left:65%;top:74%;animation-delay:-1s}
+.world-atmosphere i:nth-child(4){left:82%;top:55%;animation-delay:-6s}
+.world-atmosphere i:nth-child(5){left:29%;top:37%;animation-delay:-3s}
+@keyframes float-dust{0%,100%{opacity:0;transform:translate(0,0)}25%,65%{opacity:.6}80%{opacity:0;transform:translate(21px,-38px)}}
+.immersive-plane[data-light=night] .world-atmosphere i{background:#ffefad;box-shadow:0 0 6px #ffc975}
+.painted-foreground{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.painted-foreground>div{position:absolute;inset:0;background:url(assets/impressionist-village.webp) center/100% 100% no-repeat;transform:translate(var(--foreground-x,0),var(--foreground-y,0));transition:filter 1.8s;opacity:.85}
+.foreground-left{mask-image:radial-gradient(ellipse 17% 18% at 0% 100%,#000 10%,#000b 48%,transparent 100%)}
+.foreground-right{mask-image:radial-gradient(ellipse 10% 20% at 100% 94%,#000 10%,#000a 50%,transparent 100%)}
+.immersive-plane[data-light=dusk] .painted-foreground>div{filter:sepia(.13) saturate(.82) brightness(.95) hue-rotate(-8deg)}
+.immersive-plane[data-light=night] .painted-foreground>div{background-image:url(assets/village/village-night.webp)}
+.immersive-plane[data-view=overview] .painted-foreground{display:none}
+.scene-tools #world-overview[aria-pressed=true]{background:#647963;color:#fffefa;border-color:#647963}
+@media(prefers-reduced-motion:reduce){.world-atmosphere i{animation:none}.painted-foreground{display:none}.world-sign{transition:none!important}}
+
+/* A walk at Opaca's height: the forest painting fills the screen, with a
+   continuously travelling camera and a very restrained closer foliage layer. */
+.woods-scene{background:#65734b}
+.woods-view{cursor:pointer}
+.woods-scene .immersive-top{padding:clamp(14px,2.7vw,30px);background:linear-gradient(180deg,#faf7e3bf 0%,#faf7e352 55%,transparent 100%)}
+.woods-scene .immersive-title h1{font-size:clamp(2.5rem,5.3vw,4.6rem)}
+.woods-scene .immersive-title p{font-size:.65rem;margin-bottom:7px}
+.woods-scene .immersive-title span{font-size:clamp(.95rem,1.4vw,1.23rem)}
+.woods-scene .immersive-actions{flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.woods-scene .immersive-actions a:last-child{background:#fff9e8e8}
+.woods-scene #world-paca{filter:drop-shadow(0 4px 4px #6f553b46)}
+.woods-scene #world-paca:before{content:'';position:absolute;left:24%;right:24%;bottom:0;height:9%;border-radius:50%;background:#524b342c;filter:blur(2px);z-index:-1}
+.woods-controls{bottom:26px;gap:12px;background:#fffaf0ee}
+.woods-controls .scene-status b{font-size:1.15rem}
+.woods-controls .scene-nav{gap:5px}
+.woods-controls .scene-tools button{text-transform:capitalize}
+#woods-next{background:#647963;color:#fffefa;border-color:#647963;min-width:110px}
+#woods-back,#woods-pet{font-size:1.25rem;line-height:1;padding:6px 10px}
+#woods-pet{color:#a15d78}
+.woods-progress{position:absolute;left:50%;bottom:9px;width:clamp(110px,18vw,220px);height:3px;background:#fffaf08c;border-radius:4px;transform:translateX(-50%);z-index:9;overflow:hidden}
+.woods-progress i{display:block;height:100%;width:0;background:#6c8466;border-radius:4px}
+@media(max-width:760px){
+ .woods-scene .immersive-top{padding:14px 12px;display:block}
+ .woods-scene .immersive-title h1{font-size:2.5rem}
+ .woods-scene .immersive-title span{display:none}
+ .woods-scene .immersive-actions{margin-top:10px;justify-content:flex-start}
+ .woods-controls{bottom:24px;gap:5px}
+ .woods-controls .scene-status b{font-size:1rem}
+ #woods-next{min-width:94px}
+}
+
+/* An illustrated wooden wayfinding plaque belongs in the painted scenery.
+   The grain, carved rim and little inset nails stay legible on day and night. */
+.immersive-world .immersive-title{
+ position:relative;isolation:isolate;flex:0 1 auto;min-width:0;
+ width:fit-content;max-width:min(62vw,650px);padding:14px 26px 17px;
+ color:#34483a;text-shadow:none;
+}
+.immersive-world .immersive-title::before{
+ content:'';position:absolute;z-index:-2;inset:0;
+ border:3px solid #997347;border-radius:9px 13px 8px 12px / 11px 8px 13px 9px;
+ background:
+  radial-gradient(ellipse 62% 17% at 15% 41%,transparent 81%,#b6874e19 85%,transparent 95%),
+  radial-gradient(ellipse 84% 14% at 83% 76%,transparent 75%,#b6874e1a 82%,transparent 94%),
+  repeating-linear-gradient(1.6deg,#8b6a3e08 0 1px,transparent 1px 5px,#fff9e213 5px 7px,transparent 7px 13px),
+  linear-gradient(100deg,#e5c998 0%,#f2e2bc 25%,#f3e4c2 66%,#e6c99a 100%);
+ box-shadow:inset 0 0 0 2px #f4ddb0,inset 0 0 0 4px #bc945e,
+  inset 0 0 14px #a5793d31,0 3px 0 #76583885,0 6px 12px #3b35282c;
+ pointer-events:none;
+}
+.immersive-world .immersive-title::after{
+ content:'';position:absolute;z-index:-1;inset:8px;
+ background:
+  radial-gradient(circle at 4px 4px,#ac9169 0 1px,#705839 1.4px 2.5px,transparent 3px),
+  radial-gradient(circle at calc(100% - 4px) 4px,#ac9169 0 1px,#705839 1.4px 2.5px,transparent 3px),
+  radial-gradient(circle at 4px calc(100% - 4px),#ac9169 0 1px,#705839 1.4px 2.5px,transparent 3px),
+  radial-gradient(circle at calc(100% - 4px) calc(100% - 4px),#ac9169 0 1px,#705839 1.4px 2.5px,transparent 3px);
+ pointer-events:none;
+}
+.immersive-world .immersive-title h1{font-size:clamp(2.35rem,4.15vw,3.8rem);color:#344a3c;line-height:1.04;text-shadow:0 1px #faf0d4}
+.immersive-world .immersive-title p{color:#4b5d48;text-shadow:none}
+.immersive-world .immersive-title span{font-size:1.02rem;color:#405644;text-shadow:none}
+.village-scene .immersive-title h1{font-size:clamp(2.1rem,3.1vw,3.2rem)}
+@media(max-width:760px){
+ .immersive-world .immersive-title{padding:10px 15px 12px;max-width:63vw}
+ .immersive-world .immersive-title::before{border-width:2px;border-radius:7px 9px 6px 8px;box-shadow:inset 0 0 0 1px #f4ddb0,inset 0 0 0 3px #bc945e,inset 0 0 9px #a5793d31,0 2px 0 #76583885,0 3px 7px #3b352824}
+ .immersive-world .immersive-title::after{inset:5px}
+ .immersive-world .immersive-title h1{font-size:clamp(1.65rem,7.2vw,2.35rem)}
+ .immersive-world .immersive-title p{font-size:.56rem;letter-spacing:.09em}
+ .woods-scene .immersive-title{max-width:100%}
+}

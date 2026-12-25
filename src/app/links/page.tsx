@@ -63,7 +63,7 @@ export default function LinksPage() {
           <a className={styles.email} href="mailto:courtneythko@gmail.com"><Mail size={20} aria-hidden="true" /><span>Say hello<span>courtneythko@gmail.com</span></span><ArrowUpRight size={20} aria-hidden="true" /></a>
           <nav className={styles.explore} aria-label="More from Courtney">
             <Link href="/">Explore my work <ArrowUpRight size={15} aria-hidden="true" /></Link>
-            <Link href="/paca-village/">Visit Paca Village <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <a href="/pacaverse/#village-world">Visit Paca Village <ArrowUpRight size={15} aria-hidden="true" /></a>
           </nav>
         </section>
       </main>

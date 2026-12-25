@@ -76,7 +76,17 @@ test('homepage retains destination anchors and links into the Paca product villa
   const home = fs.readFileSync(path.resolve(__dirname,'../src/pages/index.tsx'),'utf8');
   for(const id of ['top','work','ai-valley','nvidia','pearle','bakes','village','about','contact'])
     assert.equal((home.match(new RegExp(`id="${id}"`,'g'))||[]).length,1,id);
-  for(const href of ['https://aivalley.io/events','/Courtney_Ko_Resume.pdf','/paca-village/']) assert.ok(home.includes(href),href);
+  for(const href of ['https://aivalley.io/events','/Courtney_Ko_Resume.pdf','/paca-village/arcade/','/pacaverse/']) assert.ok(home.includes(href),href);
+  assert.match(home, /href="\/pacaverse\/"\s*>Pacaverse<\/a>/);
+  assert.match(home, /href="\/pacaverse\/#village-world" data-section="#village"/);
+  assert.match(home, /id="village"[\s\S]*href="\/pacaverse\/#village-world">Walk through the village/);
+  const pacaverse = path.resolve(__dirname, '../public/pacaverse');
+  const entry = fs.readFileSync(path.join(pacaverse,'index.html'),'utf8');
+  assert.ok(entry.includes('href="#village-world"'));
+  assert.ok(entry.includes('href="../#village"'));
+  for (const [,asset] of entry.matchAll(/(?:src|href)="([^"?#]+\.(?:css|js|webp))(?:\?[^"]*)?"/g)) {
+    assert.ok(fs.existsSync(path.join(pacaverse, asset)), asset);
+  }
   const products = fs.readFileSync(path.resolve(__dirname,'../src/data/pacaProducts.ts'),'utf8');
   for(const href of ['https://paca-plate.vercel.app/','https://pacalife.app/','https://paca-money.vercel.app/','https://pacajob.courtneyko.com/','https://learn.courtneyko.com/']) assert.ok(products.includes(href),href);
   const navigation = fs.readFileSync(path.resolve(__dirname,'../public/portfolio/app.js'),'utf8');

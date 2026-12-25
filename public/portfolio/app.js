@@ -60,6 +60,8 @@ document.querySelectorAll('dialog').forEach(dialog => {
 
 const stops = ['ai-valley','nvidia','pearle','bakes','village','about'];
 const links = [...document.querySelectorAll('.track a')];
+// Pacaverse has its own fragment routes. Only a bare fragment stays on this page.
+const isChapter = link => link.getAttribute('href').startsWith('#');
 const pins = [...document.querySelectorAll('.pins button')];
 let stopIndex = 0;
 function choose(index) {
@@ -69,11 +71,11 @@ function choose(index) {
   pins.forEach((pin,i) => pin.setAttribute('aria-pressed', i === stopIndex));
   $('#stopcount').textContent = 'Stop ' + (stopIndex+1) + ' of ' + stops.length;
   const link = links[stopIndex];
-  $('#destination').textContent = pins[stopIndex].getAttribute('aria-label') + (link.hash ? ' ↘' : ' →');
+  $('#destination').textContent = pins[stopIndex].getAttribute('aria-label') + (isChapter(link) ? ' ↘' : ' →');
   $('#destination').href = link.getAttribute('href');
 }
 pins.forEach((button,i) => button.onclick = () => {
-  if (links[i].hash) choose(i);
+  if (isChapter(links[i])) choose(i);
   else links[i].click();
 });
 $('#next').onclick = () => choose(stopIndex + 1);
