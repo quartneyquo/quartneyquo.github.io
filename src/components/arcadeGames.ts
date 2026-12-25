@@ -1,5 +1,13 @@
 export const games = [
   {
+    id: 'alpaca-rush', title: 'Alpaca Rush', label: 'A pastel team shooter',
+    description: 'Pick your hero and rescue Mochi or Momo in a first-person capture-the-alpaca battle. Practice solo or team up and take on friends in PvP.',
+    detail: '3D FPS · Solo or Team PvP · Keyboard and mouse · Opens in a new tab',
+    image: 'https://alpaca-rush-coop.courtneythko.chatgpt.site/lobby.png',
+    href: 'https://alpaca-rush-coop.courtneythko.chatgpt.site/',
+    launchInNewTab: true,
+  },
+  {
     id: 'clover-cove', title: 'Clover Cove', label: 'A village for your daily routines',
     description: 'Turn real-life routines into coins. Team up with Mallow and the neighbors, explore the village, and build a cottage of your own.',
     detail: 'Daily routines · Keyboard or touch · Game account required',
