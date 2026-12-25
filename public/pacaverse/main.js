@@ -1,11 +1,12 @@
+import {garden,picnicPage,bindPicnic,dressGuide} from './garden.js?v=nap'
 import {createDoors} from './doors.js'
-import {picnic} from './picnic.js?v=33'
+import {picnic} from './picnic.js?v=nap'
 import {arrangeScene} from './handheld.js?v=33'
 import {demo} from './demos.js'
 import {town} from './town.js?v=33'
 import {trail as originalTrail, artStyle} from './trail.js'
 import {world as pacaworld} from './world.js?v=33'
-import {woodland} from './woodland.js?v=33'
+import {woodland} from './woodland.js?v=nap'
 import {mount as museum} from './museum.js'
 import {timeline,studio} from './journal.js'
 
@@ -73,7 +74,7 @@ const treasures=[
  ["cookie","Sugar star",468,415,"Tucked into the icing"]
 ]
 const prefix='pacaverse.stamps.v1',ids=houses.map(h=>h.id),trail=['ai-valley','nvidia','pearle','bakes','village','about']
-const groups={return:ids,demo:ids,visit:ids,launch:ids,treasure:treasures.map(t=>t[0]),time:['ucsd','tipbrightly','wells','pearle','valley','nvidia','codex'],studio:['pearle','village','sketchbook'],museum:['dogs','love','brunch','commerce','berlin'],sky:['spring','summer','autumn','winter','night'],trail}
+const groups={picnic:['flowers'],return:ids,demo:ids,visit:ids,launch:ids,treasure:treasures.map(t=>t[0]),time:['ucsd','tipbrightly','wells','pearle','valley','nvidia','codex'],studio:['pearle','village','sketchbook'],museum:['dogs','love','brunch','commerce','berlin'],sky:['spring','summer','autumn','winter','night'],trail}
 const valid=new Set(Object.entries(groups).flatMap(([k,a])=>a.map(s=>k+':'+s)))
 const awards=[
  ['First steps','Enter a building.',s=>s('visit')>0],
@@ -99,9 +100,12 @@ function sync(){
 sync()
 const has=id=>stamps.has(id)
 const count=(key,skipNight=false)=>groups[key].filter(t=>(!skipNight||t!=='night')&&has(key+':'+t)).length
+const totalStamps=()=>count('demo')+count('trail')+count('picnic')
 function score(){
- $('#tally').textContent=count('demo')
- $('#passport').setAttribute('aria-label',`Passport, ${count('demo')} of 12 activity stamps`)
+ $('#tally').textContent=totalStamps()
+ $('#passport').setAttribute('aria-label',`Passport, ${totalStamps()} of 19 stamps`)
+ world?.refresh?.()
+ dressGuide(root,api)
  document.querySelectorAll('.building').forEach(b=>b.classList.toggle('done',has('demo:'+b.dataset.id)))
  document.querySelectorAll('.treasure').forEach(b=>b.hidden=has('treasure:'+b.dataset.id))
 }
@@ -117,7 +121,10 @@ function earn(id){
  if(id.startsWith('demo:')&&$('#earned')){$('#earned').innerHTML=`<span class="pv-yes">${i>=0?awards[i][0]+' · ':''}Stamp collected!</span>`}
  else if(i>=0&&!modal.open)notice('Achievement unlocked · '+awards[i][0])
 }
-window.addEventListener('storage',()=>{sync();score()})
+for(const event of ['storage','pageshow'])window.addEventListener(event,()=>{
+ sync();score()
+ if(modal.open&&inner.querySelector('.passport-pages')&&!inner.querySelector('.pv-backup:focus'))passport()
+})
 function panel(title,label,html,foot=''){
  $('#panelTitle').textContent=title;$('#kicker').textContent=label
  inner.innerHTML=html;base.innerHTML=foot;inner.scrollTop=0
@@ -142,27 +149,40 @@ function enter(h){
  demo(activity,h.id,api)
 }
 function passport(){
- sync()
- const launched=houses.filter(h=>has('launch:'+h.id)||has('return:'+h.id)),wins=won(),stamp=({title,id,x,y})=>`<button class="pv-stamp ${has('demo:'+id)?'':'missing'}" data-app="${id}" aria-label="${title}, ${has('demo:'+id)?'collected':'try activity'}"><i style="${has('demo:'+id)?crop(x,y):''}">${has('demo:'+id)?'':has('visit:'+id)?'·':'?'}</i>${title}</button>`
- panel('Panchita’s passport',`${count('demo')} of 12 stamps  ·  ${wins.filter(Boolean).length} awards`,`
- <p>Each activity earns a stamp. Pick a stop to try it.</p><div class="pv-stamps">${houses.map(stamp).join('')}</div>
+ sync();score()
+ const launched=houses.filter(h=>has('launch:'+h.id)||has('return:'+h.id)),wins=won()
+ const labels=['AI Valley','NVIDIA','Pearle','Bakes by Paca','Side projects','About me']
+ const stamp=({title,id,x,y})=>`<button class="pv-stamp ${has('demo:'+id)?'':'missing'}" data-app="${id}" aria-label="${title}, ${has('demo:'+id)?'collected':'try activity'}"><i style="${crop(x,y)}"></i>${title}</button>`
+ const stopArt=i=>trail[i]==='bakes'?'bakes-mark.webp':'stop-'+(i+1)+'.webp'
+ const stop=(id,i)=>`<a class="pv-stamp ${has('trail:'+id)?'':'missing'}" href="../#${id}" aria-label="${labels[i]}, ${has('trail:'+id)?'collected':'visit portfolio stop'}"><i style="background-image:url(../portfolio/assets/${stopArt(i)})"></i>${labels[i]}</a>`
+ panel('Opaca’s passport',`${totalStamps()} of 19 stamps  ·  ${wins.filter(Boolean).length} award${wins.filter(Boolean).length===1?'':'s'}`,`
+ <div class="passport-pages">
+ ${picnicPage(api)}
+ <h3>Portfolio trail <small>${count('trail')} / 6</small></h3>
+ <div class="pv-stamps portfolio-stops">${trail.map(stop).join('')}</div>
+ <h3>Village activities <small>${count('demo')} / 12</small></h3>
+ <p>Pick a house and play its mini-app to earn a stamp.</p>
+ <div class="pv-stamps">${houses.map(stamp).join('')}</div>
+ <details><summary>My keepsakes &amp; achievements</summary>
  <h3>Hidden keepsakes · ${count('treasure')}/6</h3>
  <div class="pv-places">${treasures.map(([k,n,,,hint])=>`<div class="pv-award ${has('treasure:'+k)?'won':''}">${icon('star')}<span>${has('treasure:'+k)?n:'Hidden'}<small>${hint}</small></span></div>`).join('')}</div>
  <h3>Field notes</h3><p>${count('museum')}/5 recaps played · ${count('time')}/7 memories · ${count('studio')}/3 studio projects · ${count('trail')}/6 portfolio stops</p>
  <h3>Achievements</h3>${awards.map(([title,hint],i)=>`<div class="pv-award ${wins[i]?'won':''}">${icon(wins[i]?'medal':'star')}<span>${title}${wins[i]?' · earned':''}<small>${hint}</small></span></div>`).join('')}
  <h3>Full apps</h3><p class="pv-fine">Only the app names you open from the village or bring back to this passport appear here. Your activity inside separate sites stays private.</p>
  <div class="pv-apps">${launched.length?launched.map(h=>h.url?'<a href="'+h.url+'" target="_blank" rel="noopener noreferrer">'+h.title+'</a>':'<span>'+h.title+'</span>').join(''):'No apps opened yet.'}</div>
- <h3>Take it with you</h3><p class="pv-fine">${durable?'Your stamps stay in this browser.':'Storage is unavailable. Copy your code before you leave.'} Transfer them to another browser with a passport code. It includes only progress, never your app entries.</p>
+ </details><details><summary>Transfer stamps to another browser</summary><p class="pv-fine">${durable?'Your stamps stay in this browser.':'Storage is unavailable. Copy your code before you leave.'} Transfer them to another browser with a passport code. It includes only progress, never your app entries.</p>
  <textarea class="pv-backup" rows="2" aria-label="Passport code" spellcheck="false" maxlength="3500"></textarea>
  <div class="pv-inline"><button id="export">Copy my code</button><button id="import">Add stamps from code</button></div><p id="result" role="status"></p>
- <a href="../">Return to Courtney’s portfolio</a>`)
+ </details></div>`, '<a href="../">← Courtney’s portfolio</a><a href="#village-world" id="return-street">Paca Village →</a>')
+ bindPicnic(api)
+ $('#return-street').onclick=close
  const field=$('.pv-backup'),status=$('#result')
  field.value='PAC1.'+btoa(JSON.stringify([...stamps]))
  $('#export').onclick=async()=>{field.value='PAC1.'+btoa(JSON.stringify([...stamps]));field.select();try{await navigator.clipboard.writeText(field.value);status.textContent='Copied your passport code.'}catch{status.textContent='Code selected. Use Copy to save it.'}}
  $('#import').onclick=()=>{
   try{let v=field.value.trim();if(!v.startsWith('PAC1.'))throw Error()
    let keys=JSON.parse(atob(v.slice(5)));if(!Array.isArray(keys)||!keys.every(s=>valid.has(s)))throw Error()
-   sync();keys.forEach(s=>stamps.add(s));save(prefix,[...stamps]);save('panchita-stamps-v2',trail.filter(t=>has('trail:'+t)));score();passport();$('#kicker').textContent='Progress combined · '+count('demo')+' stamps'
+   sync();keys.forEach(s=>stamps.add(s));save(prefix,[...stamps]);save('panchita-stamps-v2',trail.filter(t=>has('trail:'+t)));score();passport();$('#kicker').textContent='Progress combined · '+totalStamps()+' stamps'
   }catch{status.textContent='That code doesn’t look complete. Paste a code beginning with PAC1.'}
  }
  inner.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{close();goApp(b.dataset.app)})
@@ -185,7 +205,7 @@ mast.after(shade)
 
 let world,cleanup,active
 const {door,launch}=createDoors(houses,{earn,enter,navigate:url=>location.assign(url)})
-const api={door,launch,compact,picnic:settings=>picnic(root,api,settings),earn,has,notice,score,icon,enter,modal,panel,close,inner,base,read,save,crop,houses,treasures,districts}
+const api={door,launch,garden,passport,compact,picnic:settings=>picnic(root,api,settings),earn,has,notice,score,icon,enter,modal,panel,close,inner,base,read,save,crop,houses,treasures,districts}
 function goApp(id){
  if(!world?.visit){location.hash='apps/'+id;return}
  world.visit(id)

@@ -17,6 +17,10 @@ body:not(.still) .walking .stride{display:block}
   82%{transform:translateY(2px)}
 }
 #hiker>svg,.local-guide{overflow:visible}
+.walker .flower-crown{
+  pointer-events:none;filter:drop-shadow(0 1px 1px #69451770)
+}
+body:not(.still) .walking .flower-crown{transform:translate(5px,8px)}
 .walker .heart{pointer-events:none}
 .walker .heart path{animation:float-heart 1.05s ease-out both}
 #hiker .heart path{--lift:-20px;--peak:1.4}

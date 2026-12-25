@@ -69,6 +69,14 @@ function Opaca({ place }: { place: keyof typeof cameos }) {
   );
 }
 
+function PassportLink() {
+  return (
+    <a className="passport-summary" href="/pacaverse/#passport">
+      My passport <b data-passport-count="">0/19</b>
+    </a>
+  );
+}
+
 // This page has its own document styles, separate from the village and other App Router pages.
 export default function Portfolio() {
   useEffect(() => {
@@ -227,10 +235,10 @@ export default function Portfolio() {
             <a href="#about">About</a><a href="#contact">Contact</a>
             <button id="hiker" aria-label="Panchita. Drag along the trail, use arrow keys, or press to open the map." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="Drag me or tap for the map"></button>
           </div>
-          <button id="book" data-open="trail" aria-haspopup="dialog" aria-label="Open trail map and stamp book" title="Open stamp book">
+          <a id="book" href="/pacaverse/#passport" aria-label="Open my passport" title="Open my passport">
             <svg viewBox="0 0 50 50" aria-hidden="true"><rect x="8" y="4" width="34" height="43" rx="4" fill="#793749"/><path stroke="#ffe6ab" d="M14 5V46M20 37H36M20 40H31"/><g fill="none" stroke="#ffe6ab" strokeWidth="1.4"><circle cx="28" cy="22" r="10"/><ellipse cx="28" cy="22" rx="4" ry="10"/><path d="M18 22H38M20 17H36M20 27H36"/></g></svg>
-            <span>Stamps</span> <b id="score" aria-live="polite">0/6</b>
-          </button>
+            <span>Passport</span> <b id="score" data-passport-count="" aria-live="polite">0/19</b>
+          </a>
         </div>
         <button id="stamp-note" hidden></button>
         <section id="work" aria-label="Selected work">
@@ -339,16 +347,19 @@ export default function Portfolio() {
         <section id="village">
           <div className="eyebrow">05 &nbsp; / &nbsp; Side projects</div>
           <h2><a href="/pacaverse/#village-world">Paca Village</a></h2>
-          <p>Find a recipe, play a game, or take a trip with Panchita.</p>
+          <p>Walk with Opaca and collect three snacks to earn a flower crown.</p>
           <div className="houses">
             <a href="https://cook.courtneyko.com/"><img loading="lazy" src="/portfolio/photos/pacachef-house.webp" alt="" /><span className="out">PacaChef</span></a>
             <a href="/paca-village/arcade/"><img loading="lazy" src="/portfolio/photos/arcade-house.webp" alt="" /><span className="out">The Arcade</span></a>
             <a href="https://travel.courtneyko.com/"><img loading="lazy" src="/portfolio/photos/panchita-airport.webp" alt="" /><span className="out">Panchita Airport</span></a>
           </div>
-          <div id="visit">Pick a building to take Panchita inside.</div>
+          <div id="visit">Pick a house to open its app.</div>
           <div className="garden-entry">
             <Opaca place="Paca Village" />
-            <a className="outline out" href="/pacaverse/#village-world">Walk through the village</a>
+            <div className="village-links">
+              <a className="outline out" href="/pacaverse/#village-world">Walk through the village</a>
+              <PassportLink />
+            </div>
           </div>
         </section>
         <article className="reverse" id="about">
@@ -440,6 +451,7 @@ export default function Portfolio() {
         <h2 id="trail-title">Panchita’s trail</h2>
         <p className="directions">Scroll to collect stamps, or pick a stop below. All six unlock a San Francisco postcard.</p>
         <div id="progress" aria-live="polite"></div>
+        <PassportLink />
         <div id="souvenir" hidden>
           <img alt="A souvenir from San Francisco with Panchita and the six watercolor stamps" />
           <div className="card-actions">

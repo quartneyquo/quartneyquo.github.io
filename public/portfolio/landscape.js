@@ -41,6 +41,40 @@ function createScene(container){
 
 const heroArt=createScene(document.querySelector('.scene'));
 const trailArt=createScene(document.querySelector('.map'));
+// The trail and village guide are clones of this same walker. Fetch the
+// village's drawing only for visitors who earned and are wearing the crown.
+(() => {
+  function wearingCrown(){
+    try {
+      const stamps=JSON.parse(localStorage.getItem('pacaverse.stamps.v1'));
+      return Array.isArray(stamps) && stamps.includes('picnic:flowers') &&
+        localStorage.getItem('pv-wear-crown')!=='false';
+    } catch { return false; }
+  }
+  async function syncCrown(){
+    if(!wearingCrown()){
+      document.querySelectorAll('.walker .flower-crown').forEach(crown=>crown.remove());
+      return;
+    }
+    const art=await import('/pacaverse/crown.js').catch(()=>null);
+    if(!art || !wearingCrown())return;
+    document.querySelectorAll('.walker .painted-pet').forEach(pet=>{
+      if(pet.querySelector('.flower-crown'))return;
+      pet.insertAdjacentHTML('beforeend',art.crown);
+      // The nested SVG needs its own viewport, in the walker’s coordinates.
+      const flowers=pet.querySelector('.flower-crown');
+      flowers.setAttribute('x','-17');
+      flowers.setAttribute('y','-140');
+      flowers.setAttribute('width','68');
+      flowers.setAttribute('height','31');
+    });
+  }
+  window.addEventListener('pageshow',syncCrown);
+  window.addEventListener('storage',event=>{
+    if(!event.key || event.key==='pacaverse.stamps.v1' || event.key==='pv-wear-crown')syncCrown();
+  });
+  syncCrown();
+})();
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const pauseButton=document.querySelector('#pause');
 let paused=motionPreference.matches;

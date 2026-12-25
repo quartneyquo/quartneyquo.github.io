@@ -93,13 +93,13 @@ function streetPanel({id,baseline,name},i,door){
 export function woodland(root,api){
  let light=api.read('pv-world-light','day')
  if(!lights.includes(light))light='day'
- const initial=woodlandStops[api.read('pv-woodland-stop',0)]||woodlandStops[0]
+ const initial=woodlandStops[api.read('pv-woodland-stop',6)]||woodlandStops[0]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  root.innerHTML=`<section class="immersive-world woods-scene woods-route" aria-label="Paca Village">
   <div class="immersive-viewport woods-view" id="woods-view" tabindex="0" aria-label="Walk with Opaca. Tap a path, swipe or use the left and right arrow keys.">
    <div class="immersive-plane woods-plane" data-light="${light}">
     ${neighborhoods.map((n,i)=>streetPanel(n,i,api.door)).join('')}
-    <div id="world-paca" role="img" aria-label="Opaca"><i></i></div>
+    <div id="world-paca"><i aria-hidden="true"></i><button type="button" class="pet-opaca" aria-label="Give Opaca a pat" title="Pet Opaca"></button></div>
     <button class="meadow-secret woods-secret" aria-label="Look among the poppies" title="Look closely" ${api.has('treasure:poppy')?'hidden':''}>✧</button>
    </div>
   </div>
@@ -127,6 +127,7 @@ export function woodland(root,api){
  let x=initial.distance,target=x,face=1,speed=0,mode='idle',arrival=null,frame=0,last=0
  let camera,active=null,swipe=null,suppressClick=false,key=''
  const moving=()=>mode!=='idle'
+ const companion=api.garden(root,api,abort.signal)
  const picnic=api.picnic({area:'lane',points:laneSnacks,length:woodlandLength,go:([at])=>{
   if(!suppressClick)walk(nearestCopy(at,x))
  }})
@@ -173,12 +174,13 @@ export function woodland(root,api){
   picnic.size(camera.scale)
   plane.style.setProperty('--sky-height',Math.ceil(camera.road/camera.scale+2)+'px')
   plane.style.setProperty('--street-height',Math.ceil(height/camera.scale+4)+'px')
-  plane.style.setProperty('--paca-size',clamp(62/camera.scale,90,106)+'px')
+  plane.style.setProperty('--paca-size',clamp(85/camera.scale,103,132)+'px')
   render()
  }
  function setMode(value){
   mode=value
   paca.classList.toggle('moving',moving())
+  companion.wake()
   stroll.textContent=moving()?'Pause':'Stroll'
   stroll.setAttribute('aria-label',moving()?'Pause walk':'Stroll through the village')
   stroll.hidden=reduced&&!moving()
@@ -226,9 +228,7 @@ export function woodland(root,api){
  on(secret,'click',()=>walk(nearestCopy(121,x),()=>{
   api.earn('treasure:poppy');api.notice('A little poppy for your passport ♡');secret.hidden=true
  }))
- on($('#woods-pet'),'click',()=>{
-  api.notice('Opaca feels loved ♡');paca.classList.remove('loved');requestAnimationFrame(()=>paca.classList.add('loved'))
- })
+ on($('#woods-pet'),'click',()=>{stop();companion.pet()})
  on($('#woods-light'),'click',()=>{
   light=lights[(lights.indexOf(light)+1)%lights.length];plane.dataset.light=light
   api.save('pv-world-light',light);$('#woods-light').textContent=light;api.earn('sky:'+(light==='night'?'night':'spring'))
@@ -236,13 +236,15 @@ export function woodland(root,api){
  on(field,'pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return
   if(moving())stop()
+  // A paw or ear stays tappable until the click, even at the edge of her sleeping pose.
+  companion.hold(true)
   swipe={id:e.pointerId,start:e.clientX,x,drag:false,time:performance.now()}
  })
  on(field,'pointermove',e=>{
   if(!swipe||swipe.id!==e.pointerId)return
   const dx=e.clientX-swipe.start
   if(!swipe.drag&&Math.abs(dx)>8){
-   swipe.drag=true;field.setPointerCapture(e.pointerId)
+   swipe.drag=true;companion.wake();field.setPointerCapture(e.pointerId)
   }
   if(swipe.drag){
    const to=swipe.x-dx/camera.scale
@@ -263,12 +265,13 @@ export function woodland(root,api){
     else if(Math.abs(off)<105)walk(x+off)
    }else if(Math.abs(off)<105)walk(x+off)
   }
-  swipe=null
+  swipe=null;companion.hold(false)
  })
- on(field,'pointercancel',()=>{swipe=null})
+ on(field,'pointercancel',()=>{swipe=null;companion.hold(false)})
  on(field,'click',e=>{
   if(suppressClick){e.preventDefault();return}
   if(e.target.closest('.woods-secret,.trail-snack'))return
+  if(e.target.closest('#world-paca')){stop();companion.pet();return}
   const home=e.target.closest('.woods-house')
   if(home){stop();api.launch(home.dataset.house,home);return}
   const rect=plane.getBoundingClientRect()
@@ -290,8 +293,8 @@ export function woodland(root,api){
   }
  })
  on(window,'keyup',e=>{if(key===e.key.toLowerCase())stop()})
- on(window,'blur',stop)
+ on(window,'blur',()=>{swipe=null;companion.hold(false);stop()})
  const observer=new ResizeObserver(measure)
  observer.observe(field);measure();setMode('idle')
- return {visit(id){const home=woodlandStops.find(s=>s.id===id);if(home)visit(home)},dispose(){stop();observer.disconnect();abort.abort()}}
+ return {visit(id){const home=woodlandStops.find(s=>s.id===id);if(home)visit(home)},refresh:companion.refresh,dispose(){stop();observer.disconnect();abort.abort()}}
 }

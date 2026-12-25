@@ -1,0 +1,83 @@
+.woods-view .world-atmosphere {display:none}
+.meadow-bed,.meadow-breeze {position:absolute;pointer-events:none;z-index:2}
+.meadow-bed {left:0;top:var(--sky)}
+.meadow-breeze {inset:0;overflow:hidden}
+.meadow-bloom,.meadow-lamp,.meadow-breeze i,.meadow-lights i {position:absolute}
+.meadow-bloom.blue {--edge:#304e6c;--wash:#79cbf5;--shine:#f1fdeb}
+.meadow-bloom.honey {--edge:#73392b;--wash:#ff983e;--shine:#ffe989}
+.meadow-bloom.rose {--edge:#783f64;--wash:#f58cab;--shine:#ffebbc}
+.meadow-fly {
+  position:absolute;width:42px;left:-21px;top:-17px;transform:rotate(-18deg);
+  animation:meadow-visit var(--flight) ease-in-out var(--phase) infinite;
+}
+.meadow-bloom:nth-child(even) .meadow-fly {
+  width:49px;transform:rotate(22deg);animation-direction:reverse;
+}
+.meadow-fly svg {display:block;width:100%;overflow:visible}
+.meadow-wing {
+  transform-origin:center;transform-box:view-box;
+  animation:meadow-beat var(--beat) ease-in-out var(--phase) infinite;
+}
+@keyframes meadow-visit {
+  0%,100% {transform:translate(-17px,-4px) rotate(-17deg)}
+  18% {transform:translate(-33px,-25px) rotate(11deg)}
+  41% {transform:translate(17px,-12px) rotate(32deg)}
+  57% {transform:translate(33px,-24px) rotate(-4deg)}
+  82% {transform:translate(6px,8px) rotate(-29deg)}
+}
+@keyframes meadow-beat {
+  0%,100% {transform:scaleX(1)}
+  44% {transform:scaleX(.37)}
+  84% {transform:scaleX(.94)}
+}
+.meadow-lamp,.meadow-lights,.meadow-fly {transition:opacity .8s}
+.meadow-lamp {
+  width:112px;height:112px;transform:translate(-50%,-50%);opacity:0;
+  background:radial-gradient(#fffbd6 0%,#ffe288a6 12%,#ffb04a44 33%,transparent 69%);
+}
+.meadow-lights {opacity:0}
+.meadow-lights i {
+  top:15px;left:-28px;width:6px;height:6px;border-radius:50%;
+  background:#fffbd2;box-shadow:0 0 5px 2px #ffef8e,0 0 16px 6px #ffab49ad;
+  animation:meadow-float 5s ease-in-out var(--phase) infinite alternate;
+}
+.meadow-lights i:nth-child(2) {left:41px;top:-20px;width:4px;height:4px;animation-duration:3s;animation-direction:alternate-reverse}
+.meadow-lights i:nth-child(3) {left:-68px;top:-19px;width:4px;height:4px;animation-duration:4s}
+@keyframes meadow-float {
+  0% {opacity:.25;transform:translate(-12px,-11px)}
+  45% {opacity:1;transform:translate(10px,6px)}
+  78% {opacity:.55;transform:translate(23px,-14px)}
+  100% {opacity:.95;transform:translate(15px,-26px)}
+}
+.woods-plane[data-light=day] .meadow-lights i,
+.woods-plane[data-light=night] :is(.meadow-fly,.meadow-wing) {animation-play-state:paused}
+.woods-plane[data-light=dusk] .meadow-lamp {opacity:.7}
+.woods-plane[data-light=dusk] .meadow-lights {opacity:.45}
+.woods-plane[data-light=night] :is(.meadow-lamp,.meadow-lights) {opacity:1}
+.woods-plane[data-light=night] .meadow-fly {opacity:0}
+
+.meadow-breeze i {
+  width:10px;height:6px;border-radius:95% 15% 90% 20%;opacity:.8;
+  background:linear-gradient(30deg,#ea8680,#ffded6 70%,#fff6ce);
+  box-shadow:0 1px 3px #ba625e40;
+  animation:meadow-breeze ease-in-out infinite;
+}
+.meadow-breeze i:nth-child(3n) {background:linear-gradient(25deg,#e59247,#fff1ac);width:8px}
+@keyframes meadow-breeze {
+  0% {transform:translate(-2vw,-10vh) rotate(0deg);opacity:0}
+  18% {opacity:.95}
+  40% {transform:translate(4vw,-3vh) rotate(175deg) scaleX(.55)}
+  73% {transform:translate(0,5vh) rotate(262deg);opacity:.8}
+  100% {transform:translate(6vw,10vh) rotate(412deg);opacity:0}
+}
+.woods-plane[data-light=night] ~ .meadow-breeze i {
+  width:10px;height:13px;background:#fff7c8;animation-name:meadow-twinkle;
+  border-radius:0;clip-path:polygon(50% 0,61% 41%,100% 50%,61% 59%,50% 100%,39% 59%,0 50%,39% 41%);
+}
+@keyframes meadow-twinkle {
+  0%,47%,100% {transform:scale(.48);opacity:.3}
+  18%,80% {transform:scale(1.15);opacity:1}
+}
+@media (prefers-reduced-motion: reduce) {
+  .meadow-bed *,.meadow-breeze i {animation:none!important;transition:none!important}
+}

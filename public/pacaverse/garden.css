@@ -1,0 +1,123 @@
+.flower-crown{display:block;filter:drop-shadow(0 1px 1px #67372178)}
+.woods-route .flower-task{
+ position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;
+ top:calc(100% - 15px);left:clamp(14px,2.7vw,30px);min-height:44px;
+ border-radius:50px;padding:5px 12px 5px 8px;color:#5b3b2c;background:#fff9e8 url(assets/paper.svg);
+ border:1.5px solid #a17c4d;box-shadow:inset 0 0 0 3px #fdf2cf,0 3px 8px #49312035;
+ font-size:.86rem;white-space:nowrap
+}
+.flower-task .flower-crown{width:39px;rotate:-6deg}
+.flower-task em{font-style:normal;background:#f0dbbf;font-weight:600;color:#60332c;padding:2px 7px;border-radius:50px;font-size:.83rem}
+.flower-task.complete em{background:#43654c;color:white}
+.flower-task:hover{box-shadow:0 3px 9px #55341950;translate:0 -1px}
+.woods-route #world-paca .pet-opaca{position:absolute;inset:4% 15% 0;pointer-events:auto;cursor:pointer;touch-action:none;border-radius:44%}
+#world-paca>i{transform-origin:center bottom}
+:is(#world-paca,#trail-panchita) .flower-crown,.picnic-print .flower-crown{display:none;position:absolute;left:39%;top:6%;width:44%;rotate:-3deg}
+:is(#world-paca,#trail-panchita).crowned .flower-crown,.picnic-print.crowned .flower-crown{display:block}
+#trail-panchita.is-walking i .flower-crown{left:45%;width:25%;top:6%}
+.woods-route #world-paca.delighted .picnic-pop{bottom:112%}
+.soft-eyes{display:none;position:absolute;width:100%;inset:0}
+#world-paca.delighted:not(.moving) .soft-eyes{display:block}
+#world-paca .nap-portrait,#world-paca .garden-nap{display:none}
+/* The portrait has a clear margin around the wool. Align the folded feet with
+   the standing hooves. The whole portrait and its crown turn with the walk. */
+.woods-route #world-paca.napping>i{
+ inset:auto -8% -8.2%;aspect-ratio:3/2;background:none;transform-origin:50% 83%
+}
+#world-paca.napping .nap-portrait{display:block;width:100%;height:auto}
+#world-paca.napping i .flower-crown{left:50.5%;top:22.5%;width:35%;rotate:-12deg}
+.woods-route #world-paca.napping:before{inset:auto 4% 0;height:11%;background:#62462744;filter:blur(2px)}
+.woods-route #world-paca.napping .pet-opaca{inset:39% 2% 1%;border-radius:46% 42% 24% 20%}
+#world-paca.napping .garden-nap{
+ display:flex;position:absolute;left:79%;bottom:82%;align-items:flex-end;gap:2px;
+ transform:scaleX(var(--face,1));color:#624050;text-shadow:0 1px 2px #fff,1px 0 #fff,-1px 0 #fff,0 -1px #fff;
+ font:italic 600 20px/1 var(--serif)
+}
+.garden-nap b:first-child{font-size:15px;translate:0 5px}
+.garden-nap b:last-child{translate:0 -4px}
+.garden-burst{position:absolute;inset:0;pointer-events:none}
+.garden-burst b{position:absolute;left:44%;top:-9%;font-size:32px;color:#c64159;line-height:1;
+ text-shadow:1px 0 #fffaeb,-1px 0 #fffaeb,0 -1px #fffaeb,0 1px #fffaeb;
+ animation:garden-spark .94s ease-out var(--delay) both}
+.garden-burst b:nth-child(n+3){color:#f59932;font-size:22px;top:-16%}
+.picnic-pop.prize-pop{font-size:18px;white-space:nowrap;letter-spacing:-.03em;padding:6px 14px;background:#fff2ba;color:#562d24;animation-duration:2.1s;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ #world-paca.moving i .flower-crown{left:46.5%;width:22%;top:5%}
+ #world-paca.napping>i{animation:garden-settle .38s ease-out both}
+ #world-paca.napping .garden-nap{animation:garden-dream 3.2s .4s ease-in-out infinite both}
+ #world-paca.delighted>i{animation:garden-hop .62s ease-out}
+ #world-paca.delighted.moving>i{animation:world-gallop .45s steps(1,end) infinite,garden-hop .62s ease-out}
+}
+@keyframes garden-settle{from{translate:0 -8%}75%{translate:0 1%}to{translate:0 0}}
+@keyframes garden-dream{0%{opacity:0;translate:0 5px}28%,63%{opacity:.9}100%{opacity:0;translate:0 -12px}}
+@keyframes garden-hop{0%,100%{translate:0 0;scale:1}15%{scale:1.04 .94}42%{translate:0 -19%;scale:.97 1.05}72%{translate:0 0;scale:1.05 .95}88%{translate:0 -4%;scale:1}}
+@keyframes garden-spark{0%{opacity:0;scale:.45}25%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--fly) -89px;scale:1.05}}
+@media(prefers-reduced-motion:reduce){
+ .garden-burst b{animation:none;translate:var(--fly) -40px}
+}
+@media(max-width:900px),(max-height:540px){
+ .woods-route .flower-task{top:calc(100% + 7px);left:var(--edge-left);font-size:.78rem;gap:6px;padding:4px 9px 4px 7px;min-height:40px}
+ .flower-task .flower-crown{width:33px}
+ .flower-task em{font-size:.76rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .woods-route .flower-task{top:8px;left:50%;transform:translateX(-50%);min-height:34px}
+}
+@media(orientation:landscape) and (max-height:540px) and (max-width:570px){
+ .flower-task b{display:none}
+}
+
+/* The passport uses the same paper, illustrations and headline type as the trail. */
+#panel:has(.passport-pages) .cap{background:linear-gradient(102deg,#e6ecd773,#fff1ce4d)}
+#panel:has(.passport-pages) #kicker{color:#46674e}
+#panel:has(.passport-pages) #base{display:flex;justify-content:space-between;color:#6c3c39;font-weight:600;gap:12px}
+#panel:has(.passport-pages) #base a{text-decoration:none;padding:4px 0}
+.passport-pages .picnic-page{
+ display:flex;align-items:center;gap:18px;position:relative;isolation:isolate;
+ padding:16px 20px;border-radius:16px;background:linear-gradient(114deg,#f4e5c6aa,#f6e8c277),url(assets/paper.svg);
+ border:1px solid #d7be93;outline:1px dashed #bca581;outline-offset:-6px
+}
+.passport-pages .picnic-page.earned{background:linear-gradient(115deg,#e1ebd4ad,#fbf0d9bd),url(assets/paper.svg);border-color:#9db08c;outline-color:#99ab8a}
+.picnic-print{position:relative;flex:none;width:25%;max-width:135px;aspect-ratio:1;rotate:-7deg}
+.picnic-print:before{content:'';position:absolute;inset:1%;border-radius:50%;background:#fff9e7ab;border:4px double #b58c5b;z-index:-1}
+.picnic-print img{width:100%;display:block}
+.earned .picnic-print:before{border-color:#538163}
+.earned .picnic-print:after,.passport-pages .pv-stamp:not(.missing) i:after{
+ content:'✓';position:absolute;bottom:1%;right:4%;display:grid;place-items:center;font:600 1rem var(--sans);
+ background:#466e51;color:#fffbea;border-radius:50%;border:2px solid #fff7e7;width:1.5rem;height:1.5rem
+}
+.picnic-copy small{letter-spacing:.095em;font-size:.75rem;text-transform:uppercase;color:#875039;font-weight:600}
+.earned .picnic-copy small{color:#3c6042}
+#inner .picnic-copy h3{margin:3px 0 5px;font-size:2.1rem;letter-spacing:-.04em;line-height:1.07}
+#inner .picnic-copy p{margin:0 0 6px;max-width:37ch;font-size:.93rem;line-height:1.4}
+.picnic-copy>div{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.picnic-copy :is(a,button){font-weight:600;font-size:.86rem;text-decoration:none;color:#844139;padding:8px 0}
+.picnic-copy button{border-radius:40px;background:#44624a;color:#fff9eb;padding:9px 13px}
+#inner .passport-pages>h3{display:flex;align-items:center;justify-content:space-between;margin:23px 0 12px;letter-spacing:-.03em;font-size:1.65rem}
+#inner .passport-pages>h3 small{color:#49664d;font:600 .82rem var(--sans);letter-spacing:.04em}
+#inner .passport-pages>p{font-size:.9rem;margin:-5px 0 14px;color:#66483e}
+.passport-pages .pv-stamps{gap:15px 8px}
+.passport-pages .pv-stamp{align-content:start;text-decoration:none;line-height:1.25;font-weight:500;color:#3e5943}
+.passport-pages .pv-stamp.missing{color:#704b39}
+.passport-pages .pv-stamp i{position:relative;transition:transform .22s ease;box-shadow:0 1px 4px #68402716}
+.passport-pages .pv-stamp.missing i{border:1.4px dashed #a48766;filter:sepia(.3) saturate(.75);opacity:.78;background-color:#f6ecd6}
+.passport-pages .pv-stamp:not(.missing) i:after{font-size:.74rem;width:1.18rem;height:1.18rem;right:-6%;bottom:-3%}
+.passport-pages .pv-stamp:is(:hover,:focus-visible) i{opacity:1;filter:none;transform:translateY(-3px) scale(1.04)}
+.passport-pages .portfolio-stops{grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px dashed #c9b192;padding-bottom:19px}
+.portfolio-stops .pv-stamp{font-size:.78rem}
+.portfolio-stops i{background-size:82% auto}
+.passport-pages details{margin:20px 0 0;border-top:1px dashed #c9b192;padding-top:15px}
+.passport-pages summary{font-weight:500;color:#674531;cursor:pointer}
+@media(max-width:620px){
+ .passport-pages .picnic-page{gap:9px;padding:13px 12px}
+ #inner .picnic-copy h3{font-size:1.69rem}
+ #inner .picnic-copy p{font-size:.875rem}
+ .picnic-copy small{font-size:.7rem;letter-spacing:.04em}
+ .picnic-copy :is(a,button){font-size:.77rem}
+ .picnic-copy button{padding:8px 10px}
+ .picnic-copy>div{gap:2px 8px}
+ .passport-pages .portfolio-stops{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .passport-pages .pv-stamps{gap:12px 7px}
+ #inner .passport-pages>h3{margin-top:18px;font-size:1.5rem}
+ #panel:has(.passport-pages) #base{font-size:clamp(.74rem,3.3vw,.9rem)}
+}

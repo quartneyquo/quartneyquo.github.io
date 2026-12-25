@@ -58,9 +58,6 @@ async function makeKeepsake(){
 }
 function checkCollection(){
   if(collected.size!==stops.length)return;
-  book.classList.add('complete');
-  book.querySelector('span').textContent='Postcard';
-  book.setAttribute('aria-label','All six stamps collected. Open your souvenir postcard.');
   $('#progress').textContent='All six stamps! Your San Francisco postcard is ready.';
   if(!keepsakeReady){
     keepsakeReady=makeKeepsake().then(()=>{

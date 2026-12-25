@@ -21,7 +21,8 @@ export function picnic(root,api,{area,points,length=0,go,position}){
  const saved=api.read(key,null)
  const counts=Object.fromEntries(foods.map(f=>[f,Number.isSafeInteger(saved?.counts?.[f])?Math.max(0,saved.counts[f]):0]))
  const picked={...saved?.picked}
- const save=()=>api.save(key,{counts,picked})
+ let foundCount=Number.isSafeInteger(saved?.foundCount)?saved.foundCount:Object.values(counts).reduce((a,b)=>a+b,0)
+ const save=()=>api.save(key,{counts,picked,foundCount})
  const basket=document.createElement('button')
  basket.className='snack-basket'
  basket.innerHTML=picnicArt('basket')+'<span></span>'
@@ -35,17 +36,19 @@ export function picnic(root,api,{area,points,length=0,go,position}){
   basket.setAttribute('aria-label','Picnic basket, '+n+(n===1?' snack':' snacks'))
   basket.title='Picnic basket'
  }
- function react(kind,feeding=false){
+ function react(kind,feeding=false,won=false){
   score()
+  paca.dispatchEvent(new CustomEvent('snack',{detail:{feeding,won,foundCount}}))
   const word=names[kind]
   live.textContent=feeding?'Opaca ate '+article(kind)+' '+kind:word+' collected'
   const pop=document.createElement('span')
   pop.className='picnic-pop'
-  pop.innerHTML=picnicArt(kind)+(feeding?'♡':'+1')
+  pop.innerHTML=won?'Crown earned!':picnicArt(kind)+(feeding?'♡':'+1')
+  if(won){live.textContent+=' · Flower crown and picnic stamp earned';pop.classList.add('prize-pop')}
   pop.setAttribute('aria-hidden','true')
   paca.querySelector('.picnic-pop')?.remove()
   paca.append(pop)
-  setTimeout(()=>pop.remove(),1050)
+  setTimeout(()=>pop.remove(),won?2100:1050)
  }
  function feed(kind=foods.find(f=>counts[f])){
   if(!kind||!counts[kind]){show();return}
@@ -95,11 +98,16 @@ export function picnic(root,api,{area,points,length=0,go,position}){
    }
    if(button.hidden && now-picked[id]>=growTime && Math.hypot(item.copy-pos[0],point[1]-pos[1])>180)button.hidden=false
    if(!button.hidden && last && crossed(last,pos,point,length)){
-    button.hidden=true;picked[id]=now;counts[kind]++;found=kind
+    button.hidden=true;picked[id]=now;counts[kind]++;foundCount++;found=kind
    }
   }
   last=pos
-  if(found){save();react(found)}
+  if(found){
+   save()
+   const won=foundCount>=3&&!api.has('picnic:flowers')
+   if(won)api.earn('picnic:flowers')
+   react(found,false,won)
+  }
  }
  function size(z){
   if(Math.abs(scale-z)<.001)return

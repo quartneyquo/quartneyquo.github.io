@@ -52,17 +52,51 @@ let noticeTimer;
 const hints=['Browse the photos or explore four AI Valley events.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
 const collected = new Set();
 const stampKey='panchita-stamps-v2';
-try {
-  const stamps=sessionStorage.getItem(stampKey);
-  if(stamps){
-    for(const key of JSON.parse(stamps))if(stops.includes(key))collected.add(stops.indexOf(key));
-  }else{
-    // Keep stamps earned on the five-stop trail before the bakery opened.
-    for(const old of JSON.parse(sessionStorage.getItem('opaca-stamps-v1')||'[]')){
-      if(Number.isInteger(old)&&old>=0&&old<5)collected.add(old>=3?old+1:old);
+const passportKey='pacaverse.stamps.v1';
+const villageStamps=['travel','bakery','chef','language','plate','life','arcade','care','money','job','potluck','holiday'].map(id=>'demo:'+id);
+villageStamps.push('picnic:flowers');
+function readStampList(key,session=false){
+  try {
+    const value=JSON.parse((session?sessionStorage:localStorage).getItem(key));
+    if(Array.isArray(value))return value;
+  } catch {}
+  return [];
+}
+// Merge the old per-tab trail even when another tab has started a passport.
+for(const id of readStampList(stampKey,true)){
+  if(stops.includes(id))collected.add(stops.indexOf(id));
+}
+for(const old of readStampList('opaca-stamps-v1',true)){
+  // The bakery was inserted before the original village and about stops.
+  if(Number.isInteger(old)&&old>=0&&old<5)collected.add(old>=3?old+1:old);
+}
+function syncPassport(){
+  const trailIds=new Set(readStampList(stampKey));
+  const passport=new Set(readStampList(passportKey));
+  const previousTrail=trailIds.size, previousTotal=passport.size;
+  stops.forEach((id,i)=>{
+    if(trailIds.has(id)||passport.has('trail:'+id))collected.add(i);
+    if(collected.has(i)){
+      trailIds.add(id);
+      passport.add('trail:'+id);
     }
+  });
+  // Preserve unrelated Pacaverse awards. Only new records need a cross-tab write.
+  try {
+    if(trailIds.size>previousTrail)localStorage.setItem(stampKey,JSON.stringify([...trailIds]));
+    if(passport.size>previousTotal)localStorage.setItem(passportKey,JSON.stringify([...passport]));
+  } catch {
+    try{sessionStorage.setItem(stampKey,JSON.stringify([...trailIds]))}catch{}
   }
-} catch {}
+  const total=stops.length+villageStamps.length;
+  const count=collected.size+villageStamps.filter(key=>passport.has(key)).length;
+  const score=count+'/'+total;
+  document.querySelectorAll('[data-passport-count]').forEach(el=>{
+    if(el.textContent!==score)el.textContent=score;
+  });
+  book.setAttribute('aria-label','Open passport, '+count+' of '+total+' stamps collected');
+  book.classList.toggle('complete',count===total);
+}
 function stopArt(i){
   return links[i].hash==='#bakes'?'bakes-mark.webp':'stop-'+(i+1)+'.webp';
 }
@@ -86,12 +120,10 @@ const impressions=pins.map((pin,i)=>{
   return link;
 });
 function showStamps(){
+  syncPassport();
   const count=collected.size;
-
-  $('#score').textContent=count+'/'+stops.length;
   $('#delivery-label').textContent=count===stops.length?'Personalize your postcard':'Open your stamp book';
-  book.setAttribute('aria-label','Trail map, '+count+' of '+stops.length+' stamps collected');
-  if(count<stops.length)$('#progress').textContent=count+' of '+stops.length+' stamps collected';
+  if(count<stops.length)$('#progress').textContent=count+' of '+stops.length+' portfolio stamps collected';
   pins.forEach((pin,i)=>{
     pin.classList.toggle('stamped',collected.has(i));
     links[i].classList.toggle('stamped',collected.has(i));
@@ -107,7 +139,6 @@ function collect(i){
   if(collected.has(i))return;
   collected.add(i);
   if(i===0 && !trail.open)showHeart(hiker);
-  try{sessionStorage.setItem(stampKey,JSON.stringify([...collected].map(i=>stops[i])))}catch{}
   showStamps();
   clearTimeout(noticeTimer);
   const complete=collected.size===stops.length;
@@ -129,6 +160,10 @@ document.addEventListener('click',event=>{
   if(link && (link.href===links[villageIndex].href || link.closest('#village')))collect(villageIndex);
 });
 showStamps();
+window.addEventListener('pageshow',showStamps);
+window.addEventListener('storage',event=>{
+  if(event.key===stampKey||event.key===passportKey)showStamps();
+});
 function openBook(){
   stampNotice.hidden=true;
   choose(Math.min(currentStop,homeIndex));
@@ -222,7 +257,6 @@ window.addEventListener('load',schedule);
 new ResizeObserver(schedule).observe(document.body);
 pauseButton.addEventListener('click',schedule);
 syncTrack();
-book.onclick=openBook;
 stampNotice.onclick=openBook;
 trail.addEventListener("close",schedule);
 $('#postman').onclick=openBook;
