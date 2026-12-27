@@ -5,16 +5,42 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // Run the shipped PeerJS adapter and lobby without booting the WebGL renderer.
-const html = fs.readFileSync(path.resolve(__dirname, '../public/arcade/games/island-rally/index.html'), 'utf8');
-const start = html.indexOf('var o4="ABCDEFGH');
-const end = html.indexOf('xt();St();yt();', html.indexOf('function A4('));
-assert.ok(start >= 0 && end > start, 'Expected Island Rally networking code in the game bundle');
-const loadLobby = new Function('D1', 'document', `
-  const e4 = { iceServers: [] }, ri = Array(9), cs = i => Number.isInteger(i) && i >= 0 && i < ri.length;
-  const $n = [{name: 'Track'}], qt = [''], je = () => '', Js = je, g2 = je, xt = je, St = je, yt = je;
-  ${html.slice(start, end)}
-  return A4;
-`);
+const { compileFunction } = require('node:vm');
+const file = path.resolve(__dirname, '../public/arcade/games/island-rally/index.html');
+const html = fs.readFileSync(file, 'utf8');
+
+// Anchor the slice on the room alphabet and the public lobby return value.
+// The room prefix, minified identifiers and module initializers change between builds.
+const start = html.search(/\bvar\s+[\w$]+\s*=\s*["']ABCDEFGHJKLMNPQRSTUVWXYZ23456789["']/);
+const end = /get\s+match\(\)\s*\{[^}]*\}\s*,\s*get\s+live\(\)\s*\{[^}]*\}\s*\}\s*\}/.exec(html.slice(start));
+assert.ok(start >= 0 && end, 'Missing Island Rally lobby in ' + file);
+const code = html.slice(start, start + end.index + end[0].length);
+function binding(pattern, source = code) {
+  const match = pattern.exec(source);
+  assert.ok(match, 'Missing lobby dependency ' + pattern + ' in ' + file);
+  return match[1];
+}
+const lobby = binding(/([\w$]+)\(\{\s*profile:\s*\(\)\s*=>\s*\(\{\s*driver:/, html);
+const peer = binding(/\bnew\s+([\w$]+)\([^;]*?["']guest-["']/);
+const ice = { iceServers: [] };
+const empty = () => '';
+const drivers = Array(9);
+const dependencies = {
+  [binding(/([\w$]+)(?:\.defaultConfig)?\.iceServers\.map\(/)]: { ...ice, defaultConfig: ice },
+  [binding(/%\s*([\w$]+)\.length/)]: drivers,
+  [binding(/([\w$]+)\([\w$]+\.driver\)/)]: i => Number.isInteger(i) && i >= 0 && i < drivers.length,
+  [binding(/([\w$]+)\[[\w$]+\]\.name/)]: [{ name: 'Track' }],
+  [binding(/src="'\s*\+\s*([\w$]+)\[/)]: [''],
+  [binding(/([\w$]+)\(["']close["']\)/)]: empty,
+  [binding(/([\w$]+)\(0\)\s*\+\s*["']<b>VS/)]: empty,
+  [binding(/([\w$]+)\([\w$]+\.driver,\s*[\w$]+\)/)]: empty,
+};
+// Only stub the zero-argument module initializers between the adapter and lockstep.
+const init = code.match(/\}\s*((?:[\w$]+\(\);\s*)+)(?=var\s)/)?.[1] || '';
+for (const [name] of init.matchAll(/[\w$]+(?=\(\);)/g)) dependencies[name] = empty;
+const loadLobby = compileFunction(code + '\nreturn ' + lobby + ';',
+  [...Object.keys(dependencies), peer, 'document'], { filename: file })
+  .bind(null, ...Object.values(dependencies));
 
 function room(t, size) {
   t.mock.timers.enable({ apis: ['Date', 'setInterval', 'setTimeout'] });
