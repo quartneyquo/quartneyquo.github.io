@@ -1,5 +1,13 @@
 export const games = [
   {
+    id: 'picnic-pals', title: 'Picnic Pals', label: 'Woodland trivia',
+    description: 'Roll with Panchita and friends. Answer questions on crowned spaces to win six pieces, then race back to the picnic for one last question.',
+    detail: '900 questions · 1–4 players · Solo, pass and play or online · Opens in a new tab',
+    image: '/arcade/share/picnic-pals.jpg',
+    href: 'https://picnic-pals-woodland-trivia.courtneythko.chatgpt.site/',
+    launchInNewTab: true,
+  },
+  {
     id: 'alpaca-rush', title: 'Alpaca Rush', label: 'A pastel team shooter',
     description: 'Pick your hero and rescue Mochi or Momo in a first-person capture-the-alpaca battle. Practice solo or team up and take on friends in PvP.',
     detail: '3D FPS · Solo or Team PvP · Keyboard and mouse · Opens in a new tab',
