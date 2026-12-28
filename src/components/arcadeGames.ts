@@ -1,8 +1,8 @@
 export const games = [
   {
     id: 'picnic-pals', title: 'Picnic Pals', label: 'Woodland trivia',
-    description: 'Roll with Panchita and friends. Answer questions on crowned spaces to win six pieces, then race back to the picnic for one last question.',
-    detail: '900 questions · 1–4 players · Solo, pass and play or online · Opens in a new tab',
+    description: 'Explore 72 spaces with Panchita and friends. Win six pieces on crowned spaces, then race back to the picnic for one last question.',
+    detail: '1,800 questions · 1–4 players · Solo, pass and play or online · Opens in a new tab',
     image: '/arcade/share/picnic-pals.jpg',
     href: 'https://picnic-pals-woodland-trivia.courtneythko.chatgpt.site/',
     launchInNewTab: true,
