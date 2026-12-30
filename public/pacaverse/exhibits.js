@@ -1,4 +1,4 @@
-import { shows, photo, mountAlbum } from './museum.js?v=brief'
+import { shows, photo, mountAlbum } from './museum.js?v=valley-first'
 
 const rooms = {
   dogs: ['The rescue garden', 'pearle', 'Back to the first hackathon'],
@@ -119,7 +119,7 @@ function brunch({keeps,draw,award,api}){
     const collected=keeps.has('teacup')
     const text=seat<0?
       `<h3>Pull up a <em>chair</em></h3>
-       <p>We set one long table for 25 founders. Tap a teacup or choose a topic to join in.</p>
+       <p>Our table brought together a16z Speedrun and YC founders, Forbes 30 Under 30 honorees and investors. Tap a teacup to join in.</p>
        <div class="ex-menu">${talks.map(([name],n)=>btn('seat'+n,
           `<span aria-hidden="true" class="ex-saucer ex-cup-${n}"></span>${name}${api.icon('right')}`,'ex-seat')).join('')}
        </div>`:

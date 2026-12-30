@@ -17,15 +17,14 @@ before(async () => {
     .replace(/\.\/pins\.js\?v=[\w-]+/,moduleURL(studio('pins.js')))))
 })
 
-test('project links, including retired game bookmarks, resolve to the same five writeups', () => {
+test('AI Valley opens first and project bookmarks still resolve to their original writeups', () => {
   const {initialStory,studioIds}=notebook
-  assert.deepEqual(studioIds,['pearle','nvidia','valley','village','sketchbook'])
+  assert.deepEqual(studioIds,['valley','pearle','nvidia','village','sketchbook'])
   for(const [index,id] of studioIds.entries()){
-    for(const suffix of ['','/brief','/play'])assert.equal(initialStory('#studio/'+id+suffix,'sketchbook'),index)
-    assert.equal(initialStory('#studio',id),index)
+    for(const suffix of ['','/brief','/play'])assert.equal(initialStory('#studio/'+id+suffix),index)
   }
-  assert.equal(initialStory('#studio/valley/brief/berlin'),2)
-  assert.equal(initialStory('#studio','1'),3)
+  assert.equal(initialStory('#studio/valley/brief/berlin'),0)
+  assert.equal(initialStory('#studio/valley/brief/clinic'),0)
   assert.equal(initialStory('#studio/unknown'),0)
   assert.equal(initialStory('#studio'),0)
 })
@@ -89,7 +88,7 @@ test('project briefs link to the original work and separate personal tools from 
 test('AI Valley combines operating scope with six event stories, five albums and three galleries', () => {
   const html=projects.brief({id:'valley'},{icon:()=>''})
   assert.match(html,/\$50K\+.*sponsorship revenue.*15K\+.*127.*The problem.*50\+ companies/s)
-  assert.match(html,/independently produced.*Berlin.*34 guests/s)
+  assert.match(html,/independently produced.*Berlin.*NVIDIA GTC.*40 minutes/s)
   assert.equal((html.match(/data-program="/g)||[]).length,6)
   assert.equal((html.match(/#museum\/\w+\/album/g)||[]).length,5)
   assert.equal(Object.values(programs).reduce((sum,e)=>sum+e.projects,0),127)
@@ -102,6 +101,25 @@ test('AI Valley combines operating scope with six event stories, five albums and
     const url='https://www.aivalley.io/events/'+e.slug+(e.projects?'/projects':'')
     assert.ok(html.includes('href="'+url+'"'))
     for(const file of [e.photo,'..'+e.poster])assert.ok(studio(file).length>0)
+  }
+})
+
+test('event stories credit Courtney’s demo and brunch guests and describe Berlin through the screening', () => {
+  const {clinic,brunch,berlin}=programs
+  assert.deepEqual(Object.keys(programs).slice(0,3),['clinic','brunch','berlin'])
+  for(const copy of [clinic.highlight,clinic.story]){
+    assert.match(copy,/Doctor Hog/)
+    assert.match(copy,/GMI Cloud Ambassador/)
+  }
+  assert.match(clinic.story,/GMI Cloud MCP/)
+  assert.match(brunch.story,/a16z Speedrun.*Y Combinator.*Forbes 30 Under 30 honorees/)
+  assert.match(berlin.outcome,/40 minutes.*screening/)
+  for(const filename of ['public/pacaverse/studio-events.js','src/data/trips.ts','src/components/PortfolioHomepage.tsx']){
+    const copy=readFileSync(path.join(__dirname,'..',filename),'utf8')
+    assert.doesNotMatch(copy,/\b34 (?:guests|attendees|people|participants)\b/i)
+    assert.match(copy,/GMI Cloud Ambassador/)
+    assert.match(copy,/Doctor Hog/)
+    assert.match(copy,/Speedrun.*YC founders.*Forbes 30 Under 30/)
   }
 })
 

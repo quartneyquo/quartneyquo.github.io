@@ -1,6 +1,18 @@
-import {programs,projectCount} from './studio-events.js?v=casebook'
+import {programs,projectCount} from './studio-events.js?v=valley-first'
 
 export const work={
+  valley:{
+    role:'Chief Operating Officer', period:'Sep 2025 – Present · San Francisco & Berlin',
+    title:'Developer partnerships at AI Valley',
+    problem:'Partners wanted to know which tools developers tried and what they built. How could I show that across dozens of teams?',
+    scope:'I lead developer marketing and partnerships. I secured $50K+ in sponsorships by reaching out to 50+ companies and negotiating packages from $1K to $15K+. I worked with partners on workshops, challenges and cloud credits for builders.',
+    stats:[['$50K+','sponsorship revenue'],['15K+','community members'],[String(projectCount),'projects across 3 hackathons']],
+    tools:[
+      ['GMI Cloud MCP','I used it to select an image model and check generation costs for my Doctor Hog demo.'],
+      ['Luma','I managed registration and guest lists.'],
+      ['AI Valley project gallery','I checked which tools teams used. At Build What You Love, 19 of 49 projects listed Replit.']
+    ]
+  },
   pearle:{
     role:'Founder & product lead', period:'Mar – Sep 2025',
     title:'From saved posts to a shared itinerary',
@@ -30,17 +42,6 @@ export const work={
     decisionTitle:'What counted as time saved?',
     decision:'I counted the full time a teammate spent processing an order, including any manual steps. The total fell from two hours to 30 minutes, saving 90 minutes per order.',
     shortTools:'Python · Claude Code, then Codex'
-  },
-  valley:{
-    role:'Chief Operating Officer', period:'Sep 2025 – Present · San Francisco & Berlin',
-    title:'Developer partnerships at AI Valley',
-    problem:'How do I get builders to try a partner’s tool and show what they made with it? For Dogathon, I started by bringing rescue dogs and developers into the same room.',
-    scope:'I lead developer marketing and partnerships. I secured $50K+ in sponsorships by reaching out to 50+ companies and negotiating packages from $1K to $15K+. I worked with partners on workshops, challenges and cloud credits for builders.',
-    stats:[['$50K+','sponsorship revenue'],['15K+','community members'],[String(projectCount),'projects across 3 hackathons']],
-    tools:[
-      ['Luma','Registration and guest lists'],
-      ['AI Valley project gallery','I checked which tools teams used. At Build What You Love, 19 of 49 projects listed Replit.']
-    ]
   },
   village:{
     role:'Designer & developer', period:'Paca Village',

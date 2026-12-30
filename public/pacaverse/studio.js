@@ -1,10 +1,10 @@
 import {icon as pin} from './pins.js?v=souvenirs'
-import {brief} from './studio-work.js?v=casebook'
-
-const storyKey='paca.journal.studio'
-const legacy=['pearle','village','sketchbook']
+import {brief} from './studio-work.js?v=valley-first'
 
 const stories=[
+  {
+    id:'valley', name:'AI Valley', badge:pin('valley')
+  },
   {
     id:'pearle', name:'Pearle', badge:pin('pearle'),
     more:'See the original screens',
@@ -20,9 +20,6 @@ const stories=[
     id:'nvidia', name:'NVIDIA', badge:pin('nvidia')
   },
   {
-    id:'valley', name:'AI Valley', badge:pin('valley')
-  },
-  {
     id:'village', name:'Paca Village', badge:'<img src="assets/jr-house.webp" alt="">',
     more:'See the village in action', href:'../paca-village/#pacamoney'
   },
@@ -33,10 +30,9 @@ const stories=[
 ]
 export const studioIds=stories.map(s=>s.id)
 
-// Old /play bookmarks and current writeups share the same project ID.
-export function initialStory(hash,saved){
-  const id=hash.split('/')[1]||legacy[saved]||saved
-  return Math.max(0,studioIds.indexOf(id))
+// Entering the Studio always starts with AI Valley. Project bookmarks keep their destination.
+export function initialStory(hash){
+  return Math.max(0,studioIds.indexOf(hash.split('/')[1]))
 }
 
 function focusStep(target,section){
@@ -91,9 +87,7 @@ function showWork(sheet,s,api){
 }
 
 export function studio(root,api){
-  let saved
-  try{saved=sessionStorage.getItem(storyKey)}catch{}
-  let index=initialStory(location.hash,saved)
+  let index=initialStory(location.hash)
   root.innerHTML=`<section class="st-desk" aria-labelledby="st-title">
     <header class="st-heading">
       <div>
@@ -134,7 +128,6 @@ export function studio(root,api){
     turns[1].querySelector('span').textContent=stories[(index+1)%count].name
     root.querySelector('.st-count').textContent=`Project ${index+1} of ${count}`
     if(s.id!=='valley')history.replaceState(null,'','#studio/'+s.id+'/brief')
-    try{sessionStorage.setItem(storyKey,s.id)}catch{}
     if(turn){
       tabs[index].focus({preventScroll:true})
       root.querySelector('.st-heading').scrollIntoView({block:'start'})

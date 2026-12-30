@@ -1,5 +1,7 @@
 import { programs } from '../../public/pacaverse/studio-events.js';
 
+export { programs };
+
 // Keep the homepage, partner links and the Studio on the same six events.
 export const eventPages = {
   berlin: [programs.berlin.name, programs.berlin.slug],

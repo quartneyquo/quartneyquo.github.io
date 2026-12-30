@@ -1,5 +1,31 @@
 import { Trip, Stop } from '@/types';
+import { programs } from './aiValley';
 import { pacaProducts } from './pacaProducts';
+
+function eventStop(key: 'berlin' | 'commerce' | 'clinic', id: string, tag: string): Stop {
+  const event = programs[key];
+  return {
+    id,
+    title: event.name,
+    timeLabel: `${event.date}, 2026`,
+    locationLabel: event.location,
+    tag,
+    image: event.poster,
+    imageFit: 'contain',
+    blurb: event.highlight,
+    content: [
+      { type: 'text', title: 'My role', text: event.story },
+      { type: 'text', title: 'What happened', text: event.outcome },
+      {
+        type: 'links',
+        items: [
+          { label: 'Event page →', href: `https://www.aivalley.io/events/${event.slug}` },
+          { label: 'Behind the scenes →', href: `/pacaverse/#studio/valley/brief/${key}` },
+        ],
+      },
+    ],
+  };
+}
 
 export const trips: Trip[] = [
   {
@@ -41,11 +67,11 @@ export const trips: Trip[] = [
                 type: 'bullets',
                 title: 'Highlights',
                 items: [
-                  'Independently produced From Prompt to Premiere in Berlin for 34 guests, from securing sponsors and booking the venue to running the screening',
+                  'Demoed Doctor Hog live as a GMI Cloud Ambassador at Fix My Agent, showing how to select an image model and estimate generation costs with GMI Cloud MCP',
+                  'Co-hosted Female Founder Brunch with The Tech Bros, bringing together a16z Speedrun and YC founders, Forbes 30 Under 30 honorees and early-stage investors',
+                  'Independently produced From Prompt to Premiere in Berlin during NVIDIA GTC, from securing sponsors to screening the short films guests made in 40 minutes',
                   'Co-hosted Dogathon with Pet Zen for 200 builders and the AI Commerce Gallery with ZooWork at The Walt Disney Family Museum',
-                  'Ran Fix My Agent with PostHog and GMI Cloud so developers could work through production failures with engineers',
-                  'Designed Build What You Love for women and nonbinary builders, then partnered with The Tech Bros on a 25-seat Female Founder Brunch',
-                  'Managed registration in Luma and used the AI Valley project gallery to see which partner tools teams listed. At Build What You Love, 19 of 49 projects named Replit.',
+                  'Designed Build What You Love for women and nonbinary builders. I managed registration in Luma and tracked tool use in the project gallery, where 19 of 49 teams listed Replit.',
                 ],
               },
               {
@@ -511,8 +537,11 @@ export const trips: Trip[] = [
       {
         id: 'latest',
         title: 'Latest',
-        dateLabel: 'August 2026',
+        dateLabel: 'August – October 2026',
         stops: [
+          eventStop('berlin', 'from-prompt-to-premiere', 'Film night'),
+          eventStop('commerce', 'ai-commerce-gallery', 'Hackathon'),
+          eventStop('clinic', 'fix-my-agent', 'Clinic'),
           {
             id: 'pet-zen-dogathon',
             title: 'AI Valley × Pet Zen Dog-a-thon',
@@ -660,7 +689,7 @@ export const trips: Trip[] = [
             timeLabel: 'Apr 2026',
             locationLabel: 'San Francisco, CA',
             image: '/femalebrunch.jpg',
-            blurb: 'An intimate brunch for the women building the next generation of AI companies — cocktails, candor, and community.',
+            blurb: 'A fundraising conversation with a16z Speedrun and YC founders, Forbes 30 Under 30 honorees and early-stage investors.',
             content: [
               {
                 type: 'gallery',
@@ -670,22 +699,14 @@ export const trips: Trip[] = [
               },
               {
                 type: 'text',
-                title: 'Why',
-                text: 'San Francisco runs on rooms — and the rooms that matter most are often the ones women aren\'t in. This brunch flipped that. A small, deliberate gathering of female founders, operators, and investors to swap notes on fundraising, hiring, and the messy parts of building an AI company in 2026.',
+                title: 'Around the table',
+                text: 'I partnered with The Tech Bros to host the brunch. ' + programs.brunch.outcome,
               },
               {
-                type: 'text',
-                title: 'The Format',
-                text: 'No panels. No pitches. Just brunch, real conversation, and a toast to the women going first.',
-              },
-              {
-                type: 'metrics',
-                title: 'The Room',
+                type: 'links',
                 items: [
-                  { label: 'Founders', value: '20+' },
-                  { label: 'Format', value: 'Invite-only' },
-                  { label: 'Vibe', value: 'Candid' },
-                  { label: 'Location', value: 'SF' },
+                  { label: 'Brunch album →', href: '/pacaverse/#museum/brunch/album' },
+                  { label: 'Behind the scenes →', href: '/pacaverse/#studio/valley/brief/brunch' },
                 ],
               },
             ],

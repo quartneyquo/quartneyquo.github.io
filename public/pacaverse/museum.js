@@ -50,8 +50,8 @@ export const shows = [
     id:"brunch",name:"Female Founder Brunch",date:"Apr 12",kind:"Brunch",city:"San Francisco",
     headline:"A table for 25",
     slug:"female-founder-brunch",
-    story:"After our Valentine’s Day hackathon, we wanted a quieter place for women founders to talk about raising money. We set the table for 25.",
-    partner:"The Tech Bros",note:"We teamed up with this accelerator for women in tech to bring early-stage investors and founders together over brunch. We kept the guest list small so they could talk through what it takes to go from seed to Series A.",
+    story:"I brought a16z Speedrun and YC founders, Forbes 30 Under 30 honorees and early-stage investors together for brunch in San Francisco.",
+    partner:"The Tech Bros",note:"After Build What You Love, I teamed up with The Tech Bros to host 25 people at one table. Founders could ask investors directly about the jump from seed to Series A.",
     frames:[
       ["06-Founder-Brunch","Two hosts raising a toast in front of the guests.","We opened with a toast to the women starting companies in the Bay Area."],
       ["album/brunch-16","Guests talking as they arrive in the dining room.","The conversations started before we even sat down."],
