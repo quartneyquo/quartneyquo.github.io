@@ -107,22 +107,22 @@ export function installKeepsakes(api){
     q('.ks-tail a').hidden=id==='firefly'
   }
   const prototypes=[
-    ['pearle','jr-trip.png','Pearle','One friend has a folder full of saved posts. Another wants to skip the Louvre. What happens to lunch?','Pearle turned saved places into individual stops. Friends could swap one without losing the rest of the day.'],
-    ['village','jr-house.webp','Paca Village','A cottage can tell you where an app lives. Can it show what the app does?','The first still previews arrived 44 minutes after the village’s first commit. Thirteen minutes later the previews could move.'],
-    ['sketchbook','jr-dusk.webp','The Bay sketchbook','How do you take a walk home with you?','Six stops became six stamps. A day and night switch changed the view, and a postcard made the walk yours.']
+    ['pearle','jr-trip.png','Pearle','One friend wants to skip the Louvre. What happens to lunch?','Everyone sent Paris posts. One person has to turn the pile into a day that works.'],
+    ['village','jr-house.webp','Paca Village','A cottage can tell you where an app lives. Can it show what the app does?','A visitor is comparing budgeting apps and wants to stay in the village while they look.'],
+    ['sketchbook','jr-dusk.webp','The Bay sketchbook','How do you take a walk home with you?','Someone who explores all six places gets a postcard. The route is up to them.']
   ]
-  // Replay design edge cases from the Studio briefs, not historical bug reports.
+  // Offer an extra constraint without revealing the Studio decision.
   const experiments = {
-    pearle:['Remove the place name','“Lunch at Le Marais” → “Lunch”','A guess adds the wrong stop. Leave the location blank until a friend fills it in.'],
-    village:['Block the animation','The walkthrough won’t load.','An empty doorway would strand the visitor. Keep the still image and a link to the app.'],
-    sketchbook:['Visit the same stop six times','Six visits · One unique stop','A simple counter would unlock the postcard too soon. Count each stop only once.']
+    pearle:['Remove the place name','“Lunch at Le Marais” → “Lunch”','Can a friend spot the missing location before it’s time to go?'],
+    village:['Block the animation','The walkthrough won’t load.','Can the visitor tell what the app does and still get inside?'],
+    sketchbook:['Visit the same stop six times','Six visits · One place','When should the visitor get a postcard?']
   }
   function secret(){
-    return `<section class="ks-secret"><p>Lift a print to see what changed, then try a simulated failure from the design studio.</p><div>
-      ${prototypes.map(([id,file,title,problem,solution])=>`<details><summary><img src="assets/${file}" alt=""><b>${title}</b><span>${problem}</span><i>Lift the print +</i></summary><p>${solution}</p>
+    return `<section class="ks-secret"><p>Lift a print for a design challenge. Try your idea in the Studio, then compare it with mine.</p><div>
+      ${prototypes.map(([id,file,title,problem,brief])=>`<details><summary><img src="assets/${file}" alt=""><b>${title}</b><span>${problem}</span><i>Lift the print +</i></summary><p>${brief}</p>
         <button type="button" data-test="${id}" aria-expanded="false">${experiments[id][0]}</button>
         <p class="ks-result" hidden><strong>${experiments[id][1]}</strong>${experiments[id][2]}</p>
-        <a href="#studio/${id}">Visit the studio →</a></details>`).join('')}
+        <a href="#studio/${id}">Try solving it →</a></details>`).join('')}
       </div><a href="#museum/night">Back to the museum after dark →</a></section>`
   }
   function postcard(){

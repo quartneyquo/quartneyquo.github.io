@@ -9,8 +9,8 @@ import {world as pacaworld} from './world.js?v=33'
 import {woodland} from './woodland.js?v=nap'
 import {mount as archive} from './museum.js?v=souvenirs'
 import {timeline as scrapbook} from './journal.js?v=souvenirs'
-import {studio,studioIds} from './studio.js?v=notebook'
-import {installKeepsakes} from './keepsakes.js?v=souvenirs'
+import {studio,studioIds} from './studio.js?v=your-turn'
+import {installKeepsakes} from './keepsakes.js?v=your-turn'
 import {pins} from './pins.js?v=souvenirs'
 import {wardrobe} from './wardrobe.js?v=souvenirs'
 import {timeMachine as timeline} from './clock.js?v=souvenirs'
@@ -91,7 +91,7 @@ const awards=[
  ['Curator','Explore all five exhibits or play their recaps.',s=>s('museum')===5],
  ['Time traveler','Open all seven memories.',s=>s('time')===7],
  ['Pin collector','Collect all 16 souvenirs for Opaca.',()=>api.keeps.count()===16],
- ['Under the hood','Explore any three Studio stories.',s=>s('studio')>=3],
+ ['Under the hood','Compare your plan with mine in three Studio stories.',s=>s('studio')>=3],
  ['Village regular','Complete all twelve app activities.',s=>s('demo')===12]
 ]
 const read=(k,defaultValue=null)=>{try{return JSON.parse(localStorage.getItem(k))??defaultValue}catch{return defaultValue}}

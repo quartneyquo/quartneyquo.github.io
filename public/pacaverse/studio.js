@@ -1,6 +1,7 @@
 // Stories use public project notes. The exercises are local examples and never
 // submit an order, contact a service or add stamps to the visitor’s real trail.
 import {icon as pin} from './pins.js?v=souvenirs'
+import {challenges,canTest,testPlan} from './studio-cases.js?v=your-turn'
 
 const portfolio='../portfolio/assets/'
 const walkthrough='../project-previews/pacamoney.gif'
@@ -10,9 +11,13 @@ const legacy=['pearle','village','sketchbook']
 const stories=[
   {
     id:'pearle', name:'Pearle', badge:pin('pearle'), role:'Founder & product lead',
-    title:'Who turns the group&nbsp;chat into a trip?',
-    problem:'Me, usually. When I interviewed other travelers, I recognized my own group chat. Everyone sent Instagram posts. One friend still had to open every link and plan the day.',
-    move:'I built Pearle to pull a place and an activity from each caption using AI. My friends knew what they wanted to skip, so I let <mark>anyone edit one stop</mark> without rewriting the trip.',
+    title:'I made one stop easy to change.',
+    problem:'I was usually the friend piecing a trip together. When I interviewed other travelers, I recognized my own group chat. Everyone had Instagram saves. One person still had to turn them into a day.',
+    move:'I asked for dates, a destination and preferences. Then I used AI to pull a place and an activity from each caption. A post about a café could become a stop on Tuesday.',
+    why:'If a friend tapped “Skip it,” I wanted to know what they meant. I put <mark>the vote on the stop</mark> and let anyone move or replace it without regenerating the trip.',
+    check:'Could a friend swap the Louvre, keep lunch and tell everyone exactly what changed?',
+    note:['How did a post become a stop?','Imagine a caption that says “Get the hot chocolate at Angelina in Paris.” I used language models to pull out both the place and the activity. Saving the café alone would lose the reason my friend wanted to go there.'],
+    tryLabel:'Swap a stop in Paris',
     result:'I shipped Pearle in <strong>10 weeks</strong> and refined it with 25+ travelers. Pearle generated <strong>3,900+ itineraries</strong> in beta.',
     more:'See the original screens', exercise:paris,
     detail:{
@@ -25,9 +30,13 @@ const stories=[
   },
   {
     id:'nvidia', name:'NVIDIA', badge:pin('nvidia'), role:'Software operations analyst',
-    title:'Why did one order take two hours?',
-    problem:'My teammates knew which software licenses to order. Only a few specialists knew where each detail belonged in the sales order system.',
-    move:'I sat with those specialists and <mark>mapped each detail to a field</mark>. Then I built a form my teammates could fill out and used Python to handle the formatting.',
+    title:'I started with the specialists.',
+    problem:'My teammates knew what to order. They got stuck translating a license request into the fields our sales system expected. A few people were doing that translation for everyone.',
+    move:'I sat with those specialists and <mark>mapped each detail to a field</mark>. I built a form that let teammates describe the license in terms they already knew.',
+    why:'I gave Python the repetitive work of formatting those details for the order system. In this sample, converting two years to months is a rule. Choosing a missing term would be a guess.',
+    check:'Could two people use the same request and get the same order? Where would your plan ask a person for help?',
+    note:['Why build a form as well as a script?','A script needs consistent inputs. The form gave each piece of the request a home. That let me put the translation in the code once, so the next teammate could focus on the request in front of them.'],
+    tryLabel:'Try the sample form',
     result:'At least <strong>three teammates</strong> could finish an order on their own in <strong>30 minutes</strong>, saving 90 minutes per order.',
     more:'Calculate the time saved', exercise:orders,
     detail:{
@@ -39,25 +48,37 @@ const stories=[
   },
   {
     id:'valley', name:'AI Valley', badge:pin('valley'), role:'Chief operating officer',
-    title:'What if it’s your first hackathon?',
-    problem:'I designed Build What You Love for women and nonbinary builders. A required workshop would eat into build time. Skipping it could leave a first-timer stuck.',
-    move:'I gave people <mark>a choice at the door</mark>. Join a workshop, find a mentor or get straight to work with your team. We also opened a virtual option for people outside San Francisco.',
+    title:'I made the workshop optional.',
+    problem:'I designed Build What You Love for women and nonbinary builders. A single opening session would make a prepared team wait, while a first-timer might still need help afterward.',
+    move:'I gave people <mark>different ways to start</mark>. A workshop covered the tools. A mentor could help with one specific problem. Teams with a plan could go straight to work.',
+    why:'In the exercise you only had two activities. At the actual event we offered all three paths, and people outside San Francisco could build and submit online.',
+    check:'Where would someone go if they got stuck ten minutes after skipping the workshop? Could they still get help from home?',
+    note:['What did people end up building?','We had over 500 registrations. The part I’d show you is what came out of the room. The winning team, Equilibrium AI, used Replit and BEM to turn purchase orders and shipping labels into carbon estimates for individual products.'],
+    tryLabel:'Try each arrival',
     result:'We brought together <strong>150+ participants</strong> in person and online. Teams submitted <strong>49 projects</strong>.',
     more:'See the event album', exercise:arrivals, href:'#museum/love/album'
   },
   {
     id:'village', name:'Paca Village', badge:'<img src="assets/jr-house.webp" alt="">', role:'Designer & developer',
-    title:'What’s behind that little door?',
-    problem:'I wanted people to explore my apps without opening a dozen tabs. A cottage gave each app an address, but a pink roof tells you very little about budgeting.',
-    move:'I started with a screenshot of PacaMoney. You could read the numbers, but what happens after a tap? I added <mark>a walkthrough you can pause</mark> and kept the still as a backup.',
-    result:'Even if the animation fails, you can still see a <strong>sample budget</strong> and open the app.',
+    title:'I kept a still frame handy.',
+    problem:'I wanted a visitor to understand PacaMoney before opening another tab. A screenshot showed the numbers, but it couldn’t show what changed after a tap.',
+    move:'I added a short walkthrough with <mark>a pause button</mark>. If you’re trying to read how much you spent on groceries, the last thing you want is the screen changing under you.',
+    why:'I kept the still for visitors who prefer less motion and for times when the animation fails. The app link works independently of the preview.',
+    check:'If the walkthrough never plays, can you see a sample budget and get to the app? What if you want to stop on one frame?',
+    note:['How do you pause a moving image?','The walkthrough is a GIF, so there’s no built-in pause button. I use a canvas to take a picture when you tap pause. If the browser can’t capture it, I already have the original screenshot to show you.'],
+    tryLabel:'Test the preview',
+    result:'I used this preview for <strong>five village apps</strong>. You can peek at a budget in PacaMoney or a flashcard in Paca中文 before opening either one.',
     more:'See the village in action', exercise:village, href:'../paca-village/#pacamoney'
   },
   {
     id:'sketchbook', name:'My portfolio', badge:'<img src="assets/panchita.webp" alt="">', role:'Designer & developer',
-    title:'Does visiting one stop six times count?',
-    problem:'I wanted visitors to earn a postcard by exploring my portfolio in any order. If I counted every visit, scrolling back and forth over one section could finish the whole trail.',
-    move:'I gave <mark>each stop its own stamp</mark>. Your browser remembers which places you’ve seen. You can double back or return tomorrow and still see exactly what’s missing.',
+    title:'I gave each place its own stamp.',
+    problem:'A count of five tells you how close you are. It can’t tell you which stop you missed. I wanted the passport to answer both questions, even if you took a different route.',
+    move:'I gave every stop an ID and saved the IDs in <mark>a set in the browser</mark>. Add AI Valley three times and it still takes up one spot. Compare the set with the full list and you can see what’s left.',
+    why:'That let me keep the walk open-ended. Come back tomorrow in the same browser and the stamps are there. Name and save the finished postcard right on your device.',
+    check:'Can you tell which stop is missing after five visits? What happens when you go back to the first stop tomorrow?',
+    note:['How does the postcard get made?','Once all six places are in the set, I draw the Bay, Opaca, the stamps and an optional name on a 1,500 × 1,000 canvas. The browser turns that drawing into a picture you can save without sending me your name.'],
+    tryLabel:'Try the stamp book',
     result:'Collect <strong>six different stamps</strong> and the browser draws a San Francisco postcard you can personalize and save.',
     more:'Walk the real trail', exercise:stampBook, href:'../#ai-valley'
   }
@@ -73,12 +94,186 @@ function initialStory(){
   }catch{return 0}
 }
 
+// Drafts belong to one open notebook. Only the project ID and existing
+// passport stamps persist. The reveal is reached through a tested plan.
+function newDraft(){
+  return {write:false,text:'',values:{},step:'plan'}
+}
+
+function artwork(id){
+  switch(id){
+    case 'pearle':return `<div class="st-paris"><div><img src="${portfolio}travel-world.webp" alt=""></div><img src="assets/opaca-pearle.webp" alt=""></div>`
+    case 'nvidia':return `<div class="st-renewal"><div><b>Renewal request</b>12 seats · 2 years</div><img src="assets/opaca-nvidia.webp" alt=""></div>`
+    case 'valley':return `<div class="st-snapshot"><img src="assets/01-Build-What-You-Love.webp" alt=""></div>`
+    case 'village':return `<div class="st-door"><img src="assets/jr-house.webp" alt=""><img src="assets/panchita.webp" alt=""></div>`
+    case 'sketchbook':return `<div class="st-snapshot"><img src="assets/jr-bay.webp" alt=""></div>`
+  }
+}
+
+function groupMarkup({key,question,numbers,options,pick}){
+  if(numbers)return `<fieldset><legend>${question}</legend>
+    <div class="st-entries">${numbers.map(([field,label])=>`<label>${label}
+      <input type="text" inputmode="numeric" name="${field}" maxlength="3" pattern="[1-9][0-9]{0,2}" required aria-describedby="st-range"></label>`).join('')}</div>
+    <p id="st-range">Use whole numbers from 1 to 999.</p></fieldset>`
+  const hasDetails=options.some(o=>o[2])
+  return `<fieldset><legend>${question}</legend>
+    <div class="st-choices ${hasDetails?'st-lines':'st-compact'}">
+      ${options.map(([value,title,detail])=>`<label>
+        <input type="${pick?'checkbox':'radio'}" name="${key}" value="${value}" ${pick?'':'required'}>
+        <span>${title}${detail?`<small>${detail}</small>`:''}</span>
+      </label>`).join('')}
+    </div>
+    ${pick?'<p class="st-picked" role="status"></p>':''}</fieldset>`
+}
+
+function plan(sheet,c,draft,api,change){
+  sheet.innerHTML=`<section class="st-brief">
+    <div class="st-label">1 of 3 &nbsp;·&nbsp; The brief</div>
+    <h2 id="st-question">${c.title}</h2>
+    <p>${c.brief}</p>
+    <div class="st-art" aria-hidden="true">${artwork(sheet.dataset.case)}</div>
+    <p class="st-goal"><strong>Your goal</strong>${c.goal}</p>
+  </section>
+  <form class="st-task" aria-labelledby="st-plan-title" autocomplete="off">
+    <h2 id="st-plan-title">${draft.write?'Write your own plan':c.desk}</h2>
+    ${draft.write?`<div class="st-write">
+        <label for="st-idea">What would you do first, and why?</label>
+        <textarea id="st-idea" maxlength="480" rows="6" required aria-describedby="st-privacy" placeholder="I’d start by…"></textarea>
+        <p id="st-privacy">Your idea stays in this open notebook. It won’t be sent or graded.</p>
+      </div>`:c.groups.map(groupMarkup).join('')}
+    <div class="st-controls">
+      <button type="submit" class="st-action" disabled>Test my plan ${api.icon('right')}</button>
+      <button type="button" data-mode>${draft.write?'Use guided choices':'Write my own plan'}</button>
+    </div>
+    <p class="st-after">Try a scenario, then see how I solved it.</p>
+  </form>`
+  const form=sheet.querySelector('form')
+  const submit=form.querySelector('[type=submit]')
+  const inputs=[...form.querySelectorAll('input')]
+  if(draft.write)form.querySelector('textarea').value=draft.text
+  for(const input of inputs){
+    const value=draft.values[input.name]
+    if(input.type==='text')input.value=value||''
+    else input.checked=input.type==='checkbox'?value?.includes(input.value)??false:value===input.value
+  }
+  function update(){
+    if(draft.write)draft.text=form.querySelector('textarea').value
+    else for(const group of c.groups){
+      const {key,pick,numbers}=group
+      if(numbers){
+        for(const [field] of numbers)draft.values[field]=form.elements.namedItem(field).value
+      }else if(pick){
+        const choices=inputs.filter(input=>input.name===key)
+        const checked=choices.filter(input=>input.checked).map(input=>input.value)
+        draft.values[key]=checked
+        const full=checked.length===pick
+        for(const input of choices)input.disabled=full&&!input.checked
+        form.querySelector('.st-picked').textContent=`${checked.length} of ${pick} chosen${full?' · Uncheck one to swap.':''}`
+      }else draft.values[key]=form.elements.namedItem(key).value
+    }
+    submit.disabled=!canTest(c,draft)
+  }
+  update()
+  form.oninput=update
+  form.onsubmit=e=>{
+    e.preventDefault()
+    update()
+    if(canTest(c,draft))change('test')
+  }
+  form.querySelector('[data-mode]').onclick=()=>{
+    draft.write=!draft.write
+    change('plan',draft.write?'textarea':'#st-plan-title')
+  }
+}
+
+function testScenario(sheet,c,result,api,change){
+  sheet.innerHTML=`<section class="st-brief">
+    <div class="st-label">2 of 3 &nbsp;·&nbsp; A test run</div>
+    <h2 id="st-question">${c.surprise}</h2>
+    <p>${c.situation}</p>
+    ${result.trace?`<dl class="st-trace">${result.trace.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`:
+      `<div class="st-art" aria-hidden="true">${artwork(sheet.dataset.case)}</div>`}
+  </section>
+  <section class="st-task st-review">
+    <h2>Your plan</h2><blockquote class="st-summary"></blockquote>
+    ${result.effects?result.effects.map(([key,text])=>`<div><h3>${key}</h3><p>${text}</p></div>`).join(''):
+      `<div><h3>Put your idea to the test</h3><ol>${result.questions.map(q=>`<li>${q}</li>`).join('')}</ol></div>`}
+    <div class="st-controls">
+      <button type="button" class="st-action" data-see>See how I solved it ${api.icon('right')}</button>
+      <button type="button" data-edit>Edit my plan</button>
+    </div>
+  </section>`
+  sheet.querySelector('.st-summary').textContent=result.summary
+  sheet.querySelector('[data-edit]').onclick=()=>change('plan','#st-plan-title')
+  sheet.querySelector('[data-see]').onclick=()=>change('reveal')
+}
+
+function reveal(sheet,s,result,api,change){
+  sheet.innerHTML=`<section class="st-writing" aria-labelledby="st-question">
+    <div class="st-label">3 of 3 &nbsp;·&nbsp; ${s.role}</div>
+    <h2 id="st-question">${s.title}</h2>
+    <p>${s.problem}</p>
+    <p>${s.move}</p>
+    <p>${s.why}</p>
+  </section>
+  <div class="st-outcome">
+    <p class="st-result">${s.result}</p>
+    <div class="st-sources">
+      ${s.href?`<a href="${s.href}">${s.more} ${api.icon('right')}</a>`:`<button type="button" aria-haspopup="dialog">${s.more} ${api.icon('right')}</button>`}
+    </div>
+  </div>
+  <section class="st-task st-review st-compare" aria-labelledby="st-compare-title">
+    <div class="st-compare-top"><h2 id="st-compare-title">Your plan &amp; mine</h2>
+      <img src="assets/${s.id==='village'?'jr-house':s.id==='sketchbook'?'panchita':'opaca-'+s.id}.webp" alt=""></div>
+    <blockquote class="st-summary"></blockquote>
+    ${result.comparison?result.comparison.map(text=>`<p>${text}</p>`).join(''):`<div><h3>What I’d check</h3><p>${s.check}</p></div>`}
+    <details class="st-extra"><summary>${s.note[0]}</summary><p>${s.note[1]}</p></details>
+    <div class="st-controls">
+      <button type="button" class="st-action" data-try>${s.tryLabel} ${api.icon('right')}</button>
+      <button type="button" data-retry>Try another plan</button>
+    </div>
+  </section>
+  <section class="st-practice" aria-labelledby="st-try" hidden></section>`
+  if(s.detail)sheet.querySelector('.st-sources button').onclick=()=>notes(sheet,s,api)
+  sheet.querySelector('.st-summary').textContent=result.summary
+  sheet.querySelector('[data-retry]').onclick=()=>change('plan')
+  const comparison=sheet.querySelector('.st-compare')
+  const practice=sheet.querySelector('.st-practice')
+  const tryButton=sheet.querySelector('[data-try]')
+  tryButton.onclick=()=>{
+    if(!practice.firstElementChild){
+      s.exercise(practice,api)
+      const back=document.createElement('button')
+      back.type='button'
+      back.className='st-compare-back'
+      back.textContent='Back to comparison'
+      back.onclick=()=>{
+        practice.hidden=true
+        comparison.hidden=false
+        tryButton.focus({preventScroll:true})
+        comparison.scrollIntoView({block:'nearest'})
+      }
+      practice.append(back)
+    }
+    comparison.hidden=true
+    practice.hidden=false
+    focusStep(practice.querySelector('h3'),practice)
+  }
+}
+
+function focusStep(target,section){
+  if(target.matches('h1,h2,h3'))target.tabIndex=-1
+  target.focus({preventScroll:true})
+  section.scrollIntoView({block:'nearest'})
+}
+
 export function studio(root,api){
+  const drafts=stories.map(newDraft)
   let index=initialStory()
   root.innerHTML=`<section class="st-desk" aria-labelledby="st-title">
     <header class="st-heading">
       <div class="st-label">Behind the scenes</div>
-      <h1 id="st-title">How I <em>solve problems</em></h1>
+      <h1 id="st-title"></h1>
     </header>
     <div class="st-book">
       <div class="st-tabs" role="tablist" aria-label="Choose a project">
@@ -105,27 +300,39 @@ export function studio(root,api){
     })
     sheet.setAttribute('aria-labelledby',tabs[index].id)
     sheet.dataset.case=s.id
-    sheet.innerHTML=`<section class="st-writing" aria-labelledby="st-question">
-      <div class="st-label">${s.name} &nbsp;·&nbsp; ${s.role}</div>
-      <h2 id="st-question">${s.title}</h2>
-      <p>${s.problem}</p>
-      <p>${s.move}</p>
-    </section>
-    <section class="st-practice" aria-labelledby="st-try"></section>
-    <div class="st-outcome">
-      <p class="st-result">${s.result}</p>
-      <div class="st-sources">
-        ${s.href?`<a href="${s.href}">${s.more} ${api.icon('right')}</a>`:`<button type="button" aria-haspopup="dialog">${s.more} ${api.icon('right')}</button>`}
-      </div>
-    </div>`
-    if(s.detail)sheet.querySelector('.st-sources button').onclick=()=>notes(sheet,s,api)
-    s.exercise(sheet.querySelector('.st-practice'),api)
+    const c=challenges[s.id]
+    const draft=drafts[index]
+    const heading=root.querySelector('#st-title')
+    function show(step,target){
+      const tested=step!=='plan'&&testPlan(c,draft)
+      if(!tested)step='plan'
+      draft.step=step
+      sheet.dataset.step=step
+      if(step==='plan'){
+        heading.innerHTML='How would <em>you solve it?</em>'
+        plan(sheet,c,draft,api,show)
+      }else if(step==='test'){
+        heading.innerHTML='What <em>happens next?</em>'
+        testScenario(sheet,c,tested,api,show)
+      }else{
+        heading.innerHTML='How I <em>solved it</em>'
+        reveal(sheet,s,tested,api,show)
+        api.earn('studio:'+s.id)
+      }
+      if(target){
+        focusStep(sheet.querySelector(target),sheet.querySelector('.st-task'))
+      }else if(target!==false){
+        heading.tabIndex=-1
+        heading.focus({preventScroll:true})
+        root.querySelector('.st-heading').scrollIntoView({block:'start'})
+      }
+    }
+    show(draft.step,false)
     turns[0].querySelector('span').textContent=stories[(index+count-1)%count].name
     turns[1].querySelector('span').textContent=stories[(index+1)%count].name
-    root.querySelector('.st-count').textContent=`${index+1} / ${count}`
+    root.querySelector('.st-count').textContent=`Project ${index+1} of ${count}`
     history.replaceState(null,'','#studio/'+s.id)
     try{sessionStorage.setItem(storyKey,s.id)}catch{}
-    api.earn('studio:'+s.id)
     if(turn){
       tabs[index].focus({preventScroll:true})
       root.querySelector('.st-heading').scrollIntoView({block:'start'})
@@ -233,7 +440,7 @@ function orders(box){
           <select aria-label="Seats to renew"><option>5</option><option selected>12</option><option>30</option></select>
         </label>
         <label>License term
-          <select aria-label="License term"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="">Missing</option></select>
+          <select aria-label="License term"><option value="1">1 year</option><option value="2" selected>2 years</option><option value="3">3 years</option><option value="">Missing</option></select>
         </label>
       </div>
       <dl class="st-fields">
