@@ -107,22 +107,14 @@ export function installKeepsakes(api){
     q('.ks-tail a').hidden=id==='firefly'
   }
   const prototypes=[
-    ['pearle','jr-trip.png','Pearle','One friend wants to skip the Louvre. What happens to lunch?','Everyone sent Paris posts. One person has to turn the pile into a day that works.'],
-    ['village','jr-house.webp','Paca Village','A cottage can tell you where an app lives. Can it show what the app does?','A visitor is comparing budgeting apps and wants to stay in the village while they look.'],
-    ['sketchbook','jr-dusk.webp','The Bay sketchbook','How do you take a walk home with you?','Someone who explores all six places gets a postcard. The route is up to them.']
+    ['pearle','jr-trip.png','Pearle','One friend wants to skip the Louvre. What happens to lunch?','I let friends vote on each stop so they could swap a museum without losing their lunch plans.'],
+    ['village','jr-house.webp','Paca Village','A cottage can tell you where an app lives. Can it show what the app does?','I made a walkthrough people could pause to read the numbers in PacaMoney.'],
+    ['sketchbook','jr-dusk.webp','The Bay sketchbook','How do you take a walk home with you?','I turned six stops around the Bay into a postcard visitors can keep.']
   ]
-  // Offer an extra constraint without revealing the Studio decision.
-  const experiments = {
-    pearle:['Remove the place name','“Lunch at Le Marais” → “Lunch”','Can a friend spot the missing location before it’s time to go?'],
-    village:['Block the animation','The walkthrough won’t load.','Can the visitor tell what the app does and still get inside?'],
-    sketchbook:['Visit the same stop six times','Six visits · One place','When should the visitor get a postcard?']
-  }
   function secret(){
-    return `<section class="ks-secret"><p>Lift a print for a clue. Play the game in the Studio, then see how I solved the problem.</p><div>
+    return `<section class="ks-secret"><p>Lift a print to see the design question behind each project.</p><div>
       ${prototypes.map(([id,file,title,problem,brief])=>`<details><summary><img src="assets/${file}" alt=""><b>${title}</b><span>${problem}</span><i>Lift the print +</i></summary><p>${brief}</p>
-        <button type="button" data-test="${id}" aria-expanded="false">${experiments[id][0]}</button>
-        <p class="ks-result" hidden><strong>${experiments[id][1]}</strong>${experiments[id][2]}</p>
-        <a href="#studio/${id}/play">Play in the Studio →</a></details>`).join('')}
+        <a href="#studio/${id}/brief">Read the writeup →</a></details>`).join('')}
       </div><a href="#museum/night">Back to the museum after dark →</a></section>`
   }
   function postcard(){
@@ -181,12 +173,6 @@ export function installKeepsakes(api){
     if(!el)return
     if(el.matches('[data-close],a[href^="#"]'))panel.close()
     else if(el.dataset.page)show(el.dataset.page)
-    else if(el.dataset.test){
-      const result=el.nextElementSibling
-      result.hidden=!result.hidden
-      el.setAttribute('aria-expanded',String(!result.hidden))
-      el.textContent=result.hidden?experiments[el.dataset.test][0]:'Undo the test'
-    }
     else if(el.dataset.pin){
       chosen=el.dataset.pin
       if(has(chosen)){clip(chosen);changed()}

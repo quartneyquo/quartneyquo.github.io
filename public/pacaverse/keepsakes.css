@@ -79,10 +79,6 @@
 .ks-secret [open] summary{padding-bottom:0}
 .ks-secret details p{border-top:1px dashed var(--hair);margin:10px;padding-top:11px}
 .ks-secret details a{margin:0 10px 6px}
-.ks-secret button[data-test]{margin:0 10px;min-height:44px;border-radius:10px;background:#e0eadb;color:#305340;font:600 .82rem var(--sans);padding:8px 10px}
-.ks-secret button[data-test]:hover{background:#cbddc5}
-.ks-secret .ks-result[hidden]{display:none}
-.ks-secret .ks-result strong{display:block;color:var(--sage);margin-bottom:6px}
 .ks-send canvas{display:block;width:100%;max-width:min(700px,78vh);height:auto;margin:0 auto;background:#fffef7;box-shadow:0 6px 17px #3f21192b}
 .ks-form{display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:12px;margin:21px auto 7px}
 .ks-form label{display:grid;gap:5px;max-width:100%;font:500 .9rem/1.3 var(--sans)}

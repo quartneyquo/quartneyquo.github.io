@@ -8,12 +8,12 @@ import {trail as originalTrail, artStyle} from './trail.js'
 import {world as pacaworld} from './world.js?v=33'
 import {woodland} from './woodland.js?v=nap'
 import {mount as archive} from './museum.js?v=brief'
-import {timeline as scrapbook} from './journal.js?v=programs'
-import {studio,studioIds} from './studio.js?v=programs'
-import {installKeepsakes} from './keepsakes.js?v=writeups'
+import {timeline as scrapbook} from './journal.js?v=casebook'
+import {studio,studioIds} from './studio.js?v=casebook'
+import {installKeepsakes} from './keepsakes.js?v=casebook'
 import {pins} from './pins.js?v=souvenirs'
 import {wardrobe} from './wardrobe.js?v=souvenirs'
-import {timeMachine as timeline} from './clock.js?v=programs'
+import {timeMachine as timeline} from './clock.js?v=casebook'
 import {hall as museum} from './hall.js?v=brief'
 
 const $=s=>document.querySelector(s)
@@ -91,7 +91,7 @@ const awards=[
  ['Curator','Explore all five exhibits or play their recaps.',s=>s('museum')===5],
  ['Time traveler','Open all seven memories.',s=>s('time')===7],
  ['Pin collector','Collect all 16 souvenirs for Opaca.',()=>api.keeps.count()===16],
- ['Under the hood','Play three Studio games and choose “See how I solved it” after each one.',s=>s('studio')>=3],
+ ['Under the hood','Open three project writeups in the Studio.',s=>s('studio')>=3],
  ['Village regular','Complete all twelve app activities.',s=>s('demo')===12]
 ]
 const read=(k,defaultValue=null)=>{try{return JSON.parse(localStorage.getItem(k))??defaultValue}catch{return defaultValue}}
@@ -129,7 +129,7 @@ function earn(id){
  stamps.add(id);save(prefix,[...stamps]);score()
  const i=won().findIndex((q,i)=>q&&!prev[i])
  if(id.startsWith('demo:')&&$('#earned')){$('#earned').innerHTML=`<span class="pv-yes">${i>=0?awards[i][0]+' · ':''}Stamp collected!</span>`}
- else if(i>=0&&!modal.open)notice('Achievement unlocked · '+awards[i][0])
+ else if(i>=0&&!modal.open&&!id.startsWith('studio:'))notice('Achievement unlocked · '+awards[i][0])
 }
 for(const event of ['storage','pageshow'])window.addEventListener(event,()=>{
  sync();score()

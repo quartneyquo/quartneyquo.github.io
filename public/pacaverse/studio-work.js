@@ -1,6 +1,4 @@
-// One writeup per project. The Studio and the post-game comparison both
-// render this same account of the work. Game scores and notes stay separate.
-import {programs,projectCount} from './studio-events.js?v=programs'
+import {programs,projectCount} from './studio-events.js?v=casebook'
 
 export const work={
   pearle:{
@@ -16,9 +14,7 @@ export const work={
     ],
     decisionTitle:'Why vote on each stop?',
     decision:'If a friend taps “Skip it” on a whole day, what do you change? I put that choice on each activity so the group could swap the Louvre for the Musée d’Orsay and keep lunch in Le Marais.',
-    result:'3,900+ itineraries in private beta',
-    shortTools:'Replit, Google Places API, React, TypeScript',
-    demo:'Try swapping one stop'
+    shortTools:'Replit, Google Places API, React, TypeScript'
   },
   nvidia:{
     role:'Software Operations Business Analyst', period:'Oct 2025 – Aug 2026',
@@ -33,9 +29,7 @@ export const work={
     ],
     decisionTitle:'What counted as time saved?',
     decision:'I counted the full time a teammate spent processing an order, including any manual steps. The total fell from two hours to 30 minutes, saving 90 minutes per order.',
-    result:'2 hours to 30 minutes per NFR order',
-    shortTools:'Python · Claude Code, then Codex',
-    demo:'Calculate time saved'
+    shortTools:'Python · Claude Code, then Codex'
   },
   valley:{
     role:'Chief Operating Officer', period:'Sep 2025 – Present · San Francisco & Berlin',
@@ -46,10 +40,7 @@ export const work={
     tools:[
       ['Luma','Registration and guest lists'],
       ['AI Valley project gallery','I checked which tools teams used. At Build What You Love, 19 of 49 projects listed Replit.']
-    ],
-    result:`$50K+ in sponsorships · ${projectCount} projects across three hackathons`,
-    shortTools:'Luma, AI Valley project gallery',
-    demo:'Try the three ways to join'
+    ]
   },
   village:{
     role:'Designer & developer', period:'Paca Village',
@@ -63,11 +54,9 @@ export const work={
       ['Canvas API','I captured the frame on screen when someone pressed Pause.']
     ],
     decisionTitle:'What if the preview fails?',
-    decision:'A GIF has no pause control of its own. If the browser can’t capture a frame or the GIF fails to load, I show the original screenshot. Try switching off the animation in the demo.',
+    decision:'A GIF has no pause control of its own. If the browser can’t capture a frame or the GIF fails to load, I show the original screenshot.',
     evidence:['View the code','https://github.com/quartneyquo/quartneyquo.github.io/blob/master/src/components/PacaVillage.tsx#L28-L78'],
-    result:'One reusable preview across five apps',
-    shortTools:'React, TypeScript, Framer Motion, Canvas API',
-    demo:'Test the preview'
+    shortTools:'React, TypeScript, Framer Motion, Canvas API'
   },
   sketchbook:{
     role:'Designer & developer', period:'courtneyko.com',
@@ -83,33 +72,17 @@ export const work={
     decisionTitle:'What stays on your device?',
     decision:'I wanted someone to pick up the trail tomorrow without creating an account. The browser remembers their stamps. The name they add to the postcard stays on their device.',
     evidence:['View the code','https://github.com/quartneyquo/quartneyquo.github.io/blob/master/public/portfolio/journey.js#L54-L99'],
-    result:'Six unique stamps unlock a personal postcard',
-    shortTools:'JavaScript, Web Storage, Canvas API',
-    demo:'Try the stamp book'
+    shortTools:'JavaScript, Web Storage, Canvas API'
   }
-}
-
-// The map, direct project bookmarks and previous /brief URLs open the
-// writeup. Links that explicitly invite someone to play go to /play.
-export function studioMode(hash){
-  return hash.split('/')[2]==='play'?'play':'brief'
-}
-
-export function facts(project){
-  return `<dl class="st-facts">
-    <div><dt>My role</dt><dd>${project.role}</dd></div>
-    <div><dt>Tools</dt><dd>${project.shortTools}</dd></div>
-    <div><dt>Result</dt><dd>${project.result}</dd></div>
-  </dl>`
 }
 
 // Show the scope of the role first. Each row turns the right page to a
 // specific program, keeping the project overview visible alongside it.
-function programPages(api,demo){
+function programPages(api){
   const entries=Object.entries(programs)
   return `<section class="st-toolkit st-programs" aria-label="AI Valley events">
     <div class="st-program-index">
-      <div class="st-compare-top">
+      <div class="st-tools-heading">
         <div><h2 id="st-events-title">Inside six events</h2>
           <p>AI Valley has hosted 70+ events, including 20+ hackathons.</p></div>
         <img src="assets/opaca-valley.webp" alt="">
@@ -143,20 +116,24 @@ function programPages(api,demo){
             ${event.projects?'See '+event.projects+' projects':'Event page'} <span aria-hidden="true">↗</span>
           </a>
         </div>
-        ${key==='love'?demo:''}
       </section>`
     }).join('')}
   </section>`
+}
+
+function projectLink(s,api){
+  const arrow=api.icon('right')
+  if(s.id==='nvidia')return `<button type="button" data-estimate aria-haspopup="dialog" class="st-action">Calculate time saved ${arrow}</button>`
+  if(s.detail)return `<button type="button" data-original aria-haspopup="dialog" class="st-action">${s.more} ${arrow}</button>`
+  return `<a href="${s.href}" class="st-action">${s.more} ${arrow}</a>`
 }
 
 export function brief(s,api){
   const job=work[s.id]
   const photo={village:'jr-house',sketchbook:'panchita'}[s.id]||'opaca-'+s.id
   const external=job.evidence
-  const calculator=s.id==='nvidia'
   const valley=s.id==='valley'
   const results=`<dl class="st-impact" aria-label="Results">${job.stats.map(([value,label])=>`<div><dt>${value}</dt><dd>${label}</dd></div>`).join('')}</dl>`
-  const demo=`<button type="button" data-try ${calculator?'class="st-action" data-estimate':'class="st-demo"'} aria-controls="st-sample" aria-expanded="false"><span>${job.demo}</span> ${api.icon('right')}</button>`
   return `<section class="st-case" aria-labelledby="st-question">
     <header class="st-intro">
       <div class="st-label">${job.role}</div>
@@ -174,19 +151,16 @@ export function brief(s,api){
       <h3>Tools I used</h3>
       ${job.tools.map(([name,how])=>`<p><strong>${name}</strong> · ${how}</p>`).join('')}
     </div>`:`<div class="st-controls st-show-work">
-      ${s.detail?`<button type="button" data-original aria-haspopup="dialog" class="st-action">${s.more} ${api.icon('right')}</button>`:
-        calculator?demo:`<a href="${s.href}" class="st-action">${s.more} ${api.icon('right')}</a>`}
+      ${projectLink(s,api)}
       ${external?`<a href="${external[1]}" rel="noopener noreferrer" target="_blank">${external[0]} <span aria-hidden="true">↗</span></a>`:''}
     </div>`}
   </section>
-  ${valley?programPages(api,demo):`<section class="st-toolkit" aria-labelledby="st-tools">
-    <div class="st-compare-top"><h2 id="st-tools">Tools I used</h2><img alt="" src="assets/${photo}.webp"></div>
+  ${valley?programPages(api):`<section class="st-toolkit" aria-labelledby="st-tools">
+    <div class="st-tools-heading"><h2 id="st-tools">Tools I used</h2><img alt="" src="assets/${photo}.webp"></div>
     <dl>${job.tools.map(([tool,use])=>`<div><dt>${tool}</dt><dd>${use}</dd></div>`).join('')}</dl>
     <div class="st-decision">
       <h3>${job.decisionTitle}</h3>
       <p>${job.decision}</p>
     </div>
-    ${calculator?'':demo}
-  </section>`}
-  <section class="st-practice" id="st-sample" aria-labelledby="st-try" hidden></section>`
+  </section>`}`
 }

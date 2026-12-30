@@ -1,4 +1,4 @@
-import { memories, photos } from './journal.js?v=programs'
+import { memories, photos } from './journal.js?v=casebook'
 
 export const stops = [...memories, ['future','2027','The future','','A door to tomorrow']]
 const objects = {
@@ -127,7 +127,7 @@ export function timeMachine(root,api) {
       </div>
       <div class="tm-links">
         ${future?'':`<a class="tm-source" href="#scrapbook/${id}">Read my scrapbook</a>`}
-        <a class="tm-portal" href="${pearle?'#studio/pearle/play':href}">${pearle?'Try Pearle':portal}${arrow}</a>
+        <a class="tm-portal" href="${pearle?'#studio/pearle/brief':href}">${pearle?'Read about Pearle':portal}${arrow}</a>
       </div>
     </div>`
     const object=q('.tm-object'), extra=q('.tm-extra')
@@ -165,8 +165,8 @@ export function timeMachine(root,api) {
         }
       }
       if(pearle){
-        q('.tm-portal').href=show?href:'#studio/pearle/play'
-        q('.tm-portal').innerHTML=(show?portal:'Try Pearle')+arrow
+        q('.tm-portal').href=show?href:'#studio/pearle/brief'
+        q('.tm-portal').innerHTML=(show?portal:'Read about Pearle')+arrow
         q('.tm-shot img').src=show?'assets/03-Dogathon.webp':'assets/'+photos[id][0]
         q('.tm-shot img').alt=show?'A rescue dog at Dogathon':photos[id][1]
         q('.tm-shot figcaption').textContent=show?'Our first guest':caption
