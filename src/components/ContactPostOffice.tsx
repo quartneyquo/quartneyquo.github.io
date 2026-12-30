@@ -10,7 +10,7 @@ const links = [
   { label: 'Twitter / X', detail: '@courtneythko', href: 'https://x.com/Courtneythko', Icon: XIcon },
   { label: 'Instagram', detail: '@courtneythko', href: 'https://instagram.com/courtneythko', Icon: Instagram },
   { label: 'GitHub', detail: '@quartneyquo', href: 'https://github.com/quartneyquo', Icon: Github },
-  { label: 'Résumé', detail: 'Experience & background · PDF', href: '/Courtney_Ko_Resume.pdf', Icon: FileText },
+  { label: 'Résumé', detail: 'Experience & background · PDF', href: '/Courtney_Ko_Resume_2026.pdf', Icon: FileText },
 ];
 
 export default function ContactPostOffice() {

@@ -181,7 +181,7 @@ export function studio(root,api){
             <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/><path d="M6 9h2m-2 4h2m8-4h2m-2 4h2"/></svg>Project brief
           </button>
         </div>
-        <a class="st-resume" href="../Courtney_Ko_Resume.pdf" target="_blank" rel="noopener" aria-label="Courtney Ko’s résumé (PDF, new tab)">Résumé <span aria-hidden="true">↗</span></a>
+        <a class="st-resume" href="../Courtney_Ko_Resume_2026.pdf" target="_blank" rel="noopener" aria-label="Courtney Ko’s résumé (PDF, new tab)">Résumé <span aria-hidden="true">↗</span></a>
       </div>
     </header>
     <div class="st-book">

@@ -148,7 +148,7 @@ export default function Portfolio() {
           <a href="/pacaverse/">Pacaverse</a>
           <a href="#about">About</a>
           <a href="#bakes">Bakes by Paca</a>
-          <a href="/Courtney_Ko_Resume.pdf" target="_blank" className="out">Résumé</a>
+          <a href="/Courtney_Ko_Resume_2026.pdf" target="_blank" className="out">Résumé</a>
           <a href="#contact" className="primary">Contact</a>
         </nav>
       </header>
@@ -406,7 +406,7 @@ export default function Portfolio() {
             <div className="reply-actions">
               <a className="primary out" href="mailto:courtneythko@gmail.com">Email me</a>
               <button className="link" data-open="letter">Write a postcard</button>
-              <a className="link out" href="/Courtney_Ko_Resume.pdf" target="_blank">Résumé</a>
+              <a className="link out" href="/Courtney_Ko_Resume_2026.pdf" target="_blank">Résumé</a>
             </div>
             <button className="address" id="copy-address" aria-label="Copy Courtney’s email address">
               <span className="email-text">courtneythko@gmail.com</span>

@@ -451,7 +451,7 @@ export default function Home() {
           <p className="intro-description">Community and partnerships at AI Valley. Previously NVIDIA.<br />Building useful AI products, with people at the heart.<br /><span style={{ fontSize: 12 }}>Open to AI partnerships &amp; community roles.</span></p>
           <div className="intro-actions">
             <a className="editorial-button" href="#work">View Experience <ArrowRight size={16} /></a>
-            <a className="editorial-button secondary" href="/Courtney_Ko_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume <ExternalLink size={15} /></a>
+            <a className="editorial-button secondary" href="/Courtney_Ko_Resume_2026.pdf" target="_blank" rel="noopener noreferrer">Resume <ExternalLink size={15} /></a>
             <a className="editorial-link" href="mailto:courtneythko@gmail.com">Email Courtney</a>
           </div>
           <dl className="proof-strip">

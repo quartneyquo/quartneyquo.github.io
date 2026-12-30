@@ -76,7 +76,7 @@ test('homepage retains destination anchors and links into the Paca product villa
   const home = fs.readFileSync(path.resolve(__dirname,'../src/pages/index.tsx'),'utf8');
   for(const id of ['top','work','ai-valley','nvidia','pearle','bakes','village','about','contact'])
     assert.equal((home.match(new RegExp(`id="${id}"`,'g'))||[]).length,1,id);
-  for(const href of ['https://aivalley.io/events','/Courtney_Ko_Resume.pdf','/paca-village/arcade/','/pacaverse/']) assert.ok(home.includes(href),href);
+  for(const href of ['https://aivalley.io/events','/Courtney_Ko_Resume_2026.pdf','/paca-village/arcade/','/pacaverse/']) assert.ok(home.includes(href),href);
   assert.match(home, /href="\/pacaverse\/"\s*>Pacaverse<\/a>/);
   assert.match(home, /href="\/pacaverse\/#village-world" data-section="#village"/);
   assert.match(home, /id="village"[\s\S]*href="\/pacaverse\/#village-world">Walk through the village/);
@@ -95,6 +95,17 @@ test('homepage retains destination anchors and links into the Paca product villa
   assert.match(home, /<header>[\s\S]*?alt="Courtney Ko"[\s\S]*?<nav[\s\S]*?<\/header>/);
   assert.ok(!home.includes('noindex'));
 });
+test('the Studio and résumé page use the original PDF, including both legacy downloads', () => {
+  const read = name => fs.readFileSync(path.resolve(__dirname, '..', name));
+  const original = read('public/Courtney_Ko_Resume_2026.pdf');
+  assert.equal(original.subarray(0, 5).toString(), '%PDF-');
+  for (const name of ['Courtney_Ko_Resume.pdf', 'Courtney_Ko_Resume (1).pdf']) {
+    assert.ok(original.equals(read('public/' + name)), name);
+  }
+  for (const name of ['public/pacaverse/studio.js', 'src/app/resume/page.tsx', 'src/components/ContactPostOffice.tsx', 'src/components/PortfolioHomepage.tsx']) {
+    assert.ok(read(name).includes('/Courtney_Ko_Resume_2026.pdf'), name);
+  }
+});
 test('desktop arrivals bypass buildings before turning into the clearing', () => {
   const route=buildTrail(stations.map(p=>({...p,approachX:540})));
   for(let y=900;y<1182;y+=8) assert.equal(pointOnTrail(route,y).x,540);
@@ -111,6 +122,7 @@ test('event, resume, contact and disclosure analytics keep their classification'
   assert.equal(action('https://aivalley.io/events'),'events_click');
   assert.equal(action('/trips/ai-valley-events/'),'events_click');
   assert.equal(action('/Courtney_Ko_Resume.pdf'),'resume_click');
+  assert.equal(action('/Courtney_Ko_Resume_2026.pdf'),'resume_click');
   assert.equal(action('mailto:courtneythko@gmail.com'),'email_click');
   assert.equal(action('https://www.linkedin.com/in/courtney-ko-720b63103/'),'linkedin_click');
   for(const id of ['#ai-valley','#nvidia','#pearle','#case-studies']) assert.equal(action(id),'case_study_click');
