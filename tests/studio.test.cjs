@@ -11,7 +11,19 @@ before(async () => {
   projects = await import('data:text/javascript;base64,'+studio('studio-work.js').toString('base64'))
 })
 
-test('each game has a summary and a project brief that is independent of the player’s score', () => {
+test('Behind the scenes opens on the writeup unless the link explicitly offers a game', () => {
+  assert.equal(projects.studioMode('#studio'),'brief')
+  for(const id of Object.keys(games.challenges)){
+    const base='#studio/'+id
+    assert.equal(projects.studioMode(base),'brief')
+    assert.equal(projects.studioMode(base+'/brief'),'brief')
+    assert.equal(projects.studioMode(base+'/play'),'play')
+  }
+  assert.match(studio('clock.js').toString(),/#studio\/pearle\/play/)
+  assert.match(studio('keepsakes.js').toString(),/#studio\/\$\{id\}\/play/)
+})
+
+test('all five writeups include the problem, approach, tools, results and demo without a game score', () => {
   assert.deepEqual(Object.keys(projects.work), Object.keys(games.challenges))
   for(const [id,job] of Object.entries(projects.work)){
     const g = games.startGame(id)
@@ -20,7 +32,13 @@ test('each game has a summary and a project brief that is independent of the pla
     // No earn callback or player data is needed to read a project.
     const html = projects.brief(story,{icon:()=>''})
     for(const text of [job.role,job.result,job.shortTools])assert.ok(text && summary.includes(text))
-    for(const text of [job.title,job.period,job.scope,job.role,job.decision])assert.ok(text && html.includes(text))
+    for(const text of [job.title,job.period,job.problem,job.scope,job.role,job.decisionTitle,job.decision,job.demo,job.shortTools]){
+      assert.ok(text && html.includes(text),id+' is missing '+text)
+    }
+    assert.match(html,/The problem.*What I did.*Results.*Tools I used/s)
+    assert.equal(html.match(/data-try/g)?.length,1)
+    assert.match(html,/data-tools aria-controls="st-tools"/)
+    assert.match(html,/aria-controls="st-sample".*id="st-sample"/s)
     assert.ok(job.tools.length>=2)
     assert.ok(job.stats.length>=2)
     for(const [label,value] of [...job.tools,...job.stats]){
@@ -43,7 +61,21 @@ test('project briefs link to the original work and separate personal tools from 
   assert.match(render('nvidia'),/data-estimate/)
   assert.match(render('nvidia'),/75%.*less time per NFR order/s)
   assert.match(render('nvidia'),/Python.*NFR order processing.*SAP & Salesforce.*broader operations role/s)
+  assert.match(render('nvidia'),/two hours to 30 minutes, saving 90 minutes per order/)
+  assert.equal(projects.work.nvidia.shortTools,'Python for NFR automation')
   assert.equal(projects.work.nvidia.period,'Oct 2025 – Aug 2026')
+})
+
+test('NFR feedback identifies the simulated field that went wrong and labels the slips fictional', () => {
+  const game=games.startGame('nvidia')
+  games.wire(game,0,0)
+  games.wire(game,1,1)
+  games.wire(game,2,2)
+  games.runBatch(game)
+  const result=games.report(game)
+  assert.match(result.comparison[0],/“Poppy” in Order ID/)
+  assert.match(result.comparison[1],/fictional/)
+  assert.doesNotMatch(projects.work.nvidia.scope,/Poppy|Kits|slips/)
 })
 
 test('all five games start with their answers locked and keep separate state', () => {

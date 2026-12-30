@@ -1,77 +1,98 @@
-// Facts refer to the work itself. The games, example data and game scores
-// are deliberately separate, so a reader can browse without earning stamps.
+// One writeup per project. The Studio and the post-game comparison both
+// render this same account of the work. Game scores and notes stay separate.
 export const work={
   pearle:{
     role:'Founder & product lead', period:'Mar – Sep 2025',
-    title:'A trip out of the group chat',
-    scope:'I interviewed travelers, set the roadmap and shipped Pearle’s first version in ten weeks. It turned places friends saved on social media into a day-by-day plan they could edit together.',
-    decision:'Friends wanted to keep the parts they’d already agreed on. I gave each activity its own vote and edit controls so changing lunch wouldn’t undo dinner.',
-    stats:[['3,900+','itineraries in private beta'],['25+','travelers gave feedback']],
+    title:'From saved posts to a shared itinerary',
+    problem:'Travelers I interviewed had plenty of ideas in their group chats and Instagram saves. One friend still had to find each place and fit everyone’s picks into a day.',
+    scope:'I built Pearle to extract places and activities from saved captions and turn them into a trip friends could edit together. I used feedback from 25+ travelers to refine the first release.',
+    stats:[['3,900+','itineraries in private beta'],['10 weeks','to first release']],
     tools:[
-      ['OpenAI API','I used the group’s dates and preferences to draft a daily itinerary.'],
-      ['Google Places API','I added location details to the places in the plan.'],
-      ['React & TypeScript','I built the planning interface where friends could vote on stops and suggest changes.']
+      ['OpenAI API','I combined the saved places with the trip dates and the group’s preferences to draft a day-by-day plan.'],
+      ['Google Places API','I added location details to each stop so friends could see where they were going.'],
+      ['React & TypeScript','I built the editor so friends could vote on a stop, move it to another day or swap it out.']
     ],
+    decisionTitle:'Why vote on each stop?',
+    decision:'If a friend taps “Skip it” on a whole day, what do you change? I put that choice on each activity so the group could swap the Louvre for the Musée d’Orsay and keep lunch in Le Marais.',
     result:'3,900+ itineraries in private beta',
-    shortTools:'OpenAI API, Google Places API, React',
+    shortTools:'OpenAI API, Google Places API, React, TypeScript',
+    demo:'Try swapping one stop'
   },
   nvidia:{
     role:'Software Operations Business Analyst', period:'Oct 2025 – Aug 2026',
-    title:'Automating NFR orders',
-    scope:'I worked with sales, operations and systems teams to identify which steps repeated on every NFR order. I built a self-service tool so my teammates could process an order on their own.',
-    decision:'I measured the time to finish a whole order, including the steps a teammate still had to do. That went from two hours to 30 minutes.',
+    title:'NFR orders in 30 minutes',
+    problem:'One NFR order took our team two hours to process by hand. I wanted to know how much of that work actually changed from one order to the next.',
+    scope:'I walked through the process with sales, operations and systems teams. Once we identified the steps every order had in common, I built a self-service Python tool my teammates could run on their own.',
     stats:[['75%','less time per NFR order'],['3+','teammates used the tool']],
     tools:[
-      ['Python','I automated the repetitive steps in NFR order processing. That saved a teammate 90 minutes per order.'],
-      ['SAP & Salesforce','I used both systems to manage software orders in my broader operations role.']
+      ['Python','I used each order’s details as inputs to a script that automated the repetitive parts of NFR order processing.'],
+      ['SAP & Salesforce','I managed software orders in both systems as part of my broader operations role on the Enterprise Monetization Systems team.']
     ],
-    result:'75% less time per NFR order',
+    decisionTitle:'What counted as time saved?',
+    decision:'I counted the full time a teammate spent processing an order, including any manual steps. The total fell from two hours to 30 minutes, saving 90 minutes per order.',
+    result:'2 hours to 30 minutes per NFR order',
     shortTools:'Python for NFR automation',
+    demo:'Calculate time saved'
   },
   valley:{
-    role:'Chief Operating Officer', period:'Feb 14, 2026',
+    role:'Chief Operating Officer', period:'Feb 14, 2026 · San Francisco & online',
     title:'Build What You Love',
-    scope:'I designed a hybrid hackathon for women and nonbinary builders. I coordinated partners and mentors and made workshops optional so experienced teams could start right away. Builders could join in San Francisco or online.',
-    stats:[['500+','registrations'],['150+','participants'],['49','projects']],
+    problem:'I organized a hybrid hackathon for women and nonbinary builders. First-timers needed help getting set up. Teams with a prototype wanted every minute to build.',
+    scope:'I made the workshop optional so teams could start coding right away. I lined up mentors to answer questions and worked with sponsors to design challenges around their tools.',
+    stats:[['500+','registrations'],['150+','participants'],['49','projects submitted']],
     tools:[
-      ['Luma','I used Luma for event registration and guest lists.'],
-      ['AI Valley project gallery','We collected team submissions in one place, including demos and the tools each team listed.']
+      ['Luma','I managed registration and the guest list for the hybrid event.'],
+      ['AI Valley project gallery','I collected demos from in-person and online teams in one place. I could then check which sponsor tools teams listed in their submissions.']
     ],
+    decisionTitle:'Which tools made it into a demo?',
+    decision:'19 of 49 projects named Replit, one of our sponsors. The winning team, Equilibrium AI, paired it with BEM to estimate a product’s carbon footprint from purchase orders and shipping labels.',
+    evidence:['See all 49 projects','https://www.aivalley.io/events/build-what-you-love-women-in-tech-hackathon/projects'],
     result:'150+ participants, 49 projects submitted',
     shortTools:'Luma, AI Valley project gallery',
-    decision:'19 of 49 projects named Replit, one of our sponsors. The winning team used it with BEM to estimate a product’s carbon footprint from shipping records.',
-    evidence:['See all 49 projects','https://www.aivalley.io/events/build-what-you-love-women-in-tech-hackathon/projects']
+    demo:'Try the three ways to join'
   },
   village:{
     role:'Designer & developer', period:'Paca Village',
-    title:'A closer look at five apps',
-    scope:'I designed and built one preview for five apps. Each walkthrough shows a real task, like checking a category budget in PacaMoney, before a visitor decides whether to open the app.',
-    decision:'People need time to read a budget. I added a pause control and kept the app link outside the player so a failed animation never blocks the next step.',
-    stats:[['1','reusable component'],['5','apps with previews']],
+    title:'A walkthrough you can pause',
+    problem:'A screenshot of PacaMoney showed a budget. A walkthrough showed how to get there, but it could move on before someone finished reading the numbers.',
+    scope:'I built a preview people could pause on the exact step they cared about. I kept the link to the app outside the player so visitors could open it even if the animation failed.',
+    stats:[['5','apps with walkthroughs'],['1','shared preview component']],
     tools:[
-      ['React & TypeScript','Each app supplies a caption, a still and a walkthrough to the same preview component.'],
-      ['Framer Motion','I read the visitor’s reduced-motion preference so the preview can start on a still.'],
-      ['Canvas API','I capture an image when someone pauses. If the capture fails, the original screenshot is still available.']
+      ['React & TypeScript','I built one preview component that takes a screenshot, walkthrough and caption for each app.'],
+      ['Framer Motion','I used the device’s reduced-motion setting to start on a still image for visitors who prefer it.'],
+      ['Canvas API','I captured the frame on screen when someone pressed Pause.']
     ],
+    decisionTitle:'What if the preview fails?',
+    decision:'A GIF has no pause control of its own. If the browser can’t capture a frame or the GIF fails to load, I show the original screenshot. Try switching off the animation in the demo.',
+    evidence:['View the code','https://github.com/quartneyquo/quartneyquo.github.io/blob/master/src/components/PacaVillage.tsx#L28-L78'],
     result:'One reusable preview across five apps',
-    shortTools:'React, TypeScript, Framer Motion, Canvas',
-    evidence:['View the component','https://github.com/quartneyquo/quartneyquo.github.io/blob/master/src/components/PacaVillage.tsx#L28-L78']
+    shortTools:'React, TypeScript, Framer Motion, Canvas API',
+    demo:'Test the preview'
   },
   sketchbook:{
     role:'Designer & developer', period:'courtneyko.com',
-    title:'A passport for my portfolio',
-    scope:'I designed a trail through six parts of my portfolio. Visitors can explore in any order, return later and turn their collected stamps into a personalized San Francisco postcard.',
-    decision:'A visit count couldn’t tell someone which stop they missed. I stored the places they’d seen, so the stamp book can point to the next stop and ignore repeat visits.',
-    stats:[['6','distinct stops'],['1','personalized postcard']],
+    title:'One stamp for each place',
+    problem:'Visitors can explore my portfolio in any order. A simple counter could say “five of six,” but it couldn’t tell someone which place they’d missed or recognize a repeat visit.',
+    scope:'I gave each stop an ID and turned the passport into a map of places visited. A missing stamp links to that stop. Collect all six and the site makes a San Francisco postcard you can personalize.',
+    stats:[['6','stops in any order'],['1','stamp per place']],
     tools:[
-      ['JavaScript','I use a Set of stop IDs so a repeat visit never earns a second stamp.'],
-      ['Web Storage','I save stamps in localStorage and sync changes across tabs. If that fails, I try sessionStorage.'],
-      ['Canvas API','I draw the Bay, six stamps and an optional name in the browser. Visitors can download a 1,500 × 1,000 PNG without sending me their name.']
+      ['JavaScript','I kept the IDs in a Set. Visiting AI Valley three times still earns one stamp.'],
+      ['Web Storage','I saved progress in localStorage, synced it across tabs and used sessionStorage as a fallback.'],
+      ['Canvas API','I drew the Bay, six stamps and an optional name into a 1,500 × 1,000 PNG in the browser.']
     ],
+    decisionTitle:'What stays on your device?',
+    decision:'I wanted someone to pick up the trail tomorrow without creating an account. The browser remembers their stamps. The name they add to the postcard stays on their device.',
+    evidence:['View the code','https://github.com/quartneyquo/quartneyquo.github.io/blob/master/public/portfolio/journey.js#L54-L99'],
     result:'Six unique stamps unlock a personal postcard',
     shortTools:'JavaScript, Web Storage, Canvas API',
-    evidence:['View the code','https://github.com/quartneyquo/quartneyquo.github.io/blob/master/public/portfolio/journey.js#L54-L99']
+    demo:'Try the stamp book'
   }
+}
+
+// The map, direct project bookmarks and previous /brief URLs open the
+// writeup. Links that explicitly invite someone to play go to /play.
+export function studioMode(hash){
+  return hash.split('/')[2]==='play'?'play':'brief'
 }
 
 export function facts(project){
@@ -86,26 +107,34 @@ export function brief(s,api){
   const job=work[s.id]
   const photo={village:'jr-house',sketchbook:'panchita'}[s.id]||'opaca-'+s.id
   const external=job.evidence
+  const calculator=s.id==='nvidia'
+  const demo=`<button type="button" data-try ${calculator?'class="st-action" data-estimate':'class="st-demo"'} aria-controls="st-sample" aria-expanded="false"><span>${job.demo}</span> ${api.icon('right')}</button>`
   return `<section class="st-case" aria-labelledby="st-question">
-    <div class="st-label">${job.role}</div>
-    <h2 id="st-question">${job.title}</h2>
-    <p class="st-period">${job.period}</p>
-    <p>${job.scope}</p>
-    <dl class="st-impact">${job.stats.map(([value,label])=>`<div><dt>${value}</dt><dd>${label}</dd></div>`).join('')}</dl>
+    <header class="st-intro">
+      <div class="st-label">${job.role}</div>
+      <h2 id="st-question">${job.title}</h2>
+      <p class="st-period">${job.period}</p>
+    </header>
+    <button class="st-jump-tools" type="button" data-tools aria-controls="st-tools">
+      <strong>Tools</strong><span>${job.shortTools}</span>${api.icon('down')}
+    </button>
+    <div class="st-part"><h3>The problem</h3><p>${job.problem}</p></div>
+    <div class="st-part"><h3>What I did</h3><p>${job.scope}</p></div>
+    <dl class="st-impact" aria-label="Results">${job.stats.map(([value,label])=>`<div><dt>${value}</dt><dd>${label}</dd></div>`).join('')}</dl>
     <div class="st-controls st-show-work">
       ${s.detail?`<button type="button" data-original aria-haspopup="dialog" class="st-action">${s.more} ${api.icon('right')}</button>`:
-        s.id==='nvidia'?`<button type="button" class="st-action" data-estimate aria-expanded="false" aria-controls="st-estimate">Calculate time saved ${api.icon('down')}</button>`:
-        `<a href="${s.href}" class="st-action">${s.more} ${api.icon('right')}</a>`}
+        calculator?demo:`<a href="${s.href}" class="st-action">${s.more} ${api.icon('right')}</a>`}
       ${external?`<a href="${external[1]}" rel="noopener noreferrer" target="_blank">${external[0]} <span aria-hidden="true">↗</span></a>`:''}
     </div>
-    ${s.id==='nvidia'?'<div class="st-times" id="st-estimate" hidden></div>':''}
   </section>
   <section class="st-toolkit" aria-labelledby="st-tools">
     <div class="st-compare-top"><h2 id="st-tools">Tools I used</h2><img alt="" src="assets/${photo}.webp"></div>
     <dl>${job.tools.map(([tool,use])=>`<div><dt>${tool}</dt><dd>${use}</dd></div>`).join('')}</dl>
     <div class="st-decision">
-      <h3>${s.id==='valley'?'What teams built':'A decision I made'}</h3>
+      <h3>${job.decisionTitle}</h3>
       <p>${job.decision}</p>
     </div>
-  </section>`
+    ${calculator?'':demo}
+  </section>
+  <section class="st-practice" id="st-sample" aria-labelledby="st-try" hidden></section>`
 }

@@ -122,7 +122,7 @@ export function installKeepsakes(api){
       ${prototypes.map(([id,file,title,problem,brief])=>`<details><summary><img src="assets/${file}" alt=""><b>${title}</b><span>${problem}</span><i>Lift the print +</i></summary><p>${brief}</p>
         <button type="button" data-test="${id}" aria-expanded="false">${experiments[id][0]}</button>
         <p class="ks-result" hidden><strong>${experiments[id][1]}</strong>${experiments[id][2]}</p>
-        <a href="#studio/${id}">Play in the Studio →</a></details>`).join('')}
+        <a href="#studio/${id}/play">Play in the Studio →</a></details>`).join('')}
       </div><a href="#museum/night">Back to the museum after dark →</a></section>`
   }
   function postcard(){

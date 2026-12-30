@@ -239,7 +239,7 @@ export function flip(g,i){
   g.message=g.done?`Postcard complete! Six stamps in ${g.turns} turns.`:`${stamps[place]} stamped! Two visits, one stamp.`
 }
 
-// No story, result or shortcut to the comparison before meaningful play.
+// Only an attempt can add a comparison to the project writeup.
 export function report(g){
   if(!g.attempted)return null
   switch(g.id){
@@ -248,37 +248,40 @@ export function report(g){
       return {
         summary:itinerary,
         comparison:[g.done
-          ?`When ${places[g.closed].name} sold out, you could replace that visit and keep the other two. Imagine doing that after five friends have voted on the day.`
-          :'A single timing conflict can make a whole itinerary feel wrong. I wanted the group to fix that one detail without losing what already worked.',
-          'I gave each activity its own vote and edit controls. A friend could suggest another museum without taking away anyone’s lunch plans.']
+          ?`When ${places[g.closed].name} sold out, you switched to ${places[g.slots[0]].name} and kept lunch and the cruise.`
+          :'You hit a scheduling conflict. Check the museum’s morning tickets and the boat’s sunset departure.',
+          'In Pearle, friends could change a single stop without asking the group to vote again on the whole day.']
       }
     }
-    case 'nvidia':return {
-      summary:`${g.processed} of ${slips.length} sample NFR orders · ${g.runs} ${g.runs===1?'run':'runs'}`,
-      comparison:[g.done
-        ?'Your connections worked for four different slips. The important part was that you only had to set them up once.'
-        :'One crossed wire would repeat the same mistake across the whole batch. Try checking the first output before sending the rest through.',
-        'The slips are a game example. At NVIDIA, I used Python to automate the repeated work on NFR orders.']
+    case 'nvidia':{
+      const firstError=g.errors[0]
+      const feedback=g.done?'You set up the connections once. All four orders used them, even as the team and quantity changed.':
+        firstError!==undefined?`The first slip put “${formatSlip(g.wires,slips[0])[firstError]}” in ${sockets[firstError]}. That mix-up would repeat on the next three slips.`:
+        'One set of connections runs on all four slips. Check the first order before reusing those connections.'
+      return {
+        summary:`${g.processed} of ${slips.length} sample NFR orders · ${g.runs} ${g.runs===1?'run':'runs'}`,
+        comparison:[feedback,'The slips and fields are fictional. At NVIDIA, I automated the repeatable steps in NFR orders with Python.']
+      }
     }
     case 'valley':{
       const order=opened(g)
       return {
         summary:`${g.path.length-1} steps · ${order.length} of 3 stations open`,
-        comparison:[order.length?`You opened the ${order[0].name.toLowerCase()} first. ${order[0].detail} Every extra step meant another group was waiting.`:'The room filled up before anyone could get started.',
-          'In the game Opaca has to visit each station. At Build What You Love, I gave builders several ways to start at once so nobody had to wait for a single host.']
+        comparison:[order.length?`You opened the ${order[0].name.toLowerCase()} first. ${order[0].detail}`:'You ran out of steps before anyone could get started.',
+          'Opaca has to visit one station at a time. At Build What You Love, I planned for all three groups to start at once.']
       }
     }
     case 'village':return {
       summary:`${g.shots.length} of 3 frames captured · ${g.tries} shots`,
       comparison:[g.done
-        ?'Your stills let someone linger on the savings, the expense button and the statement import. A visitor can see where to start without waiting for a video.'
-        :'A picture is only useful if it shows the detail someone came to see. Even a working animation can go by too fast to read.',
-        'I paired a still budget overview with a walkthrough people could pause. The link to the app stays available either way.']
+        ?'Your photos show the savings, the expense button and the statement import. Visitors can study each one at their own pace.'
+        :`You were looking for “${targets[g.shots.length].name}” when you left the viewfinder. A moving preview makes that kind of detail easy to miss.`,
+        'I gave visitors control over the frame they wanted to study by adding a pause button to the walkthrough.']
     }
     case 'sketchbook':return {
       summary:`${g.pairs.length} of 6 stamps · ${g.turns} turns`,
-      comparison:[g.done?'You found twelve visits but collected six stamps. In the real passport, you can revisit the same place a hundred times and it still counts once.':'You saw how often the same place can come up. Treating each sighting as progress would give away the postcard too early.',
-        'In the game you remember where each visit happened. On my site the browser takes care of that, so people can pick up the trail tomorrow.']
+      comparison:[g.done?'You matched twelve visits to six places. Each pair counted once.':`Still to find — ${stamps.filter((_,i)=>!g.pairs.includes(i)).join(', ')}.`,
+        'In the game you remember the places you’ve seen. In the real passport I let the browser keep track, even across tabs.']
     }
   }
 }

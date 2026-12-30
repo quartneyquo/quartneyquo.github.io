@@ -1,9 +1,9 @@
 // Stories use public project notes. The exercises are local examples and never
 // submit an order, contact a service or add stamps to the visitor’s real trail.
 import {icon as pin} from './pins.js?v=souvenirs'
-import {startGame,report} from './studio-cases.js?v=play'
-import {play} from './studio-play.js?v=brief'
-import {work,brief,facts} from './studio-work.js?v=brief'
+import {startGame,report} from './studio-cases.js?v=writeups'
+import {play} from './studio-play.js?v=writeups'
+import {work,brief,facts,studioMode} from './studio-work.js?v=writeups'
 
 const portfolio='../portfolio/assets/'
 const walkthrough='../project-previews/pacamoney.gif'
@@ -13,17 +13,10 @@ const legacy=['pearle','village','sketchbook']
 const stories=[
   {
     id:'pearle', name:'Pearle', badge:pin('pearle'),
-    title:'I made one stop easy to change.',
-    problem:'I was usually the friend piecing a trip together. When I interviewed other travelers, I recognized my own group chat. Everyone had Instagram saves. One person still had to turn them into a day.',
-    move:'I pulled a place and an activity from each caption. I used the OpenAI API to draft a plan around the group’s dates and preferences, then added location details with Google Places.',
-    why:'If a friend tapped “Skip it,” I wanted to know what they meant. I put <mark>the vote on the stop</mark> and let anyone move or replace it without regenerating the trip.',
-    note:['How did a post become a stop?','Imagine a caption that says “Get the hot chocolate at Angelina in Paris.” I used language models to pull out both the place and the activity. Saving the café alone would lose the reason my friend wanted to go there.'],
-    tryLabel:'Swap a stop in Paris',
-    result:'I shipped Pearle in <strong>10 weeks</strong> and refined it with 25+ travelers. Pearle generated <strong>3,900+ itineraries</strong> in beta.',
     more:'See the original screens', exercise:paris,
     detail:{
       title:'What I left up to friends',
-      intro:'A whole day looks tidy in a single block of text. But if a friend votes “skip,” what do they mean? I put the vote on the individual activity.',
+      intro:'A post about hot chocolate at Angelina gives me two details to keep. Angelina is the place, and the hot chocolate is why a friend saved it. Here’s how those ideas turned into an editable trip.',
       images:[['jr-trip.png','Pearle’s original trip assistant asking where the group wants to go.','I asked about the destination, dates and preferences before planning a day.'],['jr-plan.jpeg','The Louvre and Le Marais in the original itinerary, with Edit, Love it and Skip it controls.','Friends could vote on the Louvre or edit that visit while leaving Le Marais alone.']],
       test:'If a post just says “best coffee ever,” there’s no place to put on a map. I’d leave that stop for a friend to fill in.',
       href:'../#pearle', link:'Pearle on my portfolio'
@@ -31,46 +24,18 @@ const stories=[
   },
   {
     id:'nvidia', name:'NVIDIA', badge:pin('nvidia'),
-    title:'I automated NFR orders.',
-    problem:'At NVIDIA, an NFR order took two hours to process by hand. The details changed with every order, but the work kept repeating.',
-    move:'I worked with sales, systems and operations to separate the steps that repeated from the details that varied by order. I automated the repeated steps in a <mark>self-service Python tool</mark>.',
-    why:'The test was whether a teammate could process an order without me. They could, and the full order took 30 minutes.',
-    note:['What does that add up to?','One NFR order saved 90 minutes. If you process four, like the sample batch you just tried, that’s six hours back. You can change the batch size in the calculator.'],
-    tryLabel:'Try the time calculator',
-    result:'At least <strong>three teammates</strong> used it. Each NFR order took <strong>75% less time</strong>.',
-    more:'My work at NVIDIA', exercise:orders, href:'../#nvidia'
+    exercise:orders
   },
   {
     id:'valley', name:'AI Valley', badge:pin('valley'),
-    title:'I made the workshop optional.',
-    problem:'I designed Build What You Love for women and nonbinary builders. A single opening session would make a prepared team wait, while a first-timer might still need help afterward.',
-    move:'I gave people <mark>different ways to start</mark>. A workshop covered the tools. A mentor could help with one specific problem. Teams with a plan could go straight to work.',
-    why:'We used Luma for registration and the AI Valley project gallery for submissions. Builders outside San Francisco could join virtually and share their projects alongside the teams in the room.',
-    note:['What did people end up building?','We had over 500 registrations. The part I’d show you is what came out of the room. The winning team, Equilibrium AI, used Replit and BEM to turn purchase orders and shipping labels into carbon estimates for individual products.'],
-    tryLabel:'Try each arrival',
-    result:'We brought together <strong>150+ participants</strong> in person and online. Teams submitted <strong>49 projects</strong>.',
     more:'See the event album', exercise:arrivals, href:'#museum/love/album'
   },
   {
     id:'village', name:'Paca Village', badge:'<img src="assets/jr-house.webp" alt="">',
-    title:'I kept a still frame handy.',
-    problem:'I wanted a visitor to understand PacaMoney before opening another tab. A screenshot showed the numbers, but it couldn’t show what changed after a tap.',
-    move:'I added a short walkthrough with <mark>a pause button</mark>. If you’re trying to read how much you spent on groceries, the last thing you want is the screen changing under you.',
-    why:'I built one React component in TypeScript. Framer Motion checks for reduced motion, so visitors who prefer it see a still. If the GIF fails, the still and the app link keep working.',
-    note:['How do you pause a moving image?','The walkthrough is a GIF, so there’s no built-in pause button. I use a canvas to take a picture when you tap pause. If the browser can’t capture it, I already have the original screenshot to show you.'],
-    tryLabel:'Test the preview',
-    result:'I used this preview for <strong>five village apps</strong>. You can peek at a budget in PacaMoney or a flashcard in Paca中文 before opening either one.',
     more:'See the village in action', exercise:village, href:'../paca-village/#pacamoney'
   },
   {
     id:'sketchbook', name:'My portfolio', badge:'<img src="assets/panchita.webp" alt="">',
-    title:'I gave each place its own stamp.',
-    problem:'A count of five tells you how close you are. It can’t tell you which stop you missed. I wanted the passport to answer both questions, even if you took a different route.',
-    move:'I gave every stop an ID and saved the IDs in <mark>a JavaScript Set</mark>. Add AI Valley three times and it still takes up one spot. Comparing that set with the full list tells me what’s missing.',
-    why:'I save the stamps in localStorage so you can return in the same browser. The Canvas API turns the stamps into a postcard without sending me your name.',
-    note:['How does the postcard get made?','Once all six places are in the set, I draw the Bay, Opaca, the stamps and an optional name on a 1,500 × 1,000 canvas. The browser turns that drawing into a picture you can save without sending me your name.'],
-    tryLabel:'Try the stamp book',
-    result:'Collect <strong>six different stamps</strong> and the browser draws a San Francisco postcard you can personalize and save.',
     more:'Walk the real trail', exercise:stampBook, href:'../#ai-valley'
   }
 ]
@@ -85,79 +50,64 @@ function initialStory(){
   }catch{return 0}
 }
 
-function reveal(sheet,s,result,note,api,restart){
-  sheet.innerHTML=`<section class="st-writing" aria-labelledby="st-question">
-    <div class="st-label">${work[s.id].role}</div>
-    <h2 id="st-question">${s.title}</h2>
-    <p class="st-tools-line"><strong>Tools</strong> ${work[s.id].shortTools}</p>
-    <p>${s.problem}</p>
-    <p>${s.move}</p>
-    <p>${s.why}</p>
-  </section>
-  <div class="st-outcome">
-    <p class="st-result">${s.result}</p>
-    <div class="st-sources">
-      ${s.href?`<a href="${s.href}">${s.more} ${api.icon('right')}</a>`:`<button type="button" aria-haspopup="dialog">${s.more} ${api.icon('right')}</button>`}
-    </div>
-  </div>
-  <section class="st-task st-review st-compare" aria-labelledby="st-compare-title">
-    <div class="st-compare-top"><h2 id="st-compare-title">Your playthrough</h2>
-      <img src="assets/${s.id==='village'?'jr-house':s.id==='sketchbook'?'panchita':'opaca-'+s.id}.webp" alt=""></div>
-    <div class="st-summary"></div>
-    ${note.trim()?'<blockquote class="st-reflection"></blockquote>':''}
-    ${result.comparison.map(text=>`<p>${text}</p>`).join('')}
-    <details class="st-extra"><summary>${s.note[0]}</summary><p>${s.note[1]}</p></details>
-    <div class="st-controls">
-      <button type="button" class="st-action" data-try>${s.tryLabel} ${api.icon('right')}</button>
+function focusStep(target,section){
+  if(target.matches('h1,h2,h3'))target.tabIndex=-1
+  target.focus({preventScroll:true})
+  section.scrollIntoView({block:matchMedia('(max-width:775px)').matches?'start':'nearest'})
+}
+
+// A completed attempt adds a personal comparison to the full writeup.
+// Keep the visitor’s own words out of the markup and in this session only.
+function compare(sheet,review){
+  const {result,note,restart}=review
+  sheet.insertAdjacentHTML('afterbegin',`<section class="st-review" aria-labelledby="st-compare-title">
+    <div>
+      <h2 id="st-compare-title">Your playthrough</h2>
+      <p class="st-summary"></p>
+      ${note.trim()?'<blockquote class="st-reflection"></blockquote>':''}
       <button type="button" data-retry>Play again</button>
     </div>
-  </section>
-  <section class="st-practice" aria-labelledby="st-try" hidden></section>`
-  if(s.detail)sheet.querySelector('.st-sources button').onclick=()=>notes(sheet,s,api)
+    <div class="st-comparison">${result.comparison.map(text=>`<p>${text}</p>`).join('')}</div>
+  </section>`)
   sheet.querySelector('.st-summary').textContent=result.summary
   if(note.trim())sheet.querySelector('.st-reflection').textContent=note.trim()
   sheet.querySelector('[data-retry]').onclick=restart
-  const comparison=sheet.querySelector('.st-compare')
+}
+
+function showWork(sheet,s,api,review=null){
+  sheet.innerHTML=brief(s,api)
+  if(review)compare(sheet,review)
+  const original=sheet.querySelector('[data-original]')
+  if(original)original.onclick=()=>notes(sheet,s,api)
+  const tools=sheet.querySelector('.st-toolkit')
   const practice=sheet.querySelector('.st-practice')
   const tryButton=sheet.querySelector('[data-try]')
+  const estimateLabel=sheet.querySelector('[data-estimate] span')
+  function setSample(open){
+    tools.hidden=open
+    practice.hidden=!open
+    tryButton.setAttribute('aria-expanded',String(open))
+    if(estimateLabel)estimateLabel.textContent=open?'Show tools':work[s.id].demo
+  }
+  function returnToWriteup(jump=false){
+    setSample(false)
+    if(jump)focusStep(tools.querySelector('h2'),tools)
+    else focusStep(tryButton,tryButton)
+  }
+  sheet.querySelector('[data-tools]').onclick=()=>returnToWriteup(true)
   tryButton.onclick=()=>{
+    if(!practice.hidden)return returnToWriteup()
     if(!practice.firstElementChild){
       s.exercise(practice,api)
       const back=document.createElement('button')
       back.type='button'
       back.className='st-compare-back'
-      back.textContent='Back to comparison'
-      back.onclick=()=>{
-        practice.hidden=true
-        comparison.hidden=false
-        tryButton.focus({preventScroll:true})
-        comparison.scrollIntoView({block:'nearest'})
-      }
+      back.textContent='Back to the writeup'
+      back.onclick=()=>returnToWriteup(true)
       practice.append(back)
     }
-    comparison.hidden=true
-    practice.hidden=false
+    setSample(true)
     focusStep(practice.querySelector('h3'),practice)
-  }
-}
-
-function focusStep(target,section){
-  if(target.matches('h1,h2,h3'))target.tabIndex=-1
-  target.focus({preventScroll:true})
-  section.scrollIntoView({block:'nearest'})
-}
-
-function showWork(sheet,s,api){
-  sheet.innerHTML=brief(s,api)
-  const original=sheet.querySelector('[data-original]')
-  if(original)original.onclick=()=>notes(sheet,s,api)
-  const estimate=sheet.querySelector('[data-estimate]')
-  if(estimate)estimate.onclick=()=>{
-    const box=sheet.querySelector('#st-estimate')
-    if(!box.firstElementChild)timeSaved(box)
-    box.hidden=!box.hidden
-    estimate.setAttribute('aria-expanded',String(!box.hidden))
-    if(!box.hidden)focusStep(box.querySelector('input'),box)
   }
 }
 
@@ -165,20 +115,20 @@ export function studio(root,api){
   const games=studioIds.map(id=>startGame(id))
   let dispose=null
   let index=initialStory()
-  let reading=location.hash.split('/')[2]==='brief'
+  let reading=studioMode(location.hash)==='brief'
   root.innerHTML=`<section class="st-desk" aria-labelledby="st-title">
     <header class="st-heading">
       <div>
-        <div class="st-label">Courtney Ko &nbsp;·&nbsp; Behind the scenes</div>
+        <div class="st-label" id="st-kicker"></div>
         <h1 id="st-title"></h1>
       </div>
       <div class="st-actions">
         <div class="st-modes" role="group" aria-label="Project view">
-          <button type="button" data-mode="play" aria-controls="st-story">
-            <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M9 6h6c4-2 6 2 7 10 0 4-3 4-6 0H8c-3 4-6 4-6 0C3 8 5 4 9 6Z"/><path d="M5.5 11h4m-2-2v4m8-1h.1m2.3-2h.1"/></svg>Game
-          </button>
           <button type="button" data-mode="brief" aria-controls="st-story">
-            <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/><path d="M6 9h2m-2 4h2m8-4h2m-2 4h2"/></svg>Project brief
+            <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/><path d="M6 9h2m-2 4h2m8-4h2m-2 4h2"/></svg>Writeup
+          </button>
+          <button type="button" data-mode="play" aria-controls="st-story">
+            <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M9 6h6c4-2 6 2 7 10 0 4-3 4-6 0H8c-3 4-6 4-6 0C3 8 5 4 9 6Z"/><path d="M5.5 11h4m-2-2v4m8-1h.1m2.3-2h.1"/></svg><span>Play game</span>
           </button>
         </div>
         <a class="st-resume" href="../Courtney_Ko_Resume_2026.pdf" target="_blank" rel="noopener" aria-label="Courtney Ko’s résumé (PDF, new tab)">Résumé <span aria-hidden="true">↗</span></a>
@@ -211,20 +161,23 @@ export function studio(root,api){
     sheet.setAttribute('aria-labelledby',tabs[index].id)
     sheet.dataset.case=s.id
     const heading=root.querySelector('#st-title')
-    document.title=s.name+' · '+(reading?'Project brief':'Behind the scenes')+' · Courtney Ko'
     for(const button of modes)button.setAttribute('aria-pressed',String((button.dataset.mode==='brief')===reading))
     function show(step,focus=true){
       dispose?.()
       dispose=null
       const game=games[index]
       const result=step==='reveal'?report(game):null
+      document.title=s.name+' · '+(reading?'Project writeup':result?'How I solved it':'Studio game')+' · Courtney Ko'
       sheet.dataset.step=reading?'brief':result?'reveal':'play'
+      root.querySelector('#st-kicker').textContent='Courtney Ko · '+(reading?'Project writeups':'Behind the scenes')
+      const hasResult=!!result||(reading&&game.revealed)
+      root.querySelector('[data-mode="play"] span').textContent=hasResult?'Your result':'Play game'
       if(reading){
-        heading.innerHTML='My <em>project briefs</em>'
+        heading.innerHTML='Behind the <em>scenes</em>'
         showWork(sheet,s,api)
       }else if(result){
         heading.innerHTML='How I <em>solved it</em>'
-        reveal(sheet,s,result,game.note,api,()=>show('restart'))
+        showWork(sheet,s,api,{result,note:game.note,restart:()=>show('restart')})
         if(!game.revealed)api.earn('studio:'+s.id)
         game.revealed=true
       }else{
@@ -248,7 +201,7 @@ export function studio(root,api){
     turns[0].querySelector('span').textContent=stories[(index+count-1)%count].name
     turns[1].querySelector('span').textContent=stories[(index+1)%count].name
     root.querySelector('.st-count').textContent=`Project ${index+1} of ${count}`
-    history.replaceState(null,'','#studio/'+s.id+(reading?'/brief':''))
+    history.replaceState(null,'','#studio/'+s.id+(reading?'/brief':'/play'))
     try{sessionStorage.setItem(storyKey,s.id)}catch{}
     if(turn){
       tabs[index].focus({preventScroll:true})

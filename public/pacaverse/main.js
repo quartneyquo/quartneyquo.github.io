@@ -8,12 +8,12 @@ import {trail as originalTrail, artStyle} from './trail.js'
 import {world as pacaworld} from './world.js?v=33'
 import {woodland} from './woodland.js?v=nap'
 import {mount as archive} from './museum.js?v=brief'
-import {timeline as scrapbook} from './journal.js?v=resume2026'
-import {studio,studioIds} from './studio.js?v=resume2026'
-import {installKeepsakes} from './keepsakes.js?v=brief'
+import {timeline as scrapbook} from './journal.js?v=writeups'
+import {studio,studioIds} from './studio.js?v=writeups'
+import {installKeepsakes} from './keepsakes.js?v=writeups'
 import {pins} from './pins.js?v=souvenirs'
 import {wardrobe} from './wardrobe.js?v=souvenirs'
-import {timeMachine as timeline} from './clock.js?v=resume2026'
+import {timeMachine as timeline} from './clock.js?v=writeups'
 import {hall as museum} from './hall.js?v=brief'
 
 const $=s=>document.querySelector(s)
@@ -91,7 +91,7 @@ const awards=[
  ['Curator','Explore all five exhibits or play their recaps.',s=>s('museum')===5],
  ['Time traveler','Open all seven memories.',s=>s('time')===7],
  ['Pin collector','Collect all 16 souvenirs for Opaca.',()=>api.keeps.count()===16],
- ['Under the hood','Play three Studio games and open my notes after each one.',s=>s('studio')>=3],
+ ['Under the hood','Play three Studio games and choose “See how I solved it” after each one.',s=>s('studio')>=3],
  ['Village regular','Complete all twelve app activities.',s=>s('demo')===12]
 ]
 const read=(k,defaultValue=null)=>{try{return JSON.parse(localStorage.getItem(k))??defaultValue}catch{return defaultValue}}

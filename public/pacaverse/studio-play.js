@@ -2,7 +2,7 @@ import {
   challenges, times, places, placeStop, checkDay, sockets, slips, wire, formatSlip, runBatch, processNext,
   plants, stations, remaining, opened, routeTo, neighbors, walk, undoStep, width, height,
   targets, aim, snap, stamps, flip
-} from './studio-cases.js?v=play'
+} from './studio-cases.js?v=writeups'
 
 const portfolio='../portfolio/assets/'
 const piece=n=>`<i class="gm-piece" aria-hidden="true" style="background-position:${(n%3)*50}% ${Math.floor(n/3)*50}%"></i>`
