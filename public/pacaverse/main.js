@@ -8,7 +8,8 @@ import {trail as originalTrail, artStyle} from './trail.js'
 import {world as pacaworld} from './world.js?v=33'
 import {woodland} from './woodland.js?v=nap'
 import {mount as archive} from './museum.js?v=souvenirs'
-import {timeline as scrapbook,studio} from './journal.js?v=souvenirs'
+import {timeline as scrapbook} from './journal.js?v=souvenirs'
+import {studio,studioIds} from './studio.js?v=notebook'
 import {installKeepsakes} from './keepsakes.js?v=souvenirs'
 import {pins} from './pins.js?v=souvenirs'
 import {wardrobe} from './wardrobe.js?v=souvenirs'
@@ -79,7 +80,7 @@ const treasures=[
  ["cookie","Sugar star",468,415,"Tucked into the icing"]
 ]
 const prefix='pacaverse.stamps.v1',ids=houses.map(h=>h.id),trail=['ai-valley','nvidia','pearle','bakes','village','about']
-const groups={picnic:['flowers'],return:ids,demo:ids,visit:ids,launch:ids,treasure:treasures.map(t=>t[0]),time:['ucsd','tipbrightly','wells','pearle','valley','nvidia','codex'],studio:['pearle','village','sketchbook'],museum:['dogs','love','brunch','commerce','berlin'],sky:['spring','summer','autumn','winter','night'],trail}
+const groups={picnic:['flowers'],return:ids,demo:ids,visit:ids,launch:ids,treasure:treasures.map(t=>t[0]),time:['ucsd','tipbrightly','wells','pearle','valley','nvidia','codex'],studio:studioIds,museum:['dogs','love','brunch','commerce','berlin'],sky:['spring','summer','autumn','winter','night'],trail}
 const valid=new Set(Object.entries(groups).flatMap(([k,a])=>a.map(s=>k+':'+s)))
 const awards=[
  ['First steps','Enter a building.',s=>s('visit')>0],
@@ -90,7 +91,7 @@ const awards=[
  ['Curator','Explore all five exhibits or play their recaps.',s=>s('museum')===5],
  ['Time traveler','Open all seven memories.',s=>s('time')===7],
  ['Pin collector','Collect all 16 souvenirs for Opaca.',()=>api.keeps.count()===16],
- ['Under the hood','Explore all three studio projects.',s=>s('studio')===3],
+ ['Under the hood','Explore any three Studio stories.',s=>s('studio')>=3],
  ['Village regular','Complete all twelve app activities.',s=>s('demo')===12]
 ]
 const read=(k,defaultValue=null)=>{try{return JSON.parse(localStorage.getItem(k))??defaultValue}catch{return defaultValue}}
@@ -175,7 +176,7 @@ function passport(){
  <details><summary>My keepsakes &amp; achievements</summary>
  <h3>Hidden keepsakes · ${count('treasure')}/6</h3>
  <div class="pv-places">${treasures.map(([k,n,,,hint])=>`<div class="pv-award ${has('treasure:'+k)?'won':''}">${icon('star')}<span>${has('treasure:'+k)?n:'Hidden'}<small>${hint}</small></span></div>`).join('')}</div>
- <h3>Field notes</h3><p>${count('museum')}/5 exhibits explored · ${count('time')}/7 memories · ${count('studio')}/3 studio projects · ${count('trail')}/6 portfolio stops</p>
+ <h3>Field notes</h3><p>${count('museum')}/5 exhibits explored · ${count('time')}/7 memories · ${count('studio')}/${studioIds.length} Studio stories · ${count('trail')}/6 portfolio stops</p>
  <h3>Achievements</h3>${awards.map(([title,hint],i)=>`<div class="pv-award ${wins[i]?'won':''}">${icon(wins[i]?'medal':'star')}<span>${title}${wins[i]?' · earned':''}<small>${hint}</small></span></div>`).join('')}
  <h3>Full apps</h3><p class="pv-fine">Only the app names you open from the village or bring back to this passport appear here. Your activity inside separate sites stays private.</p>
  <div class="pv-apps">${launched.length?launched.map(h=>h.url?'<a href="'+h.url+'" target="_blank" rel="noopener noreferrer">'+h.title+'</a>':'<span>'+h.title+'</span>').join(''):'No apps opened yet.'}</div>
