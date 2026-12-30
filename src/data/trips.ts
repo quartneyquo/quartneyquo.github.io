@@ -70,7 +70,7 @@ export const trips: Trip[] = [
             locationLabel: 'San Jose, CA',
             tag: 'Work',
             timeLabel: 'Oct 2025 – Present',
-            blurb: 'I managed software orders, built tools to automate workflows and was my team’s go-to person for AI.',
+            blurb: 'I managed software orders, automated NFR orders and was my team’s go-to person for AI.',
             content: [
               {
                 type: 'text',
@@ -82,7 +82,7 @@ export const trips: Trip[] = [
                 title: 'What I worked on',
                 items: [
                   'Served as the team’s go-to person for AI and built a tool that summarized cases for review',
-                  'Built a Python tool that let teammates process sales orders independently in 30 minutes instead of two hours',
+                  'Automated NFR orders with Python so teammates could process one independently in 30 minutes instead of two hours',
                   'Built executive dashboards tracking entitlement accuracy, escalation rates, processing latency, and revenue impact',
                   'Worked with engineering, finance and support on pricing and compliance',
                 ],

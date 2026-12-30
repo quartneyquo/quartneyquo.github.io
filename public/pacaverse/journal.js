@@ -24,9 +24,9 @@ export const memories = [
   ['valley','Sep 2025','AI Valley','Chief operating officer','The other side of the mic',
     'Three months after my first hackathon, I was helping organize one. At AI Valley, I lead partnerships and technical programs. For Dogathon, we invited rescue dogs into the room. By the end of the day, 200 builders had made 30 projects for animal rescues.',
     'Let people meet the community they’re building for before you start the clock.'],
-  ['nvidia','Oct 2025','NVIDIA','Software operations business analyst','From two hours to 30 minutes',
-    'Only a handful of people knew how to turn a software license request into a sales order. I mapped the fields with them and built a Python tool so teammates could do it themselves. I also made an AI tool to summarize cases for review.',
-    'Ask the expert to walk you through one real request. That’s where the exceptions show up.'],
+  ['nvidia','Oct 2025','NVIDIA','Software operations business analyst','Automating NFR orders',
+    'I built a Python tool to automate NFR orders. My teammates could process one on their own in 30 minutes, down from two hours.',
+    'Look for the work you repeat on every order. How much time would you get back if you only had to set it up once?'],
   ['codex','Nov 2026','Codex','Codex Ambassador','From builder to ambassador',
     'I became a Codex Ambassador in November 2026. By then I’d built a whole collection of little apps around things I do every day, like saving recipes, practicing Chinese and planning my week. Panchita ties them together.',
     'Give a prototype one small job you can try yourself. For a cooking app, that might be getting through a recipe with flour on your hands.']
@@ -81,4 +81,4 @@ export function timeline(root,api) {
 }
 
 // Older cached entry points still import the Studio from this module.
-export {studio} from './studio.js?v=your-turn'
+export {studio} from './studio.js?v=play'

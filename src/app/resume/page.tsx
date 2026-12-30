@@ -48,8 +48,8 @@ const FLIGHTS: Flight[] = [
     bullets: [
       'Managed software orders, licensing and renewals across SAP and Salesforce.',
       'Served as the team’s go-to person for AI and built a tool that summarized cases to speed up reviews.',
-      'Built a self-service Python tool that automated sales order processing, cutting time per order by 75% from 2 hours to 30 minutes.',
-      'Enabled 3+ teammates to turn license requests into sales orders without relying on a specialist.',
+      'Built a self-service Python tool to automate NFR orders, cutting processing time by 75% from 2 hours to 30 minutes per order.',
+      'Enabled 3+ teammates to process NFR orders independently.',
     ],
   },
   {

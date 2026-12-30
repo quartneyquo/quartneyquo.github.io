@@ -1,237 +1,284 @@
-// Public stories and fictional exercises stay separate. An exercise describes
-// the consequences of a choice, never a grade or a claim about a real visitor.
-export const challenges = {
-  pearle: {
-    title:'Who turns the group chat into a trip?',
-    brief:'One friend sends you an Instagram post about the Louvre. Another sends a lunch spot. Now there are dozens of links in the chat and everyone’s asking you for the Paris itinerary.',
-    goal:'Share the planning work and leave room to change your minds.',
-    desk:'Design a trip planner',
-    groups:[
-      {key:'unit', question:'What should the tool make from the posts?', options:[
-        ['links','A shared folder','Keep the posts in one place.'],
-        ['day','A complete day','Write the itinerary in one go.'],
-        ['stops','Separate activities','Pull out a place and an activity per post.']
-      ]},
-      {key:'editor',question:'Who can change the plan?',options:[
-        ['lead','One organizer'],['all','Any friend']
-      ]}
-    ],
-    surprise:'The Louvre is sold out.',
-    situation:'A friend suggests Musée d’Orsay instead. Your table in Le Marais is booked for 12:30, and the organizer is on a flight.',
-    reflect:['Who can change the morning while the organizer is offline?','How do you keep the lunch reservation and the evening walk intact?'],
-    review({unit,editor}){
-      const shared=editor==='all'
-      const [first,impact,compare]={
-        links:['New link in the folder','You saved the source, but someone still has to open both posts, check the times and update the plan.','You kept the original posts together. I took the extra step of pulling the place and activity out of each caption.'],
-        day:['New itinerary to review','A new day is quick to generate. Someone has to check whether the new version kept the 12:30 reservation.','You got the group to a full draft quickly. I wanted the next edit to be just as quick, even if only one friend changed their mind.'],
-        stops:['One stop to replace','The morning has its own entry. Changing the museum can leave the 12:30 reservation and evening walk untouched.','We both made each activity editable. I also wanted a friend to be able to say “I’d skip the museum” without taking it off the itinerary for everyone.']
-      }[unit]
-      return {
-        trace:[['Morning', first],['Lunch',unit==='day'?'Check the new draft':'12:30 · Le Marais'],['Who can act',shared?'Any friend':'Organizer offline']],
-        effects:[['Changing the museum',impact],['The group chat',shared?'The friend who found the alternative can make the edit right away. The group can check the change together.':'One person has the final say. Everyone else has to wait until the organizer lands.']],
-        comparison:[compare,shared?'With shared editing, the friend who found the Musée d’Orsay can take care of the swap while you’re in the air.':'You kept one person in charge. I let friends edit the trip together so the planner could step away.']
-      }
-    }
+// Local Studio games. These are playable analogies, never production orders,
+// event floor plans, real reservations or changes to the visitor’s passport.
+export const challenges={
+  pearle:{
+    kind:'Travel puzzle', title:'A day in Paris',
+    brief:'Friends sent you four places to visit. Fit a museum, lunch and a sunset cruise into one day. Keep the group together if plans change.',
+    how:'Drag each place to a time, or tap the two in order. To swap stops, drag one onto the other.',
+    desk:'Your itinerary'
   },
-  nvidia: {
-    title:'Can you turn this request into an order?',
-    brief:'A software order takes two hours. The request uses years, but the order form asks for months. Only a few people know how the fields match up.',
-    goal:'Try a sample renewal for 12 seats over 2 years. Decide what to do when a detail is missing.',
-    desk:'Fill in the sample order',
-    groups:[
-      {key:'fields',question:'Renew 12 seats for 2 years',numbers:[['seats','Seats'],['months','Term in months']]},
-      {key:'missing',question:'What if the next request leaves out the term?',options:[
-        ['last','Carry over the previous term','Reuse the last order as a template.'],
-        ['ask','Pause and ask','Confirm the term with the requester.'],
-        ['year','Set a standard term','Use one year for incomplete requests.']
-      ]}
-    ],
-    surprise:'One detail is missing.',
-    situation:'The first sample asks for 12 seats for two years. The next one just says “Renew 15 seats.” The requester hasn’t said how long.',
-    reflect:['What rule could handle the first request the same way every time?','Which part of the second request would you send back for clarification?'],
-    review({seats,months,missing}){
-      const qty=Number(seats),term=Number(months)
-      const checks=[
-        qty===12?'The seat count stays at 12.':`You entered ${qty} seats. The request calls for 12, regardless of the license length.`,
-        term===24?'Two years converts to 24 months.':`You entered ${term} ${term===1?'month':'months'}. Two years times 12 gives 24 months.`
-      ]
-      const [next,impact,compare]={
-        last:[`${term} ${term===1?'month':'months'} copied`,'Copying is fast, but the last order is for a different request. There’s no evidence the new term matches it.','A previous value makes a useful suggestion. I’d leave it unconfirmed until someone checks the second request.'],
-        ask:['Needs confirmation','You can keep the 15 seats and ask for just the term. The order waits, but nobody has to guess.','We agree on where to pause in this example. A missing term calls for a person to confirm it.'],
-        year:['12 months assumed','Everyone gets the same default. Without a stated policy or a confirmed term, it could be the wrong renewal.','A default would need a policy behind it. For this example, I’d check the missing term before using a value.']
-      }[missing]
-      return {
-        trace:[['Order 1',`${qty} ${qty===1?'seat':'seats'} · ${term} ${term===1?'month':'months'}`],['Order 2','15 seats'],['Term',next]],
-        effects:[['The first order',checks.join(' ')],['The follow-up',impact]],
-        comparison:[qty===12&&term===24?'You matched both fields. I wanted the next teammate to get the same answer without doing the conversion by hand.':'You had to interpret two fields yourself. I mapped those translations with the specialists so each teammate could use the same rules.',compare]
-      }
-    }
+  nvidia:{
+    kind:'Automation puzzle', title:'Four NFR orders, one run',
+    brief:'Opaca has four NFR orders to process. Wire the first slip so the next three can go through on their own.',
+    how:'Connect a value to its destination by dragging or tapping both ends. Then run the batch. The slips and fields are fictional.',
+    desk:'Wire the batch'
   },
-  valley: {
-    title:'Who gets to start building?',
-    brief:'You’re planning Build What You Love. One person has never been to a hackathon. Another team is ready to code. A third builder can’t make it to San Francisco.',
-    goal:'In this exercise, you can staff two activities for the first half hour. Make a place for people joining from home, too.',
-    desk:'Plan the opening',
-    groups:[
-      {key:'rooms',question:'Choose two activities to run at the same time',pick:2,options:[
-        ['workshop','Tool workshop'],['build','Open build tables'],['teams','Team matching'],['mentor','Mentor desk']
-      ]},
-      {key:'remote',question:'How can someone join from home?',options:[
-        ['live','Live online room','Connect while teams are working.'],
-        ['recap','Send a recording','Let people follow at their own pace.']
-      ]}
-    ],
-    surprise:'Three builders arrive at once.',
-    situation:'One needs help getting a project running. One team wants the full 30 minutes to code. A builder at home wants to work alongside everyone else.',
-    reflect:['Which builder gets support immediately and who has to wait?','Can the remote builder contribute before the first half hour is over?'],
-    review({rooms,remote}){
-      const build=rooms.includes('build'),live=remote==='live'
-      const workshop=rooms.includes('workshop'),mentor=rooms.includes('mentor')
-      const support=workshop&&mentor?'both':workshop?'workshop':mentor?'mentor':'teams'
-      const [start,help]={
-        both:['Workshop or mentor','A group lesson and individual help cover different needs.'],
-        workshop:['Guided workshop','A workshop gives beginners a concrete first step.'],
-        mentor:['One-on-one help','A mentor can help with a specific roadblock, though others may have to wait.'],
-        teams:['Find a teammate','Team matching gives newcomers company, but there’s no dedicated help with setup.']
-      }[support]
-      const ready=build?'The ready team can get going right away.':'There’s no dedicated place for the ready team to work during that half hour.'
-      const online=live
-        ?'A remote builder can join a conversation as decisions happen. Someone needs to welcome them online.'
-        :'The recording works across time zones, but the builder misses the chance to contribute to a live project.'
-      let opening
-      if(rooms.includes('teams')){
-        opening=build
-          ?'Your matchmaker can help a solo builder find a team. I wanted a way to get help with setup even if nobody on that team had used the tools before.'
-          :'You made it easier to find teammates and get started. I also wanted a team that arrived together to be able to get straight to work.'
-      }else{
-        opening=build
-          ?'We both protected build time while offering help. I included both workshops and mentors so people could choose how to get unstuck.'
-          :'You offered both kinds of help. I wanted an experienced team to feel just as welcome skipping both, so we made them optional.'
-      }
-      return {
-        trace:[['First build',start],['Ready team',build?'30 minutes to code':'No build table yet'],['From home',live?'Live room':'Recording later']],
-        effects:[['In the room',help+' '+ready],['From home',online]],
-        comparison:[opening,live
-          ?'We both gave remote participants a way to join while teams were deciding what to build.'
-          :'You made it possible to catch up later. I also wanted people outside the Bay Area to participate while teams were building.']
-      }
-    }
+  valley:{
+    kind:'Route puzzle', title:'Doors open in 14 steps',
+    brief:'It’s opening time at Build What You Love. Help first-timers, ready teams and online builders get started before Opaca runs out of steps.',
+    how:'Tap a floor tile to walk there or use the arrow keys. Each square costs a step. Visit all three stations and walk around the plants.',
+    desk:'Open the floor'
   },
-  village: {
-    title:'What’s behind that little door?',
-    brief:'A visitor is looking for a budgeting app in Paca Village. PacaMoney lives in a tiny cottage, but the roof tells them very little about what’s inside.',
-    goal:'Help someone decide whether to open the app without making them leave the village first.',
-    desk:'Design the preview',
-    groups:[
-      {key:'items',question:'Choose two things to put inside the door',pick:2,options:[
-        ['text','A short description'],['image','A sample budget'],['motion','A walkthrough']
-      ]},
-      {key:'link',question:'When can visitors open the app?',options:[
-        ['anytime','Right away','Let them skip the preview.'],
-        ['after','After the preview loads','Show everyone the same introduction.']
-      ]}
-    ],
-    surprise:'The walkthrough won’t play.',
-    situation:'A visitor on a slow connection can load words and still images. The animation never starts. They want to see how the app shows spending by category.',
-    reflect:['Without motion, can someone still tell what a budget looks like?','What has to finish loading before the visitor can open the app?'],
-    review({items,link}){
-      const image=items.includes('image'),motion=items.includes('motion'),direct=link==='anytime'
-      const [visible,impression,compare]=!motion?[
-        'Text and sample budget',
-        'The visitor can read the description and see the budget. There’s no loading issue, but they can’t watch what happens after a tap.',
-        'We both included a still. I also wanted to show what changes after a tap, so I added a short, pausable walkthrough.'
-      ]:image?[
-        'Sample budget',
-        'The sample still shows how the numbers are laid out, even though the walkthrough failed.',
-        'We both gave the visitor a way to see the numbers without motion. I use that same still when someone prefers less animation.'
-      ]:[
-        'Description only',
-        'The words tell the visitor what the app does. Without an image, they have to imagine how the numbers look.',
-        'You used words to cover a missing walkthrough. I kept a picture too, so visitors could judge the layout for themselves.'
-      ]
-      const delay=direct?'Available immediately':motion?'Waiting for motion':'After text and image'
-      const access=direct?'The visitor can open PacaMoney whenever they’re ready, even on this connection.':motion
-        ?'Your link waits for the whole preview. One broken animation now keeps the visitor out of the app.'
-        :'Both pieces can load here. Someone who already knows the app still has to wait for the picture.'
-      return {
-        trace:[['Visible',visible],['Motion',motion?'Couldn’t load':'None requested'],['App link',delay]],
-        effects:[['First impression',impression],['Getting in',access]],
-        comparison:[compare,direct
-          ?'We both let people go straight to the app.'
-          :'You asked everyone to see the introduction first. I kept the link independent so a slow preview couldn’t block a return visit.']
-      }
-    }
+  village:{
+    kind:'Photo hunt', title:'The walkthrough froze.',
+    brief:'A visitor is peeking inside PacaMoney. The animation won’t play. Take three useful stills so they can see what the app does.',
+    how:'Move the viewfinder with a tap, a drag or the arrow keys. Center the requested detail, then take the shot.',
+    desk:'Shoot the preview'
   },
-  sketchbook: {
-    title:'When has someone seen the whole trail?',
-    brief:'There are six stops in my portfolio. People can scroll back, skip around and come back another day. There’s a postcard waiting at the end.',
-    goal:'Give visitors the postcard when they’ve explored all six places, in any order.',
-    desk:'Make the trail rules',
-    groups:[
-      {key:'rule',question:'When does the stamp count go up?',options:[
-        ['each','On every arrival','Count a return to the same stop.'],
-        ['change','When the stop changes','Ignore back-to-back visits to one place.'],
-        ['unique','On the first visit to each place','Remember which places have a stamp.']
-      ]},
-      {key:'save',question:'Where does progress live?',options:[
-        ['page','This page only'],['browser','In this browser']
-      ]}
-    ],
-    surprise:'A visitor doubles back.',
-    situation:'They visit AI Valley twice, then NVIDIA, AI Valley again, Pearle, Bakes and Village. They close the page and visit About tomorrow in the same browser.',
-    reflect:['Would they earn the postcard before seeing About?','What does your design have to remember between visits?'],
-    review({rule,save}){
-      const visits=['AI Valley','AI Valley','NVIDIA','AI Valley','Pearle','Bakes','Village']
-      const counted=visits.filter((stop,i)=>rule==='each'||(rule==='change'?visits[i-1]!==stop:visits.indexOf(stop)===i))
-      const saved=save==='browser',distinct=rule==='unique'
-      const tomorrow=(saved?counted.length:0)+1
-      const returning={
-        unique:'AI Valley gets one stamp across three visits. The visitor still needs About to reach six.',
-        each:'The third visit to AI Valley counts too. The visitor earns a postcard at Bakes, with two places left to see.',
-        change:'You caught the immediate repeat. Returning to AI Valley after NVIDIA still counts, so the postcard appears one stop early.'
-      }[rule]
-      const morning=!saved
-        ?'Closing the page clears the count. Even after seeing every place, the visitor has just one stamp.'
-        :distinct?'The browser kept yesterday’s five places. About completes the set, and the postcard appears right on time.'
-          :'The browser kept the repeats, too. The visitor has more stamps than there are stops.'
-      return {
-        trace:[
-          ['Before closing',`${counted.length} stamps · ${new Set(visits).size} places`],
-          ['Postcard',counted.length<6?'Still waiting':`Unlocked at ${counted[5]}`],
-          ['After About',`${tomorrow} ${tomorrow===1?'stamp':'stamps'}`]
-        ],
-        effects:[['The return trip',returning],['The next morning',morning]],
-        comparison:[
-          distinct?'We both treated each place as one stamp. I used the list of places to show which stop was missing, too.'
-            :'You tracked visits. I tracked the places themselves so a repeat could never fill another place’s spot.',
-          saved?'We both kept progress on this browser. A new device still starts a new trail.'
-            :'Your rule gives everyone a fresh start. I saved the places in the browser so someone could finish the walk tomorrow.'
-        ]
-      }
-    }
+  sketchbook:{
+    kind:'Memory game', title:'Twice around the Bay',
+    brief:'A visitor went to each stop twice. Pair up their visits to fill the postcard with one stamp per place.',
+    how:'Flip two cards at a time. Matching visits earn a stamp. If they differ, remember their places and turn another card.',
+    desk:'Match the visits'
   }
 }
 
-export function canTest(c,draft){
-  if(draft.write)return Boolean(draft.text.trim())
-  return c.groups.every(({key,options,numbers,pick})=>{
-    if(numbers)return numbers.every(([field])=>/^[1-9][0-9]{0,2}$/.test(draft.values[field]))
-    const value=draft.values[key]
-    const valid=v=>options.some(([id])=>id===v)
-    return pick?Array.isArray(value)&&value.length===pick&&new Set(value).size===pick&&value.every(valid):valid(value)
-  })
+function shuffle(values,random){
+  const deck=[...values]
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1))
+    ;[deck[i],deck[j]]=[deck[j],deck[i]]
+  }
+  return deck
 }
 
-// A written idea is only shown verbatim beside the scenario. Never infer
-// decisions from the text or insert it into an HTML string.
-export function testPlan(c,draft){
-  if(!canTest(c,draft))return null
-  if(draft.write)return {summary:draft.text.trim(),questions:c.reflect}
-  const v=draft.values
-  const parts=c.groups.flatMap(({key,numbers,options,pick})=>{
-    if(numbers)return numbers.map(([id])=>`${v[id]} ${id==='seats'?'seat':'month'}${Number(v[id])===1?'':'s'}`)
-    const selected=pick?v[key]:[v[key]]
-    return options.filter(([id])=>selected.includes(id)).map(([,label])=>label)
-  })
-  return {summary:parts.join(' · '),...c.review(v)}
+export function startGame(id,random=Math.random){
+  const base={id,done:false,attempted:false,message:'',note:'',selected:null}
+  switch(id){
+    case 'pearle':return {...base,slots:[null,null,null],closed:null,moves:0,checks:0}
+    case 'nvidia':return {...base,wires:[null,null,null],processed:0,runs:0,errors:[]}
+    case 'valley':return {...base,path:[entrance]}
+    case 'village':return {...base,x:50,y:50,shots:[],tries:0,current:0}
+    case 'sketchbook':return {...base,deck:shuffle([...stamps.keys(),...stamps.keys()],random),up:[],pairs:[],turns:0}
+    default:throw new Error('Unknown Studio project')
+  }
+}
+
+// Pearle. The first museum is a free choice. Its closure creates a second
+// round where the booked lunch and boat should survive the edit.
+export const times=['9 am','12:30 pm','6 pm']
+export const places=[
+  {name:'Louvre',slot:0,art:0,hint:'Museum'},
+  {name:'Seine cruise',slot:2,art:2,hint:'Sunset'},
+  {name:'Le Marais',slot:1,art:1,hint:'Lunch'},
+  {name:'Orsay',slot:0,art:3,hint:'Museum'}
+]
+export function placeStop(g,place,slot){
+  if(g.done||!places[place]||g.closed===place||!times[slot])return
+  const from=g.slots.indexOf(place)
+  g.selected=null
+  if(from===slot)return
+  if(from!==-1)g.slots[from]=g.slots[slot]
+  g.slots[slot]=place
+  g.moves++
+  g.message=''
+}
+export function checkDay(g){
+  if(g.done||g.slots.includes(null))return
+  g.selected=null
+  g.checks++
+  const wrong=g.slots.findIndex((place,i)=>places[place].slot!==i)
+  if(wrong!==-1){
+    g.attempted=true
+    const place=places[g.slots[wrong]]
+    g.message=`${place.name} doesn’t fit at ${times[wrong]}. ${['The museums have morning tickets.','The café only has a lunch table.','The boat sails at sunset.'][place.slot]}`
+    return
+  }
+  if(g.closed===null){
+    g.closed=g.slots[0]
+    g.slots[0]=null
+    g.message=`New message! ${places[g.closed].name} sold out. Save the morning without losing lunch or the boat.`
+    return
+  }
+  g.done=g.attempted=true
+  g.message=`Trip saved! ${places[g.slots[0]].name} at 9, lunch in Le Marais and a sunset cruise.`
+}
+
+// NVIDIA. One wiring diagram is applied to every fictional row. The work is
+// defining reusable connections, not entering data into four separate forms.
+export const slips=[
+  ['Poppy','2','NFR-17'],['Fern','7','NFR-18'],['Iris','4','NFR-19'],['Aster','3','NFR-20']
+]
+export const sockets=['Order ID','Team','Kits']
+const fieldOrder=[2,0,1]
+export function wire(g,source,target){
+  if(g.done||g.processed||slips[0][source]===undefined||!sockets[target])return
+  const old=g.wires.indexOf(source)
+  if(old!==-1)g.wires[old]=null
+  g.wires[target]=source
+  g.selected=null
+  g.errors=[]
+  g.message=''
+}
+export function formatSlip(wires,row){
+  return wires.map(source=>row[source]??'')
+}
+export function runBatch(g){
+  if(g.done||g.processed||g.wires.includes(null))return
+  g.runs++
+  g.selected=null
+  g.attempted=true
+  g.errors=fieldOrder.map((source,i)=>source===g.wires[i]?null:i).filter(i=>i!==null)
+  if(g.errors.length){
+    const i=g.errors[0]
+    const value=formatSlip(g.wires,slips[0])[i]
+    g.message=`The first slip put “${value}” in ${sockets[i]}. Reconnect the marked fields and run it again.`
+    return
+  }
+  processNext(g)
+}
+export function processNext(g){
+  if(!g.runs||g.errors.length||g.done||g.wires.includes(null))return
+  const row=slips[g.processed]
+  const [id,team,kits]=formatSlip(g.wires,row)
+  g.processed++
+  g.done=g.processed===slips.length
+  g.message=g.done?'All four NFR orders went through on the same connections.':`Processed ${id} · ${team} · ${kits} kits`
+}
+
+// AI Valley. A click walks the same legal squares as keyboard movement.
+// Keep the path so undo, the breadcrumb trail and the report always agree.
+export const width=6, height=5, entrance=24, stepLimit=14
+export const plants=[7,8,10,14,16,18,20,22]
+export const stations=[
+  {at:1,name:'Workshop',art:5,detail:'First-timers have help setting up.'},
+  {at:5,name:'Online room',art:6,detail:'Remote builders can join the room.'},
+  {at:29,name:'Build tables',art:4,detail:'Ready teams can start coding.'}
+]
+export const opened=g=>stations.filter(s=>g.path.includes(s.at)).sort((a,b)=>g.path.indexOf(a.at)-g.path.indexOf(b.at))
+export const remaining=g=>stepLimit+1-g.path.length
+export function neighbors(at){
+  const x=at%width
+  return [x>0?at-1:-1,x<width-1?at+1:-1,at-width,at+width].filter(n=>n>=0&&n<width*height&&!plants.includes(n))
+}
+export function routeTo(start,destination){
+  const routes=[[start]],seen=new Set([start])
+  for(const path of routes){
+    const at=path.at(-1)
+    if(at===destination)return path.slice(1)
+    for(const n of neighbors(at)){
+      if(seen.has(n))continue
+      seen.add(n)
+      routes.push([...path,n])
+    }
+  }
+  return []
+}
+export function walk(g,to){
+  if(g.done||remaining(g)===0||!neighbors(g.path.at(-1)).includes(to))return
+  const station=stations.find(s=>s.at===to&&!g.path.includes(to))
+  g.path.push(to)
+  g.message=station?.detail||''
+  if(opened(g).length===stations.length){
+    g.attempted=g.done=true
+    g.message=`All three stations open in ${g.path.length-1} steps! Everyone can start building.`
+  }else if(!remaining(g)){
+    g.attempted=true
+    g.message='Out of steps. Try starting along the bottom row, or undo your last step.'
+  }
+}
+export function undoStep(g){
+  if(g.done||g.path.length===1)return
+  g.path.pop()
+  g.message='One step back. You can try a different path.'
+}
+
+// Paca Village. The targets are percentages of the actual 800 × 500
+// PacaMoney screenshot, independent of viewport size or pointer type.
+export const targets=[
+  {name:'Opaca',clue:'Find Opaca sitting on the savings.',x:53.5,y:73.5},
+  {name:'Add expense',clue:'Frame the green “Add expense” button.',x:32.5,y:72},
+  {name:'Import PDF',clue:'Find the button to import a PDF statement.',x:82,y:62}
+]
+export function aim(g,x,y){
+  if(g.done)return
+  g.x=Math.max(17,Math.min(83,x))
+  g.y=Math.max(18,Math.min(82,y))
+  g.message=''
+}
+export function snap(g){
+  if(g.done)return
+  const position=[g.x,g.y].join(',')
+  if(position!==g.lastPosition)g.tries++
+  g.lastPosition=position
+  const t=targets[g.shots.length],dx=t.x-g.x,dy=t.y-g.y
+  if(Math.abs(dx)>7||Math.abs(dy)>9){
+    const horizontal=dx>0?'right':'left',vertical=dy>0?'down':'up'
+    const hint=Math.abs(dx)*1.6>Math.abs(dy)?horizontal:vertical
+    g.message=`Move the frame ${hint} to center ${t.name}.`
+    if(g.tries>=4)g.attempted=true
+    return
+  }
+  g.shots.push({x:g.x,y:g.y})
+  g.done=g.shots.length===targets.length
+  if(g.done)g.attempted=true
+  g.message=g.done?'Your preview works without animation. Flip through your three photos.':`${t.name} captured. Find the next detail.`
+}
+
+// Portfolio. Matching two visits to one place prints just one stamp.
+export const stamps=['AI Valley','NVIDIA','Pearle','Bakes','Village','About']
+export function flip(g,i){
+  if(g.done||!Number.isInteger(i)||i<0||i>=g.deck.length||g.pairs.includes(g.deck[i]))return
+  if(g.up.length===2)g.up=[]
+  if(g.up.includes(i))return
+  g.up.push(i)
+  const place=g.deck[i]
+  if(g.up.length===1){
+    g.message=`${stamps[place]}. Where’s the other visit?`
+    return
+  }
+  g.turns++
+  if(g.turns>=6)g.attempted=true
+  if(g.deck[g.up[0]]!==place){
+    g.message=`${stamps[g.deck[g.up[0]]]} and ${stamps[place]}. Pick another card to keep looking.`
+    return
+  }
+  g.pairs.push(place)
+  g.up=[]
+  g.done=g.pairs.length===stamps.length
+  g.message=g.done?`Postcard complete! Six stamps in ${g.turns} turns.`:`${stamps[place]} stamped! Two visits, one stamp.`
+}
+
+// No story, result or shortcut to the comparison before meaningful play.
+export function report(g){
+  if(!g.attempted)return null
+  switch(g.id){
+    case 'pearle':{
+      const itinerary=g.slots.map(id=>places[id]?.name||'Open slot').join(' → ')
+      return {
+        summary:itinerary,
+        comparison:[g.done
+          ?`When ${places[g.closed].name} sold out, you could replace that visit and keep the other two. Imagine doing that after five friends have voted on the day.`
+          :'A single timing conflict can make a whole itinerary feel wrong. I wanted the group to fix that one detail without losing what already worked.',
+          'I gave each activity its own vote and edit controls. A friend could suggest another museum without taking away anyone’s lunch plans.']
+      }
+    }
+    case 'nvidia':return {
+      summary:`${g.processed} of ${slips.length} sample NFR orders · ${g.runs} ${g.runs===1?'run':'runs'}`,
+      comparison:[g.done
+        ?'Your connections worked for four different slips. The important part was that you only had to set them up once.'
+        :'One crossed wire would repeat the same mistake across the whole batch. Try checking the first output before sending the rest through.',
+        'The slips are a game example. At NVIDIA, I used Python to automate the repeated work on NFR orders.']
+    }
+    case 'valley':{
+      const order=opened(g)
+      return {
+        summary:`${g.path.length-1} steps · ${order.length} of 3 stations open`,
+        comparison:[order.length?`You opened the ${order[0].name.toLowerCase()} first. ${order[0].detail} Every extra step meant another group was waiting.`:'The room filled up before anyone could get started.',
+          'In the game Opaca has to visit each station. At Build What You Love, I gave builders several ways to start at once so nobody had to wait for a single host.']
+      }
+    }
+    case 'village':return {
+      summary:`${g.shots.length} of 3 frames captured · ${g.tries} shots`,
+      comparison:[g.done
+        ?'Your stills let someone linger on the savings, the expense button and the statement import. A visitor can see where to start without waiting for a video.'
+        :'A picture is only useful if it shows the detail someone came to see. Even a working animation can go by too fast to read.',
+        'I paired a still budget overview with a walkthrough people could pause. The link to the app stays available either way.']
+    }
+    case 'sketchbook':return {
+      summary:`${g.pairs.length} of 6 stamps · ${g.turns} turns`,
+      comparison:[g.done?'You found twelve visits but collected six stamps. In the real passport, you can revisit the same place a hundred times and it still counts once.':'You saw how often the same place can come up. Treating each sighting as progress would give away the postcard too early.',
+        'In the game you remember where each visit happened. On my site the browser takes care of that, so people can pick up the trail tomorrow.']
+    }
+  }
 }

@@ -1,7 +1,8 @@
 // Stories use public project notes. The exercises are local examples and never
 // submit an order, contact a service or add stamps to the visitor’s real trail.
 import {icon as pin} from './pins.js?v=souvenirs'
-import {challenges,canTest,testPlan} from './studio-cases.js?v=your-turn'
+import {startGame,report} from './studio-cases.js?v=play'
+import {play} from './studio-play.js?v=play'
 
 const portfolio='../portfolio/assets/'
 const walkthrough='../project-previews/pacamoney.gif'
@@ -15,7 +16,6 @@ const stories=[
     problem:'I was usually the friend piecing a trip together. When I interviewed other travelers, I recognized my own group chat. Everyone had Instagram saves. One person still had to turn them into a day.',
     move:'I asked for dates, a destination and preferences. Then I used AI to pull a place and an activity from each caption. A post about a café could become a stop on Tuesday.',
     why:'If a friend tapped “Skip it,” I wanted to know what they meant. I put <mark>the vote on the stop</mark> and let anyone move or replace it without regenerating the trip.',
-    check:'Could a friend swap the Louvre, keep lunch and tell everyone exactly what changed?',
     note:['How did a post become a stop?','Imagine a caption that says “Get the hot chocolate at Angelina in Paris.” I used language models to pull out both the place and the activity. Saving the café alone would lose the reason my friend wanted to go there.'],
     tryLabel:'Swap a stop in Paris',
     result:'I shipped Pearle in <strong>10 weeks</strong> and refined it with 25+ travelers. Pearle generated <strong>3,900+ itineraries</strong> in beta.',
@@ -30,29 +30,21 @@ const stories=[
   },
   {
     id:'nvidia', name:'NVIDIA', badge:pin('nvidia'), role:'Software operations analyst',
-    title:'I started with the specialists.',
-    problem:'My teammates knew what to order. They got stuck translating a license request into the fields our sales system expected. A few people were doing that translation for everyone.',
-    move:'I sat with those specialists and <mark>mapped each detail to a field</mark>. I built a form that let teammates describe the license in terms they already knew.',
-    why:'I gave Python the repetitive work of formatting those details for the order system. In this sample, converting two years to months is a rule. Choosing a missing term would be a guess.',
-    check:'Could two people use the same request and get the same order? Where would your plan ask a person for help?',
-    note:['Why build a form as well as a script?','A script needs consistent inputs. The form gave each piece of the request a home. That let me put the translation in the code once, so the next teammate could focus on the request in front of them.'],
-    tryLabel:'Try the sample form',
-    result:'At least <strong>three teammates</strong> could finish an order on their own in <strong>30 minutes</strong>, saving 90 minutes per order.',
-    more:'Calculate the time saved', exercise:orders,
-    detail:{
-      title:'What does 90 minutes add up to?',
-      intro:'I compared the time it took to finish one order by hand with the time it took using my tool. Move the slider to see what that difference means over several orders.',
-      test:'Give two teammates the same sample request. Can both produce the same order without asking a specialist? I’d try a request with a missing detail next.',
-      href:'../#nvidia',link:'My work at NVIDIA'
-    }
+    title:'I automated NFR orders.',
+    problem:'At NVIDIA, an NFR order took two hours to process by hand. The details changed with every order, but the work kept repeating.',
+    move:'I built a <mark>self-service Python tool</mark> to automate that work. My teammates could process NFR orders themselves.',
+    why:'I measured the time for a whole order. What used to take two hours took 30 minutes with the tool.',
+    note:['What does that add up to?','One NFR order saved 90 minutes. If you process four, like the sample batch you just tried, that’s six hours back. You can change the batch size in the calculator.'],
+    tryLabel:'Try the time calculator',
+    result:'At least <strong>three teammates</strong> used it. Each NFR order took <strong>75% less time</strong>.',
+    more:'My work at NVIDIA', exercise:orders, href:'../#nvidia'
   },
   {
     id:'valley', name:'AI Valley', badge:pin('valley'), role:'Chief operating officer',
     title:'I made the workshop optional.',
     problem:'I designed Build What You Love for women and nonbinary builders. A single opening session would make a prepared team wait, while a first-timer might still need help afterward.',
     move:'I gave people <mark>different ways to start</mark>. A workshop covered the tools. A mentor could help with one specific problem. Teams with a plan could go straight to work.',
-    why:'In the exercise you only had two activities. At the actual event we offered all three paths, and people outside San Francisco could build and submit online.',
-    check:'Where would someone go if they got stuck ten minutes after skipping the workshop? Could they still get help from home?',
+    why:'I wanted someone at home to have a chance to get a project in, too. We opened a virtual option so builders outside San Francisco could participate and submit online.',
     note:['What did people end up building?','We had over 500 registrations. The part I’d show you is what came out of the room. The winning team, Equilibrium AI, used Replit and BEM to turn purchase orders and shipping labels into carbon estimates for individual products.'],
     tryLabel:'Try each arrival',
     result:'We brought together <strong>150+ participants</strong> in person and online. Teams submitted <strong>49 projects</strong>.',
@@ -64,7 +56,6 @@ const stories=[
     problem:'I wanted a visitor to understand PacaMoney before opening another tab. A screenshot showed the numbers, but it couldn’t show what changed after a tap.',
     move:'I added a short walkthrough with <mark>a pause button</mark>. If you’re trying to read how much you spent on groceries, the last thing you want is the screen changing under you.',
     why:'I kept the still for visitors who prefer less motion and for times when the animation fails. The app link works independently of the preview.',
-    check:'If the walkthrough never plays, can you see a sample budget and get to the app? What if you want to stop on one frame?',
     note:['How do you pause a moving image?','The walkthrough is a GIF, so there’s no built-in pause button. I use a canvas to take a picture when you tap pause. If the browser can’t capture it, I already have the original screenshot to show you.'],
     tryLabel:'Test the preview',
     result:'I used this preview for <strong>five village apps</strong>. You can peek at a budget in PacaMoney or a flashcard in Paca中文 before opening either one.',
@@ -76,7 +67,6 @@ const stories=[
     problem:'A count of five tells you how close you are. It can’t tell you which stop you missed. I wanted the passport to answer both questions, even if you took a different route.',
     move:'I gave every stop an ID and saved the IDs in <mark>a set in the browser</mark>. Add AI Valley three times and it still takes up one spot. Compare the set with the full list and you can see what’s left.',
     why:'That let me keep the walk open-ended. Come back tomorrow in the same browser and the stamps are there. Name and save the finished postcard right on your device.',
-    check:'Can you tell which stop is missing after five visits? What happens when you go back to the first stop tomorrow?',
     note:['How does the postcard get made?','Once all six places are in the set, I draw the Bay, Opaca, the stamps and an optional name on a 1,500 × 1,000 canvas. The browser turns that drawing into a picture you can save without sending me your name.'],
     tryLabel:'Try the stamp book',
     result:'Collect <strong>six different stamps</strong> and the browser draws a San Francisco postcard you can personalize and save.',
@@ -94,123 +84,9 @@ function initialStory(){
   }catch{return 0}
 }
 
-// Drafts belong to one open notebook. Only the project ID and existing
-// passport stamps persist. The reveal is reached through a tested plan.
-function newDraft(){
-  return {write:false,text:'',values:{},step:'plan'}
-}
-
-function artwork(id){
-  switch(id){
-    case 'pearle':return `<div class="st-paris"><div><img src="${portfolio}travel-world.webp" alt=""></div><img src="assets/opaca-pearle.webp" alt=""></div>`
-    case 'nvidia':return `<div class="st-renewal"><div><b>Renewal request</b>12 seats · 2 years</div><img src="assets/opaca-nvidia.webp" alt=""></div>`
-    case 'valley':return `<div class="st-snapshot"><img src="assets/01-Build-What-You-Love.webp" alt=""></div>`
-    case 'village':return `<div class="st-door"><img src="assets/jr-house.webp" alt=""><img src="assets/panchita.webp" alt=""></div>`
-    case 'sketchbook':return `<div class="st-snapshot"><img src="assets/jr-bay.webp" alt=""></div>`
-  }
-}
-
-function groupMarkup({key,question,numbers,options,pick}){
-  if(numbers)return `<fieldset><legend>${question}</legend>
-    <div class="st-entries">${numbers.map(([field,label])=>`<label>${label}
-      <input type="text" inputmode="numeric" name="${field}" maxlength="3" pattern="[1-9][0-9]{0,2}" required aria-describedby="st-range"></label>`).join('')}</div>
-    <p id="st-range">Use whole numbers from 1 to 999.</p></fieldset>`
-  const hasDetails=options.some(o=>o[2])
-  return `<fieldset><legend>${question}</legend>
-    <div class="st-choices ${hasDetails?'st-lines':'st-compact'}">
-      ${options.map(([value,title,detail])=>`<label>
-        <input type="${pick?'checkbox':'radio'}" name="${key}" value="${value}" ${pick?'':'required'}>
-        <span>${title}${detail?`<small>${detail}</small>`:''}</span>
-      </label>`).join('')}
-    </div>
-    ${pick?'<p class="st-picked" role="status"></p>':''}</fieldset>`
-}
-
-function plan(sheet,c,draft,api,change){
-  sheet.innerHTML=`<section class="st-brief">
-    <div class="st-label">1 of 3 &nbsp;·&nbsp; The brief</div>
-    <h2 id="st-question">${c.title}</h2>
-    <p>${c.brief}</p>
-    <div class="st-art" aria-hidden="true">${artwork(sheet.dataset.case)}</div>
-    <p class="st-goal"><strong>Your goal</strong>${c.goal}</p>
-  </section>
-  <form class="st-task" aria-labelledby="st-plan-title" autocomplete="off">
-    <h2 id="st-plan-title">${draft.write?'Write your own plan':c.desk}</h2>
-    ${draft.write?`<div class="st-write">
-        <label for="st-idea">What would you do first, and why?</label>
-        <textarea id="st-idea" maxlength="480" rows="6" required aria-describedby="st-privacy" placeholder="I’d start by…"></textarea>
-        <p id="st-privacy">Your idea stays in this open notebook. It won’t be sent or graded.</p>
-      </div>`:c.groups.map(groupMarkup).join('')}
-    <div class="st-controls">
-      <button type="submit" class="st-action" disabled>Test my plan ${api.icon('right')}</button>
-      <button type="button" data-mode>${draft.write?'Use guided choices':'Write my own plan'}</button>
-    </div>
-    <p class="st-after">Try a scenario, then see how I solved it.</p>
-  </form>`
-  const form=sheet.querySelector('form')
-  const submit=form.querySelector('[type=submit]')
-  const inputs=[...form.querySelectorAll('input')]
-  if(draft.write)form.querySelector('textarea').value=draft.text
-  for(const input of inputs){
-    const value=draft.values[input.name]
-    if(input.type==='text')input.value=value||''
-    else input.checked=input.type==='checkbox'?value?.includes(input.value)??false:value===input.value
-  }
-  function update(){
-    if(draft.write)draft.text=form.querySelector('textarea').value
-    else for(const group of c.groups){
-      const {key,pick,numbers}=group
-      if(numbers){
-        for(const [field] of numbers)draft.values[field]=form.elements.namedItem(field).value
-      }else if(pick){
-        const choices=inputs.filter(input=>input.name===key)
-        const checked=choices.filter(input=>input.checked).map(input=>input.value)
-        draft.values[key]=checked
-        const full=checked.length===pick
-        for(const input of choices)input.disabled=full&&!input.checked
-        form.querySelector('.st-picked').textContent=`${checked.length} of ${pick} chosen${full?' · Uncheck one to swap.':''}`
-      }else draft.values[key]=form.elements.namedItem(key).value
-    }
-    submit.disabled=!canTest(c,draft)
-  }
-  update()
-  form.oninput=update
-  form.onsubmit=e=>{
-    e.preventDefault()
-    update()
-    if(canTest(c,draft))change('test')
-  }
-  form.querySelector('[data-mode]').onclick=()=>{
-    draft.write=!draft.write
-    change('plan',draft.write?'textarea':'#st-plan-title')
-  }
-}
-
-function testScenario(sheet,c,result,api,change){
-  sheet.innerHTML=`<section class="st-brief">
-    <div class="st-label">2 of 3 &nbsp;·&nbsp; A test run</div>
-    <h2 id="st-question">${c.surprise}</h2>
-    <p>${c.situation}</p>
-    ${result.trace?`<dl class="st-trace">${result.trace.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`:
-      `<div class="st-art" aria-hidden="true">${artwork(sheet.dataset.case)}</div>`}
-  </section>
-  <section class="st-task st-review">
-    <h2>Your plan</h2><blockquote class="st-summary"></blockquote>
-    ${result.effects?result.effects.map(([key,text])=>`<div><h3>${key}</h3><p>${text}</p></div>`).join(''):
-      `<div><h3>Put your idea to the test</h3><ol>${result.questions.map(q=>`<li>${q}</li>`).join('')}</ol></div>`}
-    <div class="st-controls">
-      <button type="button" class="st-action" data-see>See how I solved it ${api.icon('right')}</button>
-      <button type="button" data-edit>Edit my plan</button>
-    </div>
-  </section>`
-  sheet.querySelector('.st-summary').textContent=result.summary
-  sheet.querySelector('[data-edit]').onclick=()=>change('plan','#st-plan-title')
-  sheet.querySelector('[data-see]').onclick=()=>change('reveal')
-}
-
-function reveal(sheet,s,result,api,change){
+function reveal(sheet,s,result,note,api,restart){
   sheet.innerHTML=`<section class="st-writing" aria-labelledby="st-question">
-    <div class="st-label">3 of 3 &nbsp;·&nbsp; ${s.role}</div>
+    <div class="st-label">My notes &nbsp;·&nbsp; ${s.role}</div>
     <h2 id="st-question">${s.title}</h2>
     <p>${s.problem}</p>
     <p>${s.move}</p>
@@ -223,20 +99,22 @@ function reveal(sheet,s,result,api,change){
     </div>
   </div>
   <section class="st-task st-review st-compare" aria-labelledby="st-compare-title">
-    <div class="st-compare-top"><h2 id="st-compare-title">Your plan &amp; mine</h2>
+    <div class="st-compare-top"><h2 id="st-compare-title">Your playthrough</h2>
       <img src="assets/${s.id==='village'?'jr-house':s.id==='sketchbook'?'panchita':'opaca-'+s.id}.webp" alt=""></div>
-    <blockquote class="st-summary"></blockquote>
-    ${result.comparison?result.comparison.map(text=>`<p>${text}</p>`).join(''):`<div><h3>What I’d check</h3><p>${s.check}</p></div>`}
+    <div class="st-summary"></div>
+    ${note.trim()?'<blockquote class="st-reflection"></blockquote>':''}
+    ${result.comparison.map(text=>`<p>${text}</p>`).join('')}
     <details class="st-extra"><summary>${s.note[0]}</summary><p>${s.note[1]}</p></details>
     <div class="st-controls">
       <button type="button" class="st-action" data-try>${s.tryLabel} ${api.icon('right')}</button>
-      <button type="button" data-retry>Try another plan</button>
+      <button type="button" data-retry>Play again</button>
     </div>
   </section>
   <section class="st-practice" aria-labelledby="st-try" hidden></section>`
   if(s.detail)sheet.querySelector('.st-sources button').onclick=()=>notes(sheet,s,api)
   sheet.querySelector('.st-summary').textContent=result.summary
-  sheet.querySelector('[data-retry]').onclick=()=>change('plan')
+  if(note.trim())sheet.querySelector('.st-reflection').textContent=note.trim()
+  sheet.querySelector('[data-retry]').onclick=restart
   const comparison=sheet.querySelector('.st-compare')
   const practice=sheet.querySelector('.st-practice')
   const tryButton=sheet.querySelector('[data-try]')
@@ -268,7 +146,8 @@ function focusStep(target,section){
 }
 
 export function studio(root,api){
-  const drafts=stories.map(newDraft)
+  const games=studioIds.map(id=>startGame(id))
+  let dispose=null
   let index=initialStory()
   root.innerHTML=`<section class="st-desk" aria-labelledby="st-title">
     <header class="st-heading">
@@ -300,34 +179,35 @@ export function studio(root,api){
     })
     sheet.setAttribute('aria-labelledby',tabs[index].id)
     sheet.dataset.case=s.id
-    const c=challenges[s.id]
-    const draft=drafts[index]
     const heading=root.querySelector('#st-title')
-    function show(step,target){
-      const tested=step!=='plan'&&testPlan(c,draft)
-      if(!tested)step='plan'
-      draft.step=step
-      sheet.dataset.step=step
-      if(step==='plan'){
-        heading.innerHTML='How would <em>you solve it?</em>'
-        plan(sheet,c,draft,api,show)
-      }else if(step==='test'){
-        heading.innerHTML='What <em>happens next?</em>'
-        testScenario(sheet,c,tested,api,show)
-      }else{
+    function show(step,focus=true){
+      dispose?.()
+      dispose=null
+      const game=games[index]
+      const result=step==='reveal'?report(game):null
+      game.revealed=!!result
+      sheet.dataset.step=result?'reveal':'play'
+      if(result){
         heading.innerHTML='How I <em>solved it</em>'
-        reveal(sheet,s,tested,api,show)
+        reveal(sheet,s,result,game.note,api,()=>show('restart'))
         api.earn('studio:'+s.id)
+      }else{
+        heading.innerHTML='How would <em>you solve it?</em>'
+        if(step==='restart')games[index]=startGame(s.id)
+        dispose=play(sheet,games[index],api,{
+          reveal:()=>show('reveal'),
+          restart:()=>show('restart','board')
+        })
       }
-      if(target){
-        focusStep(sheet.querySelector(target),sheet.querySelector('.st-task'))
-      }else if(target!==false){
+      if(focus==='board'){
+        focusStep(sheet.querySelector('#gm-title'),sheet.querySelector('.gm-panel'))
+      }else if(focus){
         heading.tabIndex=-1
         heading.focus({preventScroll:true})
         root.querySelector('.st-heading').scrollIntoView({block:'start'})
       }
     }
-    show(draft.step,false)
+    show(games[index].revealed?'reveal':'play',false)
     turns[0].querySelector('span').textContent=stories[(index+count-1)%count].name
     turns[1].querySelector('span').textContent=stories[(index+1)%count].name
     root.querySelector('.st-count').textContent=`Project ${index+1} of ${count}`
@@ -348,6 +228,7 @@ export function studio(root,api){
   }
   for(const button of turns)button.onclick=()=>openPage(index+Number(button.dataset.turn),true)
   openPage(index)
+  return ()=>dispose?.()
 }
 
 function notes(sheet,s,api){
@@ -359,12 +240,11 @@ function notes(sheet,s,api){
     <button type="button" aria-label="Close notes" autofocus>${api.icon('close')}</button>
     <div class="st-label">${s.name} &nbsp;·&nbsp; My notes</div>
     <h2 id="st-detail-title">${d.title}</h2><p>${d.intro}</p>
-    ${d.images?`<div class="st-pictures">${d.images.map(([src,alt,text])=>`<figure><a href="assets/${src}" target="_blank" rel="noopener" aria-label="Enlarge in a new tab. ${alt}"><img src="assets/${src}" alt="${alt}"></a><figcaption>${text}</figcaption></figure>`).join('')}</div>`:'<div class="st-times"></div>'}
+    <div class="st-pictures">${d.images.map(([src,alt,text])=>`<figure><a href="assets/${src}" target="_blank" rel="noopener" aria-label="Enlarge in a new tab. ${alt}"><img src="assets/${src}" alt="${alt}"></a><figcaption>${text}</figcaption></figure>`).join('')}</div>
     <p class="st-test"><strong>How I’d test it</strong> ${d.test}</p>
     <a href="${d.href}">${d.link} ${api.icon('right')}</a>
   </div>`
   sheet.append(dialog)
-  if(!d.images)timeSaved(dialog.querySelector('.st-times'))
   dialog.onclose=()=>dialog.remove()
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
@@ -372,7 +252,7 @@ function notes(sheet,s,api){
 }
 
 function timeSaved(box){
-  box.innerHTML=`<label for="st-n">Sample orders</label><output for="st-n"></output>
+  box.innerHTML=`<label for="st-n">NFR orders</label><output for="st-n"></output>
     <input type="range" id="st-n" min="1" max="20" value="5">
     <div class="st-bars"><p>By hand <strong></strong></p><i></i>
     <p>With my tool <strong></strong></p><i></i></div>
@@ -429,54 +309,11 @@ function paris(box){
 }
 
 function orders(box){
-  box.innerHTML=`<div class="st-order-head">
-    <img src="assets/opaca-nvidia.webp" alt="">
-    <div><h3 id="st-try">From request to order</h3>
-    <p class="st-hint">Try a fictional license request.</p></div></div>
-    <div class="st-slip">
-      <div class="st-label">Sample request</div>
-      <div class="st-request">
-        <label>Seats to renew
-          <select aria-label="Seats to renew"><option>5</option><option selected>12</option><option>30</option></select>
-        </label>
-        <label>License term
-          <select aria-label="License term"><option value="1">1 year</option><option value="2" selected>2 years</option><option value="3">3 years</option><option value="">Missing</option></select>
-        </label>
-      </div>
-      <dl class="st-fields">
-        <div><dt>Order type</dt><dd>—</dd></div>
-        <div><dt>Quantity</dt><dd>—</dd></div>
-        <div><dt>Duration</dt><dd>—</dd></div>
-      </dl>
-      <button class="st-action" type="button">Format the order</button>
-    </div>
-    <p class="st-feedback" role="status">Which details can a rule fill in for you?</p>`
-  const [seats,years]=box.querySelectorAll('select')
-  const [type,quantity,duration]=box.querySelectorAll('dd')
-  const button=box.querySelector('button')
-  const response=box.querySelector('[role="status"]')
-  let lastTerm=years.value,formatted=false
-  function format(){
-    formatted=true
-    type.textContent='Renewal'
-    quantity.textContent=seats.value
-    duration.classList.toggle('st-missing',!years.value)
-    if(years.value){
-      lastTerm=years.value
-      duration.textContent=Number(years.value)*12+' months'
-      button.textContent='Try a missing term'
-      response.textContent=`${seats.value} seats for ${duration.textContent}. A rule can convert years to months, but what if the term is missing?`
-    }else{
-      duration.textContent='Check term'
-      button.textContent='Restore the term'
-      response.textContent='I’d pause here and ask how long to renew. A default could turn a missing detail into the wrong order.'
-    }
-  }
-  button.onclick=()=>{
-    if(formatted)years.value=years.value?'':lastTerm
-    format()
-  }
-  box.onchange=()=>{if(formatted||!years.value)format()}
+  box.innerHTML=`<div class="gm-inbox" aria-hidden="true"><img src="assets/opaca-nvidia.webp" alt=""></div>
+    <h3 id="st-try">Time saved on NFR orders</h3>
+    <p class="st-hint">Two hours by hand. Half an hour with my Python tool.</p>
+    <div class="st-times"></div>`
+  timeSaved(box.querySelector('.st-times'))
 }
 
 function arrivals(box){

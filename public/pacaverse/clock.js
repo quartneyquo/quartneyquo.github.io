@@ -1,4 +1,4 @@
-import { memories, photos } from './journal.js?v=souvenirs'
+import { memories, photos } from './journal.js?v=play'
 
 export const stops = [...memories, ['future','2027','The future','','A door to tomorrow']]
 const objects = {
@@ -17,7 +17,7 @@ const shortStories = {
   wells:'What happens after you tap your card at the hotel desk? I worked on the software behind that moment for more than 7,500 hotels.',
   pearle:'I’m the friend who plans the trip. I built Pearle to turn everyone’s saved places into an itinerary we could edit together. It took third place at my first hackathon!',
   valley:'Three months after my first hackathon, I was helping organize one. At AI Valley I got to decide who would be in the room, from first-time builders to rescue dogs.',
-  nvidia:'Turning a license request into a sales order took two hours. I sat down with the people who knew every step and built a tool that cut it to 30 minutes.',
+  nvidia:'I automated NFR orders with Python. An order that took two hours by hand took 30 minutes with my tool.',
   codex:'Cooking, practicing Chinese, planning my week. By the time I became a Codex Ambassador, I’d turned my everyday routines into a little village of apps.',
   future:'The next page is still blank. Opaca found a little moon key in the observatory. Want to leave a note for your future self?'
 }
