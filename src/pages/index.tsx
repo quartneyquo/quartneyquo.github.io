@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import PortfolioPartners from '@/components/PortfolioPartners';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
-import { eventStories } from '@/data/aiValley';
+import { eventStories, eventTools } from '@/data/aiValley';
 import { socialProfiles } from '@/data/socialProfiles';
 
 const title = 'Courtney Ko | AI Partnerships & Community';
@@ -479,6 +479,17 @@ export default function Portfolio() {
           <button className="close" aria-label="Close events">×</button>
         </div>
         <h2 id="events-title">Inside AI Valley</h2>
+        <details className="event-workflow">
+          <summary>
+            <strong>Tools I used</strong>
+            <span>{eventTools.map(([tool]) => tool).join(' · ')}</span>
+          </summary>
+          <dl>
+            {eventTools.map(([tool, use]) => (
+              <div key={tool}><dt>{tool}</dt><dd>{use}</dd></div>
+            ))}
+          </dl>
+        </details>
         {eventStories.map(({ id, name, slug, poster, location, date, story, outcome, projects }) => {
           const href = 'https://www.aivalley.io/events/' + slug;
           return (

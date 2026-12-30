@@ -1,5 +1,5 @@
 import {icon as pin} from './pins.js?v=souvenirs'
-import {brief} from './studio-work.js?v=valley-first'
+import {brief} from './studio-work.js?v=event-tools'
 
 const stories=[
   {
@@ -80,10 +80,10 @@ function showWork(sheet,s,api){
   if(original)original.onclick=()=>notes(sheet,s,api)
   const estimate=sheet.querySelector('[data-estimate]')
   if(estimate)estimate.onclick=()=>estimateTime(sheet,api)
-  const tools=sheet.querySelector('.st-toolkit')
-  sheet.querySelector('[data-tools]').onclick=s.id==='valley'
-    ?bindPrograms(tools)
-    :()=>focusStep(tools.querySelector('h2'),tools)
+  const tools=sheet.querySelector('#st-tools')
+  sheet.querySelector('[data-tools]').onclick=()=>focusStep(tools,tools.closest('.st-program-tools,.st-toolkit'))
+  const events=sheet.querySelector('[data-events]')
+  if(events)events.onclick=bindPrograms(sheet.querySelector('.st-programs'))
 }
 
 export function studio(root,api){

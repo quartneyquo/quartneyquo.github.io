@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll } from 'framer-motion';
 import Link from 'next/link';
+import { eventTools } from '@/data/aiValley';
 import { EventGallery } from './PortfolioPlayground';
 import { ContinuousJourney, JourneyStop, JourneyDisclosure } from './ContinuousJourney';
 import AirportStop from './AirportStop';
@@ -116,7 +117,7 @@ const caseStudies: CaseStudy[] = [
       { value: '$50K+', label: 'sponsorship revenue' },
       { value: '70+', label: 'AI Valley events' },
     ],
-    tools: ['GMI Cloud MCP', 'Luma', 'AI Valley project gallery'],
+    tools: eventTools.map(([tool]) => tool),
     outcome: 'Teams published 127 projects across three hackathons. At Build What You Love, 19 of 49 projects named Replit.',
     image: '/witpic.jpeg',
     accent: 'from-[#774050] to-[#C8AAAF]',

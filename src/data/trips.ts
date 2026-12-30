@@ -1,5 +1,5 @@
 import { Trip, Stop } from '@/types';
-import { programs } from './aiValley';
+import { eventTools, programs } from './aiValley';
 import { pacaProducts } from './pacaProducts';
 
 function eventStop(key: 'berlin' | 'commerce' | 'clinic', id: string, tag: string): Stop {
@@ -71,8 +71,13 @@ export const trips: Trip[] = [
                   'Co-hosted Female Founder Brunch with The Tech Bros, bringing together a16z Speedrun and YC founders, Forbes 30 Under 30 honorees and early-stage investors',
                   'Independently produced From Prompt to Premiere in Berlin during NVIDIA GTC, from securing sponsors to screening the short films guests made in 40 minutes',
                   'Co-hosted Dogathon with Pet Zen for 200 builders and the AI Commerce Gallery with ZooWork at The Walt Disney Family Museum',
-                  'Designed Build What You Love for women and nonbinary builders. I managed registration in Luma and tracked tool use in the project gallery, where 19 of 49 teams listed Replit.',
+                  'Designed Build What You Love for women and nonbinary builders. I reviewed project submissions and found that 19 of 49 teams listed Replit.',
                 ],
+              },
+              {
+                type: 'bullets',
+                title: 'Tools I used',
+                items: eventTools.map(([tool, use]) => `${tool} · ${use}`),
               },
               {
                 type: 'metrics',

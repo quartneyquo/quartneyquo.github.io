@@ -1,17 +1,13 @@
-import {programs,projectCount} from './studio-events.js?v=valley-first'
+import {programs,projectCount,eventTools} from './studio-events.js?v=event-tools'
 
 export const work={
   valley:{
     role:'Chief Operating Officer', period:'Sep 2025 – Present · San Francisco & Berlin',
     title:'Developer partnerships at AI Valley',
-    problem:'Partners wanted to know which tools developers tried and what they built. How could I show that across dozens of teams?',
-    scope:'I lead developer marketing and partnerships. I secured $50K+ in sponsorships by reaching out to 50+ companies and negotiating packages from $1K to $15K+. I worked with partners on workshops, challenges and cloud credits for builders.',
+    problem:'How do I reach the right builders for each event and show partners what people made with their tools?',
+    scope:'I lead developer marketing and partnerships. I contacted 50+ companies, negotiated packages from $1K to $15K+ and secured $50K+ in sponsorships. I designed challenges with partners and reviewed submissions to see which tools teams used.',
     stats:[['$50K+','sponsorship revenue'],['15K+','community members'],[String(projectCount),'projects across 3 hackathons']],
-    tools:[
-      ['GMI Cloud MCP','I used it to select an image model and check generation costs for my Doctor Hog demo.'],
-      ['Luma','I managed registration and guest lists.'],
-      ['AI Valley project gallery','I checked which tools teams used. At Build What You Love, 19 of 49 projects listed Replit.']
-    ]
+    tools:eventTools
   },
   pearle:{
     role:'Founder & product lead', period:'Mar – Sep 2025',
@@ -142,14 +138,17 @@ export function brief(s,api){
       <p class="st-period">${job.period}</p>
     </header>
     ${valley?results:''}
-    <button class="st-jump-tools" type="button" data-tools aria-controls="${valley?'st-events-title':'st-tools'}">
-      ${valley?'<strong>Explore six events</strong><span></span>':`<strong>Tools</strong><span>${job.shortTools}</span>`}${api.icon('down')}
-    </button>
+    ${valley?`<div class="st-program-jumps">
+      <button type="button" data-tools aria-controls="st-tools">Tools I used ${api.icon('down')}</button>
+      <button type="button" data-events aria-controls="st-events-title">Explore six events ${api.icon('down')}</button>
+    </div>`:`<button class="st-jump-tools" type="button" data-tools aria-controls="st-tools">
+      <strong>Tools</strong><span>${job.shortTools}</span>${api.icon('down')}
+    </button>`}
     <div class="st-part"><h3>The problem</h3><p>${job.problem}</p></div>
     <div class="st-part"><h3>What I did</h3><p>${job.scope}</p></div>
     ${valley?'':results}
     ${valley?`<div class="st-part st-program-tools">
-      <h3>Tools I used</h3>
+      <h3 id="st-tools">Tools I used</h3>
       ${job.tools.map(([name,how])=>`<p><strong>${name}</strong> · ${how}</p>`).join('')}
     </div>`:`<div class="st-controls st-show-work">
       ${projectLink(s,api)}

@@ -1,6 +1,6 @@
-import { programs } from '../../public/pacaverse/studio-events.js';
+import { eventTools, programs } from '../../public/pacaverse/studio-events.js';
 
-export { programs };
+export { eventTools, programs };
 
 // Keep the homepage, partner links and the Studio on the same six events.
 export const eventPages = {

@@ -53,8 +53,8 @@ test('each project shows the problem, approach, tools and results without a sepa
     }
     assert.match(html,/The problem.*What I did.*Tools I used/s)
     assert.match(html,/aria-label="Results"/)
-    const target=id==='valley'?'st-events-title':'st-tools'
-    assert.ok(html.includes('data-tools aria-controls="'+target+'"') && html.includes('id="'+target+'"'))
+    assert.ok(html.includes('data-tools aria-controls="st-tools"') && html.includes('id="st-tools"'))
+    if(id==='valley')assert.ok(html.includes('data-events aria-controls="st-events-title"') && html.includes('id="st-events-title"'))
     assert.doesNotMatch(html,/data-try|st-sample|st-practice|st-demo|Play game|Your result/i)
     assert.ok(job.tools.length>=2)
     assert.ok(job.stats.length>=2)
@@ -83,6 +83,20 @@ test('project briefs link to the original work and separate personal tools from 
   assert.match(render('nvidia'),/wrote a Python script.*Claude Code, then switched to Codex/s)
   assert.match(projects.work.nvidia.shortTools,/Python.*Claude Code, then Codex/)
   assert.equal(projects.work.nvidia.period,'Oct 2025 – Aug 2026')
+})
+
+test('AI Valley shows Courtney’s event workflow and keeps demo tools in the event stories', () => {
+  const tools=projects.work.valley.tools
+  assert.deepEqual(tools.map(([name])=>name),['Codex','AI Valley platform','Luma','Canva'])
+  assert.match(tools[0][1],/sponsors.*invite lists.*Fix My Agent.*attendance/)
+  assert.match(tools[1][1],/event pages.*hackathon submissions.*photo albums/)
+  assert.match(tools[2][1],/invitations.*RSVPs/)
+  assert.match(tools[3][1],/event graphics.*decks.*slides/)
+  const html=projects.brief({id:'valley'},{icon:()=>''})
+  const overview=html.split('aria-label="AI Valley events"')[0]
+  assert.doesNotMatch(overview,/GMI Cloud MCP|AI Valley project gallery|Replit/)
+  assert.match(programs.clinic.story,/Doctor Hog.*GMI Cloud MCP/)
+  assert.match(programs.love.outcome,/19 of 49 projects named Replit/)
 })
 
 test('AI Valley combines operating scope with six event stories, five albums and three galleries', () => {

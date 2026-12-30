@@ -1,5 +1,12 @@
-// Shared by the portfolio and the Studio. Project counts are published
-// gallery entries for these three hackathons, not participants or RSVPs.
+// The Studio, portfolio and Now page describe the same event workflow.
+export const eventTools=[
+  ['Codex','I researched sponsors and prepared invite lists for Luma. For Fix My Agent, I cross-checked past registrations and attendance to find developers working on agents.'],
+  ['AI Valley platform','I published event pages, managed hackathon submissions and shared photo albums.'],
+  ['Luma','I sent invitations, managed RSVPs and tracked attendance.'],
+  ['Canva','I designed event graphics, sponsorship decks, presentation slides and recaps.']
+]
+
+// Project counts are published gallery entries for these three hackathons.
 export const programs={
   clinic:{
     name:'Fix My Agent', location:'San Francisco', date:'Sep 29', projects:0,

@@ -66,6 +66,23 @@
 .story-bar .close { flex:none; position:static }
 #events { width:min(92vw,860px); font-size:clamp(16px,1.25vw,18px) }
 #events h2 { margin:.36em 0 .48em }
+.event-workflow { margin-bottom:1em }
+.event-workflow summary {
+  display:grid; grid-template-columns:auto 1fr auto; gap:.4em 1em; align-items:center;
+  min-height:44px; cursor:pointer; list-style:none; line-height:1.4;
+}
+.event-workflow summary::-webkit-details-marker { display:none }
+.event-workflow summary strong, .event-workflow dt { font:inherit; font-weight:600; letter-spacing:inherit; margin:0; color:var(--rose) }
+.event-workflow summary span { font-size:.92em; text-wrap:pretty }
+.event-workflow summary::after {
+  content:""; width:.52em; height:.52em; margin-right:.35em; color:var(--rose);
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg)
+}
+.event-workflow[open] summary::after { transform:rotate(225deg) }
+.event-workflow[open] summary span { visibility:hidden }
+.event-workflow dl { margin:.25em 0 1.35em; display:grid; gap:.75em; line-height:1.45 }
+.event-workflow dl div { display:grid; grid-template-columns:26% 1fr; gap:5% }
+.event-workflow dd { margin:0; text-wrap:pretty }
 .event-story {
   border-top:1px dashed var(--rule); padding-block:1.55em; display:grid;
   grid-template-columns:26% 1fr; gap:.6em 5%; align-items:start;
@@ -82,6 +99,11 @@
 .event-links { display:flex; flex-wrap:wrap; gap:.5em 1.4em; color:var(--rose) }
 #events > .link { margin-top:.4em }
 @media(max-width:650px) {
+  .event-workflow summary { grid-template-columns:1fr auto; row-gap:.15em }
+  .event-workflow summary span { grid-column:1/-1; grid-row:2; text-wrap:balance }
+  .event-workflow summary::after { grid-column:2; grid-row:1 }
+  .event-workflow[open] summary span { display:none }
+  .event-workflow dl div { display:block }
   #events, #planning { padding:0 19px 22px }
   .story-bar .eyebrow { font-size:10px; letter-spacing:.13em }
   .event-story { grid-template-columns:29% 1fr; gap:1em 6%; padding-block:1.4em }

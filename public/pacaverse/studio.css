@@ -230,7 +230,8 @@
 }
 
 /* The AI Valley spread pairs the COO role with a page of event photos. */
-.st-program-tools{font-size:.95em}
+.st-program-jumps{display:none}
+.st-program-tools{font-size:.95em;scroll-margin-top:calc(var(--mast-h,55px) + 14px)}
 .st-program-tools strong{font-weight:600}
 .st-program-tools p+p{margin-top:6px}
 .st-program-index .st-tools-heading{margin-bottom:16px}
@@ -269,7 +270,11 @@
  .st-program-index .st-tools-heading img{flex:none}
 }
 @media(max-width:775px){
- .st-desk [data-case="valley"] .st-jump-tools{border-top:0;margin-top:-16px}
+ .st-program-jumps{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;
+  width:100%;margin-top:-16px;border-bottom:1px dashed #b69878a8
+ }
+ .st-program-jumps button{font-size:clamp(.8rem,3.8vw,.92rem);color:var(--st-ink);min-height:44px;gap:3px}
  .st-toolkit .st-program-index .st-tools-heading{margin:2px 0 16px}
  .st-program-story .st-show-work{flex-direction:row;align-items:center;justify-content:flex-start}
  .st-program-story .st-show-work a{min-height:44px}
