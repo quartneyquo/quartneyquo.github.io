@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import PortfolioPartners from '@/components/PortfolioPartners';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { portfolioLinkAction } from '@/components/portfolioAnalytics';
-import { eventStories, eventTools } from '@/data/aiValley';
+import { eventStories, eventTools, programs, projectCount, winnerUrl } from '@/data/aiValley';
 import { socialProfiles } from '@/data/socialProfiles';
 
 const title = 'Courtney Ko | AI Partnerships & Community';
@@ -13,7 +13,7 @@ const assetVersion = process.env.NEXT_PUBLIC_PORTFOLIO_VERSION;
 function portfolioAsset(file: string) {
   return '/portfolio/' + file + (assetVersion ? '?v=' + assetVersion : '');
 }
-const description = 'Courtney Ko is COO of AI Valley, a community of 15,000+ builders. Explore her events in San Francisco and Berlin, work at NVIDIA, travel startup Pearle and bake shop.';
+const description = 'Courtney Ko leads developer marketing and partnerships at AI Valley. She secured $50K+ in sponsorships for a community of 15,000+ builders and produced events in San Francisco and Berlin.';
 
 // Start with the first paint, then retire the clouds for the rest of this visit.
 function CloudReveal() {
@@ -165,7 +165,7 @@ export default function Portfolio() {
                 <path d="M28 67C41 50 70 39 71 23M29 60C22 44 3 27 11 15" strokeWidth="1.5"/>
               </svg>
             </h1>
-            <p>As COO of <a href="#ai-valley">AI Valley</a>, I’ve helped grow our community to <b>15,000+ builders</b>. I also bake a mean <a className="cookie-link" href="#bakes">gochujang caramel cookie</a>.</p>
+            <p>As COO of <a href="#ai-valley">AI Valley</a>, I lead developer marketing for <b>15,000+ builders</b> and have secured <b>$50K+ in sponsorships</b>. I also bake a mean <a className="cookie-link" href="#bakes">gochujang caramel cookie</a>.</p>
             <div className="work-actions">
               <a className="primary work-link" href="#work">
                 See my work
@@ -174,7 +174,7 @@ export default function Portfolio() {
                   <path d="M4 3Q14 4 13 19M6 13Q10 16 13 19L19 12" />
                 </svg>
               </a>
-              <a className="briefs-link out" href="/pacaverse/#studio/valley/brief">Project briefs</a>
+              <a className="briefs-link out" href="/pacaverse/#studio/valley/brief">Case studies</a>
             </div>
           </div>
           <div className="scene">
@@ -259,8 +259,8 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">01 &nbsp; / &nbsp; Chief operating officer</div>
               <h2>AI Valley</h2>
-              <p>I lead developer marketing and partnerships at AI Valley. I secured $50K+ in sponsorships and brought partners into workshops, challenges and live demos. In San Francisco, I co-hosted Dogathon for 200 builders. In Berlin, I independently produced a film night where the audience made the closing shorts.</p>
-              <div className="stats"><div><strong>15K+</strong>members</div><div><strong>70+</strong>events</div><div><strong>20+</strong>hackathons</div></div>
+              <p>I independently produced a film night in Berlin where guests made the closing shorts in 40 minutes. In San Francisco, I co-hosted AI Commerce Gallery with ZooWork. Of 48 projects, 38 entered ZooWork’s track. The winner, <a className="project-source" href={winnerUrl(programs.commerce)} target="_blank" rel="noopener noreferrer">Shelfie</a>, turned a shopkeeper’s shelf video into a searchable catalog.</p>
+              <div className="stats"><div><strong>$50K+</strong>sponsorships</div><div><strong>70+</strong>events</div><div><strong>{projectCount}</strong>projects across 3 hackathons</div></div>
               <button className="event-index" data-open="events" aria-haspopup="dialog">
                 <span className="posters" aria-hidden="true">
                   {eventStories.slice(0, 4).map(({ poster }) => <img key={poster} src={poster} width="48" height="48" loading="lazy" alt="" />)}
@@ -490,7 +490,8 @@ export default function Portfolio() {
             ))}
           </dl>
         </details>
-        {eventStories.map(({ id, name, slug, poster, location, date, story, outcome, projects }) => {
+        {eventStories.map(event => {
+          const { id, name, slug, poster, location, date, story, outcome, projects } = event;
           const href = 'https://www.aivalley.io/events/' + slug;
           return (
             <section key={slug} className="event-story">
@@ -501,6 +502,7 @@ export default function Portfolio() {
               </div>
               <p>{story} {outcome}</p>
               <div className="event-links">
+                {'winner' in event && <a className="link out" href={winnerUrl(event)} target="_blank" rel="noopener noreferrer">See {event.winner.name}</a>}
                 <a className="link out" href={href} target="_blank" rel="noopener" aria-label={name + ' event page'}>Event page</a>
                 {id !== 'clinic' && <a className="link out" href={'/pacaverse/#museum/' + id + '/album'} aria-label={name + ' album'}>Event album</a>}
                 {projects > 0 && <a className="link out" href={href + '/projects'} target="_blank" rel="noopener">See {projects} projects</a>}

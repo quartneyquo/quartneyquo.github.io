@@ -1,19 +1,21 @@
-import {programs,projectCount,eventTools} from './studio-events.js?v=event-tools'
+import {programs,projectCount,eventTools,winnerUrl} from './studio-events.js?v=field-notes'
 
 export const work={
   valley:{
-    role:'Chief Operating Officer', period:'Sep 2025 – Present · San Francisco & Berlin',
-    title:'Developer partnerships at AI Valley',
-    problem:'How do I reach the right builders for each event and show partners what people made with their tools?',
-    scope:'I lead developer marketing and partnerships. I contacted 50+ companies, negotiated packages from $1K to $15K+ and secured $50K+ in sponsorships. I designed challenges with partners and reviewed submissions to see which tools teams used.',
-    stats:[['$50K+','sponsorship revenue'],['15K+','community members'],[String(projectCount),'projects across 3 hackathons']],
+    role:'AI Valley · Chief Operating Officer', period:'Sep 2025 – Present · San Francisco & Berlin',
+    title:'Developer partnerships',
+    summary:'$50K+ in sponsorships',
+    scope:'I contacted 50+ companies and negotiated packages from $1K to $15K+. I worked with sponsors to pair technical challenges with workshops and API credits so teams could try the tools as they built.',
+    example:'I reviewed project submissions to see which partners’ tools teams used. At Dogathon, 8 of 30 projects listed Arcade. The winner used it to send a volunteer’s alert straight to shelter staff in Slack.',
+    stats:[['$50K+','sponsor revenue I secured'],['15K+','community members'],[String(projectCount),'projects across 3 hackathons']],
     tools:eventTools
   },
   pearle:{
     role:'Founder & product lead', period:'Mar – Sep 2025',
     title:'From saved posts to a shared itinerary',
-    problem:'Travelers I interviewed had plenty of ideas in their group chats and Instagram saves. One friend still had to find each place and fit everyone’s picks into a day.',
-    scope:'I built Pearle in Replit. It pulled places and activities from saved captions and turned them into a trip friends could edit together. I refined the planner with feedback from 25+ travelers.',
+    summary:'3,900+ itineraries',
+    problem:'Friends shared travel ideas in group chats, but one person still had to find every place, map it and fit the stops into a day.',
+    scope:'I interviewed travelers, set the roadmap and built Pearle in Replit. A saved caption became a stop that anyone on the trip could move, replace or vote on. I refined the planner with feedback from 25+ travelers.',
     stats:[['3,900+','itineraries in private beta'],['10 weeks','to first release']],
     tools:[
       ['Replit','I built the trip planner that combined saved places, travel dates and the group’s preferences into a day-by-day itinerary.'],
@@ -21,30 +23,31 @@ export const work={
       ['React & TypeScript','I built the editor so friends could vote on a stop, move it to another day or swap it out.']
     ],
     decisionTitle:'Why vote on each stop?',
-    decision:'If a friend taps “Skip it” on a whole day, what do you change? I put that choice on each activity so the group could swap the Louvre for the Musée d’Orsay and keep lunch in Le Marais.',
+    decision:'“Skip it” is hard to act on when it applies to a whole day. I put the vote on each activity so friends could swap the Louvre for the Musée d’Orsay and keep lunch in Le Marais.',
     shortTools:'Replit, Google Places API, React, TypeScript'
   },
   nvidia:{
     role:'Software Operations Business Analyst', period:'Oct 2025 – Aug 2026',
-    title:'NFR orders in 30 minutes',
-    problem:'One NFR order took our team two hours to process by hand. I wanted to know how much of that work actually changed from one order to the next.',
-    scope:'I walked through the process with sales, operations and systems teams. I wrote a Python script to automate the steps we repeated on every NFR order so teammates could process orders on their own.',
+    title:'From two hours to 30 minutes per NFR order',
+    summary:'90 min saved per order',
+    problem:'My teammates spent two hours processing each NFR software order by hand. Most of the steps were the same every time.',
+    scope:'I mapped the process with sales, operations and systems teams. I separated the details that changed from the steps that repeated, then wrote a Python script teammates could run on their own.',
     stats:[['75%','less time per NFR order'],['3+','teammates used the script']],
     tools:[
-      ['Python','The script took each order’s details as inputs and handled the repetitive parts of NFR order processing.'],
+      ['Python','Teammates entered the details for each order. My script handled the repetitive parts of NFR order processing.'],
       ['Coding assistants','I started writing the script with Claude Code, then switched to Codex.'],
       ['SAP & Salesforce','I managed software orders in both systems as part of my broader operations role.']
     ],
-    decisionTitle:'What counted as time saved?',
-    decision:'I counted the full time a teammate spent processing an order, including any manual steps. The total fell from two hours to 30 minutes, saving 90 minutes per order.',
+    decisionTitle:'How I measured the time saved',
+    decision:'I counted the full task, including any manual steps. Processing time fell from two hours to 30 minutes, saving 90 minutes per order.',
     shortTools:'Python · Claude Code, then Codex'
   },
   village:{
     role:'Designer & developer', period:'Paca Village',
     title:'A walkthrough you can pause',
-    problem:'A screenshot of PacaMoney showed a budget. A walkthrough showed how to get there, but it could move on before someone finished reading the numbers.',
-    scope:'I built a preview people could pause on the exact step they cared about. I kept the link to the app outside the player so visitors could open it even if the animation failed.',
-    stats:[['5','apps with walkthroughs'],['1','shared preview component']],
+    summary:'Previews for 5 apps',
+    problem:'PacaMoney’s walkthrough could move on before someone finished reading a budget. A still image left out how to get there.',
+    scope:'I built a reusable player for five apps. Visitors can pause to read a screen, or open the app directly even if the animation fails.',
     tools:[
       ['React & TypeScript','I built one preview component that takes a screenshot, walkthrough and caption for each app.'],
       ['Framer Motion','I used the device’s reduced-motion setting to start on a still image for visitors who prefer it.'],
@@ -57,10 +60,10 @@ export const work={
   },
   sketchbook:{
     role:'Designer & developer', period:'courtneyko.com',
-    title:'One stamp for each place',
-    problem:'Visitors can explore my portfolio in any order. A simple counter could say “five of six,” but it couldn’t tell someone which place they’d missed or recognize a repeat visit.',
-    scope:'I gave each stop an ID and turned the passport into a map of places visited. A missing stamp links to that stop. Collect all six and the site makes a San Francisco postcard you can personalize.',
-    stats:[['6','stops in any order'],['1','stamp per place']],
+    title:'Picking up where you left off',
+    summary:'A six-stop stamp book',
+    problem:'“Five of six” doesn’t tell a returning visitor which stop they missed. Visiting the same place twice shouldn’t earn an extra stamp, either.',
+    scope:'I gave each stop a unique ID and made every missing stamp a link to that place. Find all six on my homepage and you can personalize a San Francisco postcard.',
     tools:[
       ['JavaScript','I kept the IDs in a Set. Visiting AI Valley three times still earns one stamp.'],
       ['Web Storage','I saved progress in localStorage, synced it across tabs and used sessionStorage as a fallback.'],
@@ -108,7 +111,8 @@ function programPages(api){
         </header>
         <p>${event.story}</p><p>${event.outcome}</p>
         <div class="st-controls st-show-work">
-          ${key==='clinic'?'':`<a class="st-action" href="#museum/${key}/album">Event album ${api.icon('right')}</a>`}
+          ${event.winner?`<a class="st-action" href="${winnerUrl(event)}" target="_blank" rel="noopener noreferrer">See ${event.winner.name} <span aria-hidden="true">↗</span></a>`:''}
+          ${key==='clinic'?'':`<a class="${event.winner?'':'st-action'}" href="#museum/${key}/album">Event album ${api.icon('right')}</a>`}
           <a href="${url}${event.projects?'/projects':''}" target="_blank" rel="noopener noreferrer">
             ${event.projects?'See '+event.projects+' projects':'Event page'} <span aria-hidden="true">↗</span>
           </a>
@@ -130,23 +134,27 @@ export function brief(s,api){
   const photo={village:'jr-house',sketchbook:'panchita'}[s.id]||'opaca-'+s.id
   const external=job.evidence
   const valley=s.id==='valley'
-  const results=`<dl class="st-impact" aria-label="Results">${job.stats.map(([value,label])=>`<div><dt>${value}</dt><dd>${label}</dd></div>`).join('')}</dl>`
+  const results=job.stats?`<dl class="st-impact" aria-label="Results">${job.stats.map(([value,label])=>`<div><dt>${value}</dt><dd>${label}</dd></div>`).join('')}</dl>`:''
   return `<section class="st-case" aria-labelledby="st-question">
     <header class="st-intro">
       <div class="st-label">${job.role}</div>
       <h2 id="st-question">${job.title}</h2>
       <p class="st-period">${job.period}</p>
     </header>
-    ${valley?results:''}
+    ${results}
     ${valley?`<div class="st-program-jumps">
       <button type="button" data-tools aria-controls="st-tools">Tools I used ${api.icon('down')}</button>
       <button type="button" data-events aria-controls="st-events-title">Explore six events ${api.icon('down')}</button>
     </div>`:`<button class="st-jump-tools" type="button" data-tools aria-controls="st-tools">
       <strong>Tools</strong><span>${job.shortTools}</span>${api.icon('down')}
     </button>`}
-    <div class="st-part"><h3>The problem</h3><p>${job.problem}</p></div>
-    <div class="st-part"><h3>What I did</h3><p>${job.scope}</p></div>
-    ${valley?'':results}
+    ${valley?`
+      <div class="st-part"><h3>What I owned</h3><p>${job.scope}</p></div>
+      <div class="st-part"><h3>How I checked the results</h3>
+        <p>${job.example} <a class="st-source" href="${winnerUrl(programs.dogs)}" target="_blank" rel="noopener noreferrer">See ${programs.dogs.winner.name} <span aria-hidden="true">↗</span></a></p>
+      </div>`:`
+      <div class="st-part"><h3>The problem</h3><p>${job.problem}</p></div>
+      <div class="st-part"><h3>What I did</h3><p>${job.scope}</p></div>`}
     ${valley?`<div class="st-part st-program-tools">
       <h3 id="st-tools">Tools I used</h3>
       ${job.tools.map(([name,how])=>`<p><strong>${name}</strong> · ${how}</p>`).join('')}

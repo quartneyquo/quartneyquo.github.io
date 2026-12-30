@@ -42,23 +42,29 @@ test('the Studio, Time Machine and souvenir room link directly to project storie
   assert.doesNotMatch(desk+clock+keepsakes+passport,/data-mode="play"|studio-(?:play|cases)\.js|#studio\/[^\s'"]+\/play|Play game|Play in the Studio|Studio games/i)
 })
 
-test('each project shows the problem, approach, tools and results without a separate game or demo', () => {
+test('each project leads with its outcome and shows the work without a separate game or demo', () => {
   assert.deepEqual(Object.keys(projects.work),notebook.studioIds)
   for(const [id,job] of Object.entries(projects.work)){
     const story = {id,detail:id==='pearle',more:'View project',href:'#example'}
     const html = projects.brief(story,{icon:()=>''})
-    const detail=id==='valley'?['Inside six events']:[job.decisionTitle,job.decision,job.shortTools]
-    for(const text of [job.title,job.period,job.problem,job.scope,job.role,...detail]){
+    const detail=id==='valley'?['Inside six events',job.example]:[job.problem,job.decisionTitle,job.decision,job.shortTools]
+    assert.ok(job.summary,id+' needs a short tab description')
+    for(const text of [job.title,job.period,job.scope,job.role,...detail]){
       assert.ok(text && html.includes(text),id+' is missing '+text)
     }
-    assert.match(html,/The problem.*What I did.*Tools I used/s)
-    assert.match(html,/aria-label="Results"/)
+    assert.match(html,id==='valley'?/What I owned.*How I checked the results.*Tools I used/s:/The problem.*What I did.*Tools I used/s)
+    if (['valley','nvidia','pearle'].includes(id)){
+      assert.ok(job.stats.length>=2)
+      assert.match(html,/aria-label="Results".*(The problem|What I owned)/s)
+    } else {
+      assert.doesNotMatch(html,/aria-label="Results"/)
+      assert.ok(job.evidence, 'Design projects should link to the implementation')
+    }
     assert.ok(html.includes('data-tools aria-controls="st-tools"') && html.includes('id="st-tools"'))
     if(id==='valley')assert.ok(html.includes('data-events aria-controls="st-events-title"') && html.includes('id="st-events-title"'))
     assert.doesNotMatch(html,/data-try|st-sample|st-practice|st-demo|Play game|Your result/i)
     assert.ok(job.tools.length>=2)
-    assert.ok(job.stats.length>=2)
-    for(const [label,value] of [...job.tools,...job.stats]){
+    for(const [label,value] of [...job.tools,...(job.stats||[])]){
       assert.ok(label && html.includes(label))
       assert.ok(value && html.includes(value))
     }
@@ -101,7 +107,7 @@ test('AI Valley shows Courtney’s event workflow and keeps demo tools in the ev
 
 test('AI Valley combines operating scope with six event stories, five albums and three galleries', () => {
   const html=projects.brief({id:'valley'},{icon:()=>''})
-  assert.match(html,/\$50K\+.*sponsorship revenue.*15K\+.*127.*The problem.*50\+ companies/s)
+  assert.match(html,/\$50K\+.*sponsor revenue I secured.*15K\+.*127.*What I owned.*50\+ companies.*\$1K to \$15K\+/s)
   assert.match(html,/independently produced.*Berlin.*NVIDIA GTC.*40 minutes/s)
   assert.equal((html.match(/data-program="/g)||[]).length,6)
   assert.equal((html.match(/#museum\/\w+\/album/g)||[]).length,5)
@@ -116,6 +122,23 @@ test('AI Valley combines operating scope with six event stories, five albums and
     assert.ok(html.includes('href="'+url+'"'))
     for(const file of [e.photo,'..'+e.poster])assert.ok(studio(file).length>0)
   }
+})
+
+test('public gallery evidence distinguishes track entries from technology lists', () => {
+  const html=projects.brief({id:'valley'},{icon:()=>''})
+  assert.match(projects.work.valley.example,/8 of 30 projects listed Arcade/)
+  assert.match(programs.commerce.outcome,/38 of 48 projects entered ZooWork’s track/)
+  assert.match(programs.dogs.outcome,/Eight of the 30 projects listed Arcade/)
+  assert.match(programs.love.outcome,/19 of 49 projects named Replit/)
+  const museum=studio('museum.js').toString()
+  for (const e of Object.values(programs)){
+    if(!e.projects){assert.equal(e.winner,undefined);continue}
+    const {name,id}=e.winner
+    assert.ok(museum.includes('["'+name+'","'+id+'"'))
+    assert.ok(e.outcome.includes(name))
+    assert.ok(html.includes('href="https://www.aivalley.io/events/'+e.slug+'/projects/'+id+'"'))
+  }
+  assert.doesNotMatch(html,/conversion rate|retention rate|adoption rate/i)
 })
 
 test('event stories credit Courtney’s demo and brunch guests and describe Berlin through the screening', () => {

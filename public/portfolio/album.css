@@ -42,6 +42,8 @@
 /* The small stack opens the full set of event posters and stories. */
 #ai-valley .stats { max-width:26em; justify-content:space-between }
 #ai-valley .stats div+div { margin:0; padding-left:6% }
+#ai-valley .stats div:last-child { max-width:10em; text-wrap:balance }
+#ai-valley .project-source { color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:.18em }
 .event-index { display:flex; align-items:center; gap:1em; min-height:48px; order:1; align-self:flex-start }
 .event-index .link { align-self:center }
 .posters { display:flex; padding-left:4px }

@@ -1,5 +1,5 @@
 import {icon as pin} from './pins.js?v=souvenirs'
-import {brief} from './studio-work.js?v=event-tools'
+import {brief,work} from './studio-work.js?v=field-notes'
 
 const stories=[
   {
@@ -38,7 +38,10 @@ export function initialStory(hash){
 function focusStep(target,section){
   if(target.matches('h1,h2,h3'))target.tabIndex=-1
   target.focus({preventScroll:true})
-  section.scrollIntoView({block:matchMedia('(max-width:775px)').matches?'start':'nearest'})
+  // The opposite page can be taller than the viewport. Align the event
+  // itself so its navigation stays visible when opening a lower row.
+  const alignTop=matchMedia('(max-width:775px)').matches||section.classList.contains('st-program-story')
+  section.scrollIntoView({block:alignTop?'start':'nearest'})
 }
 
 function bindPrograms(tools){
@@ -56,7 +59,7 @@ function bindPrograms(tools){
     history.replaceState(null,'','#studio/valley/brief'+(current?'/'+current.dataset.program:''))
     document.title=(current?heading.textContent+' · AI Valley':'AI Valley · Project writeup')+' · Courtney Ko'
     if(focus){
-      focusStep(current?heading:previous||heading,tools)
+      focusStep(current?heading:previous||heading,current?page:tools)
       if(!current&&previous)previous.scrollIntoView({block:'nearest'})
     }
   }
@@ -91,14 +94,17 @@ export function studio(root,api){
   root.innerHTML=`<section class="st-desk" aria-labelledby="st-title">
     <header class="st-heading">
       <div>
-        <div class="st-label">Courtney Ko · Project writeups</div>
+        <div class="st-label">Courtney Ko · Case studies</div>
         <h1 id="st-title">Behind the <em>scenes</em></h1>
       </div>
-      <a class="st-resume" href="../Courtney_Ko_Resume_2026.pdf" target="_blank" rel="noopener" aria-label="Courtney Ko’s résumé (PDF, new tab)">Résumé <span aria-hidden="true">↗</span></a>
+      <div class="st-contact">
+        <a href="mailto:courtneythko@gmail.com" aria-label="Email Courtney Ko">Email me</a>
+        <a href="../Courtney_Ko_Resume_2026.pdf" target="_blank" rel="noopener" aria-label="Courtney Ko’s résumé (PDF, new tab)">Résumé <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
     <div class="st-book">
       <div class="st-tabs" role="tablist" aria-label="Choose a project">
-        ${stories.map(s=>`<button type="button" role="tab" id="st-tab-${s.id}" aria-controls="st-story" data-case="${s.id}">${s.badge}<span>${s.name}</span></button>`).join('')}
+        ${stories.map(s=>`<button type="button" role="tab" id="st-tab-${s.id}" aria-controls="st-story" data-case="${s.id}" aria-label="${s.name}" aria-describedby="st-summary-${s.id}">${s.badge}<span>${s.name}<small id="st-summary-${s.id}">${work[s.id].summary}</small></span></button>`).join('')}
       </div>
       <article id="st-story" role="tabpanel" class="st-pages" tabindex="0"></article>
       <nav class="st-turn" aria-label="Turn the page">
