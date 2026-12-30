@@ -268,13 +268,18 @@ export function installKeepsakes(api){
       c.scale(478/418,478/418)
       drawPins(c,art,wear,pinImages)
       c.restore()
-      c.fillStyle='#fff9ebed'
-      c.fillRect(879,807,573,137)
-      c.fillStyle='#584342'
+      // Sign the open grass beside Opaca, leaving the flowers and path visible.
+      c.save()
+      c.translate(763,824)
+      c.rotate(-.04)
+      c.fillStyle='#51373d'
+      c.shadowColor='rgba(255,253,244,.9)'
+      c.shadowBlur=5
       c.font='600 22px DM'
-      c.fillText('WITH LOVE FROM',912,852)
-      c.font='76px Madi'
-      c.fillText('Opaca & Courtney',908,919,494)
+      c.fillText('WITH LOVE FROM',6,0)
+      c.font='74px Madi'
+      c.fillText('Opaca & Courtney',0,70,453)
+      c.restore()
       if(found.length===16){
         // A gold paper seal in the top right, clear of the recipient's name.
         c.save()

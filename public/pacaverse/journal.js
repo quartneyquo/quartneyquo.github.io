@@ -81,4 +81,4 @@ export function timeline(root,api) {
 }
 
 // Older cached entry points still import the Studio from this module.
-export {studio} from './studio.js?v=play'
+export {studio} from './studio.js?v=brief'

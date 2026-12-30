@@ -43,6 +43,7 @@
 .jr-img-nvidia img{object-position:50% 90%}
 .jr-img-codex img,.jr-img-pearle img,.jr-img-tipbrightly img{object-fit:contain;background:#fbf5ec}
 .jr-photo figcaption{font:italic 1.2rem/1.2 var(--serif,Georgia);text-align:center;padding-top:1rem;color:var(--jr-muted)}
+.jr-photo.jr-img-nvidia figcaption{font:500 clamp(.98rem,2vw,1.2rem)/1.25 var(--sans);letter-spacing:.015em;color:#354f45}
 .jr-photo::after{position:absolute;content:"";right:-9%;bottom:1%;width:32%;aspect-ratio:1;background:url(assets/jr-panchita.webp) center/contain no-repeat;transform:rotate(9deg);filter:drop-shadow(0 3px 2px #59233226)}
 .jr-img-tipbrightly::after,.jr-img-codex::after,.jr-img-pearle::after{display:none}
 .jr-writing>p{margin-top:.8rem;text-wrap:pretty}

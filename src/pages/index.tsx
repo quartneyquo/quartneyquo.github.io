@@ -166,13 +166,16 @@ export default function Portfolio() {
               </svg>
             </h1>
             <p>As COO of <a href="#ai-valley">AI Valley</a>, I’ve helped grow our community to <b>15,000+ builders</b>. I also bake a mean <a className="cookie-link" href="#bakes">gochujang caramel cookie</a>.</p>
-            <a className="primary work-link" href="#work">
-              See my work
-              <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor"
-                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 3Q14 4 13 19M6 13Q10 16 13 19L19 12" />
-              </svg>
-            </a>
+            <div className="work-actions">
+              <a className="primary work-link" href="#work">
+                See my work
+                <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor"
+                  strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 3Q14 4 13 19M6 13Q10 16 13 19L19 12" />
+                </svg>
+              </a>
+              <a className="briefs-link out" href="/pacaverse/#studio/valley/brief">Project briefs</a>
+            </div>
           </div>
           <div className="scene">
             <img className="panorama" src="/portfolio/assets/sketchbook-bay.webp" fetchPriority="high"
@@ -271,8 +274,8 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">02 &nbsp; / &nbsp; Business analyst</div>
               <h2>NVIDIA</h2>
-              <p>I managed software orders and was my team’s go-to person for AI. One of the tools I built used AI to summarize cases for faster review.</p>
-              <p>I automated NFR orders with Python. Teammates could process an NFR order on their own in 30 minutes, down from two hours.</p>
+              <p>I built a self-service Python tool for NFR orders. My teammates could process an order on their own in 30 minutes, down from two hours.</p>
+              <p>In my software operations role, I also managed orders in SAP and Salesforce.</p>
               <div className="stats"><div><strong>75%</strong>less time per order</div><div><strong>3+</strong>teammates using it</div></div>
               <button className="link out" data-open="workflow">See how I automated NFR orders</button>
             </div>
@@ -315,7 +318,7 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">03 &nbsp; / &nbsp; Founder &amp; product lead</div>
               <h2>Pearle</h2>
-              <p>In 2025, I built Pearle to turn saved social media posts into group travel itineraries. I used natural language processing (NLP) to pull places and activities from captions and organize them into a day-by-day plan friends could edit together.</p>
+              <p>I built Pearle to turn friends’ saved posts into a shared travel plan. I used the OpenAI API to draft itineraries and the Google Places API to add location details. Friends could vote on a stop or swap it without losing the rest of their day.</p>
               <div className="stats"><div><strong>10 weeks</strong>to launch</div><div><strong>3,900+</strong>itineraries generated</div></div>
               <button className="link out" data-open="planning">How Pearle turned posts into trips</button>
             </div>
@@ -502,6 +505,7 @@ export default function Portfolio() {
         <p>Processing an NFR order by hand took two hours. I built a self-service Python tool to automate the repetitive work.</p>
         <p>At least three teammates could use it to process NFR orders on their own. Each order took 30 minutes, saving an hour and a half.</p>
         <button id="calculate" className="link">Try the time calculator</button>
+        <a className="link out" href="/pacaverse/#studio/nvidia/brief">Read the project brief</a>
       </dialog>
       <dialog id="planning" aria-labelledby="product-title">
         <div className="story-bar">
@@ -515,6 +519,7 @@ export default function Portfolio() {
         <p>I built a custom NLP pipeline that used language models to extract travel details from social media posts. A caption about a café in Seoul, for example, became a stop on the group’s itinerary. Anyone could move it to another day or swap it out without regenerating the whole trip.</p>
         <p>I shipped the first version in ten weeks and refined it with feedback from 25+ travelers. Pearle generated 3,900+ itineraries in private beta.</p>
         <button className="link" id="try-from-story">Try a sample itinerary</button>
+        <a className="link out" href="/pacaverse/#studio/pearle/brief">Read the project brief</a>
       </dialog>
       <SiteAnalytics />
     </div>

@@ -57,6 +57,19 @@
   .airmail span { bottom:98% }
 }
 
+.work-actions { display:flex; align-items:center; flex-wrap:wrap; gap:3px clamp(14px,1.75vw,26px) }
+.hero .briefs-link { display:inline-flex; gap:.4em; align-items:center; min-height:44px; font-weight:500; font-size:clamp(16px,1.22vw,20px) }
+.hero .briefs-link:hover { text-decoration:underline; text-underline-offset:.28em }
+:is(#workflow,#planning) a.link { margin:10px 0 0 1.15em }
+@media(max-width:740px) {
+  .work-actions { justify-content:center }
+  :is(#workflow,#planning) a.link { display:table; margin:18px 0 0 }
+}
+@media(max-width:370px), (min-width:741px) and (max-width:880px) {
+  .hero .work-link { padding-inline:1em }
+  .hero .work-link,.hero .briefs-link { font-size:15px }
+}
+
 /* The six original miniatures, in reading order on a three-column sheet. */
 #ai-valley { --chapter-art:0% 0%; --accent:#9e4139 }
 #nvidia    { --chapter-art:50% 0%; --accent:#386344 }

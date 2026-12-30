@@ -3,11 +3,47 @@ const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const path = require('node:path')
 
-let games
+let games, projects
 const studio = name => readFileSync(path.join(__dirname, '../public/pacaverse/', name))
 before(async () => {
   // The site serves native ES modules. The repository also runs on Node 20.
   games = await import('data:text/javascript;base64,'+studio('studio-cases.js').toString('base64'))
+  projects = await import('data:text/javascript;base64,'+studio('studio-work.js').toString('base64'))
+})
+
+test('each game has a summary and a project brief that is independent of the player’s score', () => {
+  assert.deepEqual(Object.keys(projects.work), Object.keys(games.challenges))
+  for(const [id,job] of Object.entries(projects.work)){
+    const g = games.startGame(id)
+    const summary = projects.facts(job)
+    const story = {id,detail:id==='pearle',more:'View project',href:'#example'}
+    // No earn callback or player data is needed to read a project.
+    const html = projects.brief(story,{icon:()=>''})
+    for(const text of [job.role,job.result,job.shortTools])assert.ok(text && summary.includes(text))
+    for(const text of [job.title,job.period,job.scope,job.role,job.decision])assert.ok(text && html.includes(text))
+    assert.ok(job.tools.length>=2)
+    assert.ok(job.stats.length>=2)
+    for(const [label,value] of [...job.tools,...job.stats]){
+      assert.ok(label && html.includes(label))
+      assert.ok(value && html.includes(value))
+    }
+    if(job.evidence)assert.ok(html.includes(job.evidence[1]))
+    assert.doesNotMatch(html,/st-reflection|st-compare-title|undefined/)
+    assert.equal(games.report(g),null)
+  }
+})
+
+test('project briefs link to the original work and separate personal tools from sponsor use', () => {
+  const render = id=>projects.brief({id,detail:id==='pearle',more:'Open',href:'#museum/love/album'},{icon:()=>''})
+  assert.match(render('pearle'),/data-original/)
+  assert.match(render('pearle'),/OpenAI API.*Google Places API/s)
+  assert.match(render('valley'),/#museum\/love\/album/)
+  assert.match(render('valley'),/19 of 49 projects named Replit/)
+  assert.doesNotMatch(projects.work.valley.shortTools,/Replit/)
+  assert.match(render('nvidia'),/data-estimate/)
+  assert.match(render('nvidia'),/75%.*less time per NFR order/s)
+  assert.match(render('nvidia'),/Python.*NFR order processing.*SAP & Salesforce.*broader operations role/s)
+  assert.equal(projects.work.nvidia.period,'Oct 2025 – Aug 2026')
 })
 
 test('all five games start with their answers locked and keep separate state', () => {
@@ -93,7 +129,7 @@ test('rewiring unplugs a previous connection and a partial run never reveals the
 })
 
 test('Pacaverse describes NFR automation without presenting the old renewal story', () => {
-  for(const name of ['studio.js','studio-cases.js','clock.js','journal.js']){
+  for(const name of ['studio.js','studio-work.js','studio-cases.js','clock.js','journal.js']){
     const copy = studio(name).toString()
     assert.match(copy,/NFR/)
     assert.doesNotMatch(copy,/renewal|sales order|license request|term in months/i)

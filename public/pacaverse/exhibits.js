@@ -1,4 +1,4 @@
-import { shows, photo, mountAlbum } from './museum.js?v=souvenirs'
+import { shows, photo, mountAlbum } from './museum.js?v=brief'
 
 const rooms = {
   dogs: ['The rescue garden', 'pearle', 'Back to the first hackathon'],

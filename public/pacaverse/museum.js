@@ -30,7 +30,7 @@ export const shows = [
     headline:"Roses and open laptops",
     slug:"build-what-you-love-women-in-tech-hackathon",
     story:"For Valentine’s Day, I designed a hackathon for women and nonbinary builders. First-timers could start with a workshop or a mentor, and people outside San Francisco could join online.",
-    partner:"Replit & BEM", note:"Fifteen projects listed Replit in their toolkit. The winning team paired it with BEM to turn purchase orders and shipping labels into carbon estimates for individual products.",
+    partner:"Replit & BEM", note:"Nineteen of the 49 projects listed Replit among the tools they used. The winning team paired it with BEM to turn purchase orders and shipping labels into carbon estimates for individual products.",
     count:49,
     winners:[
       ["Equilibrium AI","12edb0c5-271a-4b06-b617-85ab186ec077","Estimates emissions from supplier records."],

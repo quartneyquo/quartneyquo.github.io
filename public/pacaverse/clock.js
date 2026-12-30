@@ -1,4 +1,4 @@
-import { memories, photos } from './journal.js?v=play'
+import { memories, photos } from './journal.js?v=brief'
 
 export const stops = [...memories, ['future','2027','The future','','A door to tomorrow']]
 const objects = {

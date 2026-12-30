@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plane, ArrowLeft, ChevronDown } from 'lucide-react';
+import { Plane, ArrowLeft, ArrowUpRight, ChevronDown, Download } from 'lucide-react';
 
 type Category = 'All' | 'AI' | 'Product' | 'Enterprise' | 'Community' | 'Developer';
 
@@ -15,6 +14,8 @@ interface Flight {
   dateRange: string;
   status: 'Current' | 'Past';
   categories: Exclude<Category, 'All'>[];
+  highlight: string;
+  project?: string;
   bullets: string[];
 }
 
@@ -27,29 +28,31 @@ const FLIGHTS: Flight[] = [
     roleCode: 'COO',
     dateRange: 'Sep 2025 → Present',
     status: 'Current',
-    categories: ['AI', 'Community'],
+    categories: ['AI', 'Community', 'Developer'],
+    highlight: '500+ registrations and 49 projects at Build What You Love',
+    project: 'valley',
     bullets: [
-      'Scaled a 0→1 developer community to 15,000+ engineers and founders by identifying user needs and designing high-signal technical programming (hackathons, workshops, events).',
-      'Defined and executed product strategy for community growth, improving activation, engagement, and retention through structured onboarding and event experiences.',
-      'Led cross-functional execution across sponsors, partners, and internal teams to deliver multi-sided platform value (builders, sponsors, and organizers).',
-      'Partnered with AI infrastructure companies to drive real-world API adoption through hands-on product experiences.',
-      "Launched and scaled San Francisco's largest all-women AI hackathon (500+ registrations), improving accessibility and participation in technical communities.",
+      'I ran Build What You Love for women and nonbinary builders. I managed registration in Luma and coordinated mentors for 150+ participants in San Francisco and online.',
+      'I designed workshops and challenges around sponsor tools. In the AI Valley project gallery, 19 of 49 submissions listed Replit, one of our sponsors.',
+      'I co-hosted Dogathon with Pet Zen, where 200 builders made 30 projects for animal rescues.',
+      'I produced From Prompt to Premiere in Berlin for 34 attendees, handling sponsorships, promotion, programming, venue logistics and the screening.',
     ],
   },
   {
     id: 'nvidia',
     company: 'NVIDIA',
     companyCode: 'NVD',
-    role: 'Business Analyst, Automation & Systems',
+    role: 'Software Operations Business Analyst',
     roleCode: 'ENT',
-    dateRange: 'Oct 2025 → Present',
-    status: 'Current',
-    categories: ['AI', 'Enterprise'],
+    dateRange: 'Oct 2025 → Aug 2026',
+    status: 'Past',
+    categories: ['Enterprise'],
+    highlight: 'Python automation cut NFR order processing time by 75%',
+    project: 'nvidia',
     bullets: [
-      'Managed software orders, licensing and renewals across SAP and Salesforce.',
-      'Served as the team’s go-to person for AI and built a tool that summarized cases to speed up reviews.',
-      'Built a self-service Python tool to automate NFR orders, cutting processing time by 75% from 2 hours to 30 minutes per order.',
-      'Enabled 3+ teammates to process NFR orders independently.',
+      'I worked with sales, systems and operations teams to identify which steps repeated on every NFR order. I automated those steps in a self-service Python tool.',
+      'At least three teammates could process an NFR order on their own in 30 minutes, down from two hours.',
+      'In my broader operations role, I used SAP and Salesforce to manage software orders.',
     ],
   },
   {
@@ -61,11 +64,12 @@ const FLIGHTS: Flight[] = [
     dateRange: 'Mar 2025 → Sep 2025',
     status: 'Past',
     categories: ['AI', 'Product'],
+    highlight: '3,900+ itineraries generated in private beta',
+    project: 'pearle',
     bullets: [
-      'Built and launched a 0→1 AI-powered group travel platform, defining product vision, roadmap, and core user flows.',
-      'Designed AI-driven features including an itinerary generation system using LLM APIs and structured data pipelines.',
-      'Conducted user research and iterated on product experience, driving 3.9K+ itinerary generations during private beta.',
-      'Delivered MVP in 10 weeks by prioritizing high-impact features and coordinating engineering execution.',
+      'I shipped the first version of Pearle in ten weeks and refined the experience with feedback from 25+ travelers.',
+      'I used the OpenAI API to draft itineraries and the Google Places API to add location details to each stop.',
+      'I built voting and editing in React and TypeScript so friends could change a single stop and keep the rest of the trip.',
     ],
   },
   {
@@ -77,10 +81,11 @@ const FLIGHTS: Flight[] = [
     dateRange: 'Nov 2024 → Oct 2025',
     status: 'Past',
     categories: ['Product'],
+    highlight: '96% less reporting latency with Python and SQL',
     bullets: [
-      'Shipped real-time analytics dashboard (Python, SQL) reducing reporting latency by 96%.',
-      'Built AI-driven churn prediction model using behavioral signals to flag at-risk accounts.',
-      'Designed and ran A/B experiments optimizing onboarding and activation, increasing NPS to 78.',
+      'I built a real-time analytics dashboard in Python and SQL that cut reporting latency by 96%.',
+      'I built an AI agent that flagged accounts at risk of churn based on usage patterns.',
+      'I ran onboarding and activation experiments that supported a Net Promoter Score of 78.',
     ],
   },
   {
@@ -92,24 +97,25 @@ const FLIGHTS: Flight[] = [
     dateRange: 'Mar 2023 → Sep 2024',
     status: 'Past',
     categories: ['AI', 'Product'],
+    highlight: 'AI prototypes and advisory work in international education',
     bullets: [
-      'Built early-stage AI prototypes exploring LLM-based workflows and automation opportunities.',
-      'Advised on operational systems and user workflows for international education services.',
+      'I built prototypes to test which tasks a language model could automate.',
+      'I advised international education services on their day-to-day operations and the steps their users took.',
     ],
   },
   {
     id: 'wells-fargo',
     company: 'Wells Fargo',
     companyCode: 'WFC',
-    role: 'Design Producer (Product Design PM)',
+    role: 'Design Producer / Product Design Program Manager',
     roleCode: 'DEV',
     dateRange: 'Aug 2021 → Mar 2023',
     status: 'Past',
     categories: ['Developer'],
+    highlight: '100+ API documentation updates across 25+ products',
     bullets: [
-      'Led delivery for API and SDK platforms across 10+ stakeholders, improving developer experience and integration workflows.',
-      'Standardized 100+ API documentation assets across 25+ products, reducing friction in developer onboarding.',
-      'Drove cross-functional alignment between product, engineering, and design to improve usability and system clarity.',
+      'I led API and SDK delivery with 10+ stakeholders across product, engineering and design.',
+      'I standardized more than 100 pieces of API documentation across 25+ products to help developers get started.',
     ],
   },
   {
@@ -121,48 +127,26 @@ const FLIGHTS: Flight[] = [
     dateRange: 'Jun 2020 → Aug 2021',
     status: 'Past',
     categories: ['Product'],
+    highlight: 'Transaction volume grew from $9,700 to $99,000',
     bullets: [
-      'Led 0→1 platform redesign driving 919% transaction growth (to $99K).',
-      'Owned payments systems, role-based permissions, and transactional workflows with guardrails preventing revenue leakage.',
-      'Built instrumentation to track activation, revenue growth, and retention metrics.',
+      'I led the platform redesign and defined role-based permissions for payments.',
+      'I added tracking for activation, retention and revenue.',
     ],
   },
 ];
 
 const CATEGORIES: Category[] = ['All', 'AI', 'Product', 'Enterprise', 'Community', 'Developer'];
 
-const ACTIVE_CHIP: Record<Category, string> = {
-  All: 'bg-plum-800 text-white border-plum-800',
-  AI: 'bg-blush-400 text-white border-blush-400',
-  Product: 'bg-lavender-400 text-white border-lavender-400',
-  Enterprise: 'bg-plum-500 text-white border-plum-500',
-  Community: 'bg-blush-300 text-white border-blush-300',
-  Developer: 'bg-lavender-300 text-white border-lavender-300',
-};
-
-const TAG_STYLE: Record<Exclude<Category, 'All'>, string> = {
-  AI: 'bg-blush-100 text-blush-600',
-  Product: 'bg-lavender-100 text-lavender-600',
-  Enterprise: 'bg-plum-100 text-plum-500',
-  Community: 'bg-blush-50 text-blush-500',
-  Developer: 'bg-lavender-50 text-lavender-500',
-};
-
 const SKILLS: Record<string, string[]> = {
-  Product: ['Product Strategy', 'Roadmapping', 'Experimentation', 'A/B Testing', 'User Research'],
-  Technical: ['Python', 'SQL', 'LLM APIs', 'NLP Pipelines', 'API/SDK Integrations', 'Workflow Automation'],
-  Systems: ['Internal Tools', 'Data Workflows', 'AWS', 'Jira', 'Figma'],
+  'Developer marketing': ['Partnerships', 'Sponsorship sales', 'Hackathons', 'Workshops', 'Technical writing', 'Luma'],
+  Product: ['Roadmapping', 'User research', 'A/B testing', 'Jira', 'Figma', 'SAP', 'Salesforce'],
+  Technical: ['Python', 'SQL', 'OpenAI API', 'Google Places API', 'React', 'TypeScript', 'API and SDK documentation'],
 };
 
 const EDUCATION = [
   { degree: 'M.A. Psychology', school: 'San Francisco State University', code: 'SFSU', logo: '/sfsu-logo.svg' },
   { degree: 'B.S. Cognitive Science', school: 'University of California, San Diego', code: 'UCSD', logo: '/ucsd-logo.svg' },
 ];
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45 } },
-};
 
 export default function ResumePage() {
   const [activeCategory, setActiveCategory] = useState<Category>('All');
@@ -173,15 +157,13 @@ export default function ResumePage() {
       ? FLIGHTS
       : FLIGHTS.filter((f) => f.categories.includes(activeCategory as Exclude<Category, 'All'>));
 
-  const currentRoles = FLIGHTS.filter((f) => f.status === 'Current').length;
-
   return (
     <div className="min-h-screen bg-blush-50">
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 py-5 max-w-5xl mx-auto">
         <a
           href="/"
-          className="flex items-center gap-1.5 text-plum-400 hover:text-plum-800 transition-colors text-sm font-semibold"
+          className="flex items-center gap-1.5 text-plum-600 hover:text-plum-800 transition-colors text-sm font-semibold"
         >
           <ArrowLeft size={14} />
           Back
@@ -190,105 +172,39 @@ export default function ResumePage() {
           <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-blush-200 shadow-soft">
             <img src="/profile.jpeg" alt="Courtney" className="w-full h-full object-cover" />
           </div>
-          <span className="font-bold text-plum-800 text-base">Courtney Ko</span>
+          <span className="font-bold text-plum-800 text-base">Résumé</span>
         </div>
       </nav>
 
       <main className="max-w-5xl mx-auto px-6 pb-20">
 
-        {/* Header */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="pt-8 pb-10">
-          <div className="relative overflow-hidden rounded-2xl bg-plum-900 p-7 mb-8">
-            <div className="absolute -top-10 -right-10 w-52 h-52 bg-white/10 rounded-full" />
-            <div className="absolute -bottom-16 -left-8 w-44 h-44 bg-white/10 rounded-full" />
-
-            <div className="relative z-10">
-              {/* Top row */}
-              <div className="flex items-start justify-between mb-7">
-                <div>
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Profile</div>
-                  <div className="text-3xl font-black text-white leading-tight">Courtney Ko</div>
-                  <div className="text-sm text-white/70 mt-1">AI Product Operator · Automation Builder · Community Growth</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Focus</div>
-                  <div className="flex items-center gap-1.5 text-white font-bold text-sm">
-                    <Plane size={14} />
-                    AI systems
-                  </div>
-                </div>
-              </div>
-
-              {/* Positioning */}
-              <div className="flex items-center gap-3 mb-7">
-                <div>
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Base</div>
-                  <div className="text-3xl font-black text-white">SFO</div>
-                  <div className="text-[10px] text-white/70">San Francisco</div>
-                </div>
-                <div className="flex-1 flex items-center gap-2 px-4">
-                  <div className="flex-1 h-px border-t-2 border-dashed border-white/40" />
-                  <Plane size={20} className="text-white/70" />
-                  <div className="flex-1 h-px border-t-2 border-dashed border-white/40" />
-                </div>
-                <div className="text-right">
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Strength</div>
-                  <div className="text-3xl font-black text-white">0→1</div>
-                  <div className="text-[10px] text-white/70">Products & systems</div>
-                </div>
-              </div>
-
-              {/* Perforation */}
-              <div className="relative flex items-center my-5">
-                <div className="absolute -left-7 w-5 h-5 rounded-full bg-blush-50" />
-                <div className="flex-1 border-t-2 border-dashed border-white/30" />
-                <div className="absolute -right-7 w-5 h-5 rounded-full bg-blush-50" />
-              </div>
-
-              {/* Stats row */}
-              <div className="grid grid-cols-4 gap-4 mt-5">
-                <div>
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Experience</div>
-                  <div className="text-2xl font-black text-white">{FLIGHTS.length}</div>
-                </div>
-                <div>
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Current</div>
-                  <div className="text-2xl font-black text-white">{currentRoles}</div>
-                </div>
-                <div>
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Home Base</div>
-                  <div className="text-lg font-black text-white">SF, CA</div>
-                </div>
-                <div>
-                  <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60 mb-0.5">Contact</div>
-                  <div className="text-xs font-bold text-white break-all">courtneythko@gmail.com</div>
-                </div>
-              </div>
-            </div>
+        <header className="pt-4 pb-10">
+          <div className="flex items-center gap-3 text-sm font-semibold text-blush-600">
+            San Francisco, CA
+            <div className="flex-1 border-t border-dashed border-blush-300" />
+            <Plane size={18} aria-hidden="true" />
           </div>
-
-          {/* Manifest (summary) */}
-          <div className="bg-white rounded-2xl p-6 shadow-card border border-blush-100">
-            <div className="text-[9px] font-black uppercase tracking-[0.2em] text-blush-400 mb-2">
-              Summary
-            </div>
-            <p className="text-sm text-plum-500 leading-relaxed">
-              Product manager and builder focused on data-driven, user-centric systems across AI, developer platforms, and internal tooling. Experience leading 0→1 products, optimizing user workflows, and driving measurable impact through automation, experimentation, and cross-functional collaboration.
-            </p>
+          <h1 className="text-4xl sm:text-5xl font-bold text-plum-900 tracking-tight mt-5">Courtney Ko</h1>
+          <a className="inline-block text-plum-600 text-sm underline underline-offset-4 mt-2" href="mailto:courtneythko@gmail.com">courtneythko@gmail.com</a>
+          <p className="mt-5 text-base sm:text-lg text-plum-800 max-w-3xl leading-relaxed">
+            I lead developer marketing and partnerships at AI Valley, where I design hackathons that get builders working with partner APIs. I also founded Pearle, an AI travel planner that generated 3,900+ itineraries in private beta.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="/Courtney_Ko_Resume.pdf" download className="inline-flex gap-2 items-center text-sm font-bold rounded-full bg-plum-800 text-white px-5 py-3 hover:bg-plum-600">
+              <Download size={16} aria-hidden="true" /> Download résumé (PDF)
+            </a>
+            <a href="/pacaverse/#studio/valley/brief" className="inline-flex gap-1.5 items-center text-sm py-3 font-bold text-plum-700 hover:underline underline-offset-4">
+              Project briefs <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
-        </motion.div>
+        </header>
 
         {/* Experience */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0, transition: { duration: 0.45, delay: 0.1 } } }}
-          className="mb-14"
-        >
+        <section className="mb-14">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-sm font-bold text-plum-700">Experience</h2>
+            <h2 className="text-xl font-bold text-plum-800">Experience</h2>
             <div className="flex-1 h-px bg-blush-100" />
-            <span className="text-[11px] text-plum-300 font-medium">Selected impact</span>
+            <span className="text-xs text-plum-600 font-medium" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'role' : 'roles'}</span>
           </div>
 
           {/* Filter chips */}
@@ -296,11 +212,12 @@ export default function ResumePage() {
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                className={`px-3 py-2 min-h-11 rounded-full text-sm font-bold border transition-colors ${
                   activeCategory === cat
-                    ? ACTIVE_CHIP[cat]
-                    : 'bg-white border-blush-200 text-plum-400 hover:border-blush-300 hover:text-plum-600'
+                    ? 'bg-plum-800 text-white border-plum-800'
+                    : 'bg-white border-blush-200 text-plum-700 hover:border-plum-500 hover:text-plum-600'
                 }`}
               >
                 {cat}
@@ -310,152 +227,85 @@ export default function ResumePage() {
 
           {/* Flight cards */}
           <div className="space-y-3">
-            <AnimatePresence mode="popLayout">
-              {filtered.map((flight, i) => {
-                const isOpen = expandedId === flight.id;
-                return (
-                  <motion.div
-                    key={flight.id}
-                    layout
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ delay: i * 0.05, duration: 0.32 }}
+            {filtered.map((flight) => {
+              const isOpen = expandedId === flight.id;
+              return (
+                <div
+                  key={flight.id}
+                  className={`bg-white rounded-2xl border shadow-card overflow-hidden transition-colors ${
+                    isOpen ? 'border-blush-300' : 'border-blush-100 hover:border-blush-200'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isOpen ? null : flight.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`role-${flight.id}`}
+                    className="flex items-center gap-3 sm:gap-5 p-5 w-full text-left focus-visible:outline-offset-[-4px]"
                   >
-                    <div
-                      className={`bg-white rounded-2xl border shadow-card overflow-hidden transition-colors cursor-pointer ${
-                        isOpen ? 'border-blush-300' : 'border-blush-100 hover:border-blush-200'
-                      }`}
-                      onClick={() => setExpandedId(isOpen ? null : flight.id)}
-                    >
-                      {/* Card header row */}
-                      <div className="p-5">
-                        <div className="flex items-center gap-3 sm:gap-4">
-                          {/* Airport codes */}
-                          <div className="flex items-center gap-2 flex-shrink-0">
-                            <div className="text-center">
-                              <div className="text-lg font-black text-plum-900 leading-none">{flight.companyCode}</div>
-                              <div className="text-[8px] text-plum-300 mt-0.5 font-medium uppercase tracking-wide">org</div>
-                            </div>
-                            <div className="flex items-center gap-0.5">
-                              <div className="w-3 h-px border-t border-dashed border-blush-300" />
-                              <Plane size={10} className="text-blush-400" />
-                              <div className="w-3 h-px border-t border-dashed border-blush-300" />
-                            </div>
-                            <div className="text-center">
-                              <div className="text-lg font-black text-plum-900 leading-none">{flight.roleCode}</div>
-                              <div className="text-[8px] text-plum-300 mt-0.5 font-medium uppercase tracking-wide">dst</div>
-                            </div>
-                          </div>
+                    <span aria-hidden="true" className="hidden md:flex items-center gap-2 w-32 flex-shrink-0 text-sm font-bold text-plum-600">
+                      {flight.companyCode}
+                      <span className="flex-1 border-t border-dashed border-blush-300" />
+                      <Plane size={14} className="text-blush-500" />
+                      {flight.roleCode}
+                    </span>
+                    <span className="hidden md:block w-px h-12 bg-blush-100" />
+                    <span className="flex-1 min-w-0">
+                      <span className="flex flex-wrap gap-x-2 items-baseline justify-between">
+                        <span className="font-bold text-plum-900 text-lg">{flight.company}</span>
+                        <span className={`text-xs font-semibold ${flight.status === 'Current' ? 'text-blush-600' : 'text-plum-600'}`}>{flight.dateRange}</span>
+                      </span>
+                      <span className="block text-sm text-plum-600 mt-0.5">{flight.role}</span>
+                      <span className="block font-semibold text-sm text-plum-800 mt-2">{flight.highlight}</span>
+                    </span>
+                    <ChevronDown size={19} aria-hidden="true" className={`text-blush-600 motion-safe:transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
 
-                          {/* Divider */}
-                          <div className="w-px h-9 bg-blush-100 flex-shrink-0 hidden sm:block" />
-
-                          {/* Company + role + date */}
-                          <div className="flex-1 min-w-0">
-                            <div className="font-black text-plum-900 text-sm leading-tight truncate">{flight.company}</div>
-                            <div className="text-xs text-plum-400 mt-0.5 truncate">{flight.role}</div>
-                            <div className="text-[10px] text-plum-300 font-medium mt-0.5">{flight.dateRange}</div>
-                          </div>
-
-                          {/* Status + tags */}
-                          <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-                            <div
-                              className={`flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                                flight.status === 'Current'
-                                  ? 'bg-blush-100 text-blush-600'
-                                  : 'bg-plum-50 text-plum-400'
-                              }`}
-                            >
-                              {flight.status === 'Current' && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-blush-400 animate-pulse" />
-                              )}
-                              {flight.status}
-                            </div>
-                            <div className="flex gap-1 flex-wrap justify-end">
-                              {flight.categories.map((cat) => (
-                                <span
-                                  key={cat}
-                                  className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${TAG_STYLE[cat]}`}
-                                >
-                                  {cat}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-
-                          <ChevronDown
-                            size={14}
-                            className={`text-blush-300 transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Expandable content */}
-                      <AnimatePresence>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.28, ease: 'easeInOut' }}
-                            style={{ overflow: 'hidden' }}
-                          >
-                            {/* Boarding-pass perforation */}
-                            <div className="relative flex items-center mx-5">
-                              <div className="absolute -left-5 w-4 h-4 rounded-full bg-blush-50" />
-                              <div className="flex-1 border-t-2 border-dashed border-blush-100" />
-                              <div className="absolute -right-5 w-4 h-4 rounded-full bg-blush-50" />
-                            </div>
-
-                            <ul className="px-5 pb-5 pt-4 space-y-2.5">
-                              {flight.bullets.map((bullet, bi) => (
-                                <motion.li
-                                  key={bi}
-                                  initial={{ opacity: 0, x: -6 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: bi * 0.05 }}
-                                  className="flex gap-2.5 text-xs text-plum-500 leading-relaxed"
-                                >
-                                  <span className="text-blush-300 font-black mt-px flex-shrink-0">→</span>
-                                  {bullet}
-                                </motion.li>
-                              ))}
-                            </ul>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                  {/* Expandable content */}
+                  <div id={`role-${flight.id}`} hidden={!isOpen}>
+                    {/* Boarding-pass perforation */}
+                    <div className="relative flex items-center mx-5">
+                      <div className="absolute -left-5 w-4 h-4 rounded-full bg-blush-50" />
+                      <div className="flex-1 border-t-2 border-dashed border-blush-100" />
+                      <div className="absolute -right-5 w-4 h-4 rounded-full bg-blush-50" />
                     </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+
+                    <ul className="px-5 pb-5 pt-4 space-y-2.5">
+                      {flight.bullets.map((bullet, bi) => (
+                        <li key={bi} className="flex gap-2.5 text-sm text-plum-800 leading-relaxed">
+                          <span aria-hidden="true" className="text-blush-600 font-black mt-px flex-shrink-0">→</span>
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
+                    {flight.project && (
+                      <a href={`/pacaverse/#studio/${flight.project}/brief`} className="inline-flex gap-1 items-center mx-5 mb-5 text-sm font-bold text-plum-700 hover:underline underline-offset-4">
+                        Explore the {flight.company} project <ArrowUpRight size={16} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </motion.div>
+        </section>
 
         {/* Skills */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={fadeUp}
-          className="mb-14"
-        >
+        <section className="mb-14">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-sm font-bold text-plum-700">Skills</h2>
+            <h2 className="text-xl font-bold text-plum-800">Skills</h2>
             <div className="flex-1 h-px bg-blush-100" />
-            <span className="text-[11px] text-plum-300 font-medium">Product, technical, systems</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {Object.entries(SKILLS).map(([category, skills]) => (
               <div key={category} className="bg-white rounded-2xl p-5 shadow-card border border-blush-100">
-                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-blush-400 mb-3">{category}</div>
+                <div className="text-sm font-bold text-blush-600 mb-3">{category}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {skills.map((skill) => (
                     <span
                       key={skill}
-                      className="text-[11px] bg-blush-50 text-plum-600 font-medium px-2.5 py-1 rounded-full border border-blush-100"
+                      className="text-xs bg-blush-50 text-plum-600 font-medium px-2.5 py-1 rounded-full border border-blush-100"
                     >
                       {skill}
                     </span>
@@ -464,20 +314,13 @@ export default function ResumePage() {
               </div>
             ))}
           </div>
-        </motion.div>
+        </section>
 
         {/* Education */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={fadeUp}
-          className="mb-10"
-        >
+        <section className="mb-10">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-sm font-bold text-plum-700">Education</h2>
+            <h2 className="text-xl font-bold text-plum-800">Education</h2>
             <div className="flex-1 h-px bg-blush-100" />
-            <span className="text-[11px] text-plum-300 font-medium">Academic background</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -491,16 +334,16 @@ export default function ResumePage() {
                 </div>
                 <div>
                   <div className="font-bold text-plum-900 text-sm">{degree}</div>
-                  <div className="text-xs text-plum-400 mt-0.5">{school}</div>
+                  <div className="text-sm text-plum-600 mt-0.5">{school}</div>
                 </div>
               </div>
             ))}
           </div>
-        </motion.div>
+        </section>
 
         {/* Footer */}
         <div className="pt-6 border-t border-blush-100 flex flex-col items-center gap-3">
-          <p className="text-[10px] text-plum-300 font-medium">
+          <p className="text-xs text-plum-600 font-medium">
             Courtney Ko · San Francisco, CA · 2026
           </p>
         </div>

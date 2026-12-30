@@ -1,4 +1,4 @@
-import {openExhibit} from './exhibits.js?v=souvenirs'
+import {openExhibit} from './exhibits.js?v=brief'
 
 // Coordinates are relative to the hall painting, shared by day and night.
 const rooms = [

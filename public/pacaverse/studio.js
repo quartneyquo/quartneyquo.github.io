@@ -2,7 +2,8 @@
 // submit an order, contact a service or add stamps to the visitor’s real trail.
 import {icon as pin} from './pins.js?v=souvenirs'
 import {startGame,report} from './studio-cases.js?v=play'
-import {play} from './studio-play.js?v=play'
+import {play} from './studio-play.js?v=brief'
+import {work,brief,facts} from './studio-work.js?v=brief'
 
 const portfolio='../portfolio/assets/'
 const walkthrough='../project-previews/pacamoney.gif'
@@ -11,10 +12,10 @@ const legacy=['pearle','village','sketchbook']
 
 const stories=[
   {
-    id:'pearle', name:'Pearle', badge:pin('pearle'), role:'Founder & product lead',
+    id:'pearle', name:'Pearle', badge:pin('pearle'),
     title:'I made one stop easy to change.',
     problem:'I was usually the friend piecing a trip together. When I interviewed other travelers, I recognized my own group chat. Everyone had Instagram saves. One person still had to turn them into a day.',
-    move:'I asked for dates, a destination and preferences. Then I used AI to pull a place and an activity from each caption. A post about a café could become a stop on Tuesday.',
+    move:'I pulled a place and an activity from each caption. I used the OpenAI API to draft a plan around the group’s dates and preferences, then added location details with Google Places.',
     why:'If a friend tapped “Skip it,” I wanted to know what they meant. I put <mark>the vote on the stop</mark> and let anyone move or replace it without regenerating the trip.',
     note:['How did a post become a stop?','Imagine a caption that says “Get the hot chocolate at Angelina in Paris.” I used language models to pull out both the place and the activity. Saving the café alone would lose the reason my friend wanted to go there.'],
     tryLabel:'Swap a stop in Paris',
@@ -29,44 +30,44 @@ const stories=[
     }
   },
   {
-    id:'nvidia', name:'NVIDIA', badge:pin('nvidia'), role:'Software operations analyst',
+    id:'nvidia', name:'NVIDIA', badge:pin('nvidia'),
     title:'I automated NFR orders.',
     problem:'At NVIDIA, an NFR order took two hours to process by hand. The details changed with every order, but the work kept repeating.',
-    move:'I built a <mark>self-service Python tool</mark> to automate that work. My teammates could process NFR orders themselves.',
-    why:'I measured the time for a whole order. What used to take two hours took 30 minutes with the tool.',
+    move:'I worked with sales, systems and operations to separate the steps that repeated from the details that varied by order. I automated the repeated steps in a <mark>self-service Python tool</mark>.',
+    why:'The test was whether a teammate could process an order without me. They could, and the full order took 30 minutes.',
     note:['What does that add up to?','One NFR order saved 90 minutes. If you process four, like the sample batch you just tried, that’s six hours back. You can change the batch size in the calculator.'],
     tryLabel:'Try the time calculator',
     result:'At least <strong>three teammates</strong> used it. Each NFR order took <strong>75% less time</strong>.',
     more:'My work at NVIDIA', exercise:orders, href:'../#nvidia'
   },
   {
-    id:'valley', name:'AI Valley', badge:pin('valley'), role:'Chief operating officer',
+    id:'valley', name:'AI Valley', badge:pin('valley'),
     title:'I made the workshop optional.',
     problem:'I designed Build What You Love for women and nonbinary builders. A single opening session would make a prepared team wait, while a first-timer might still need help afterward.',
     move:'I gave people <mark>different ways to start</mark>. A workshop covered the tools. A mentor could help with one specific problem. Teams with a plan could go straight to work.',
-    why:'I wanted someone at home to have a chance to get a project in, too. We opened a virtual option so builders outside San Francisco could participate and submit online.',
+    why:'We used Luma for registration and the AI Valley project gallery for submissions. Builders outside San Francisco could join virtually and share their projects alongside the teams in the room.',
     note:['What did people end up building?','We had over 500 registrations. The part I’d show you is what came out of the room. The winning team, Equilibrium AI, used Replit and BEM to turn purchase orders and shipping labels into carbon estimates for individual products.'],
     tryLabel:'Try each arrival',
     result:'We brought together <strong>150+ participants</strong> in person and online. Teams submitted <strong>49 projects</strong>.',
     more:'See the event album', exercise:arrivals, href:'#museum/love/album'
   },
   {
-    id:'village', name:'Paca Village', badge:'<img src="assets/jr-house.webp" alt="">', role:'Designer & developer',
+    id:'village', name:'Paca Village', badge:'<img src="assets/jr-house.webp" alt="">',
     title:'I kept a still frame handy.',
     problem:'I wanted a visitor to understand PacaMoney before opening another tab. A screenshot showed the numbers, but it couldn’t show what changed after a tap.',
     move:'I added a short walkthrough with <mark>a pause button</mark>. If you’re trying to read how much you spent on groceries, the last thing you want is the screen changing under you.',
-    why:'I kept the still for visitors who prefer less motion and for times when the animation fails. The app link works independently of the preview.',
+    why:'I built one React component in TypeScript. Framer Motion checks for reduced motion, so visitors who prefer it see a still. If the GIF fails, the still and the app link keep working.',
     note:['How do you pause a moving image?','The walkthrough is a GIF, so there’s no built-in pause button. I use a canvas to take a picture when you tap pause. If the browser can’t capture it, I already have the original screenshot to show you.'],
     tryLabel:'Test the preview',
     result:'I used this preview for <strong>five village apps</strong>. You can peek at a budget in PacaMoney or a flashcard in Paca中文 before opening either one.',
     more:'See the village in action', exercise:village, href:'../paca-village/#pacamoney'
   },
   {
-    id:'sketchbook', name:'My portfolio', badge:'<img src="assets/panchita.webp" alt="">', role:'Designer & developer',
+    id:'sketchbook', name:'My portfolio', badge:'<img src="assets/panchita.webp" alt="">',
     title:'I gave each place its own stamp.',
     problem:'A count of five tells you how close you are. It can’t tell you which stop you missed. I wanted the passport to answer both questions, even if you took a different route.',
-    move:'I gave every stop an ID and saved the IDs in <mark>a set in the browser</mark>. Add AI Valley three times and it still takes up one spot. Compare the set with the full list and you can see what’s left.',
-    why:'That let me keep the walk open-ended. Come back tomorrow in the same browser and the stamps are there. Name and save the finished postcard right on your device.',
+    move:'I gave every stop an ID and saved the IDs in <mark>a JavaScript Set</mark>. Add AI Valley three times and it still takes up one spot. Comparing that set with the full list tells me what’s missing.',
+    why:'I save the stamps in localStorage so you can return in the same browser. The Canvas API turns the stamps into a postcard without sending me your name.',
     note:['How does the postcard get made?','Once all six places are in the set, I draw the Bay, Opaca, the stamps and an optional name on a 1,500 × 1,000 canvas. The browser turns that drawing into a picture you can save without sending me your name.'],
     tryLabel:'Try the stamp book',
     result:'Collect <strong>six different stamps</strong> and the browser draws a San Francisco postcard you can personalize and save.',
@@ -86,8 +87,9 @@ function initialStory(){
 
 function reveal(sheet,s,result,note,api,restart){
   sheet.innerHTML=`<section class="st-writing" aria-labelledby="st-question">
-    <div class="st-label">My notes &nbsp;·&nbsp; ${s.role}</div>
+    <div class="st-label">${work[s.id].role}</div>
     <h2 id="st-question">${s.title}</h2>
+    <p class="st-tools-line"><strong>Tools</strong> ${work[s.id].shortTools}</p>
     <p>${s.problem}</p>
     <p>${s.move}</p>
     <p>${s.why}</p>
@@ -145,14 +147,42 @@ function focusStep(target,section){
   section.scrollIntoView({block:'nearest'})
 }
 
+function showWork(sheet,s,api){
+  sheet.innerHTML=brief(s,api)
+  const original=sheet.querySelector('[data-original]')
+  if(original)original.onclick=()=>notes(sheet,s,api)
+  const estimate=sheet.querySelector('[data-estimate]')
+  if(estimate)estimate.onclick=()=>{
+    const box=sheet.querySelector('#st-estimate')
+    if(!box.firstElementChild)timeSaved(box)
+    box.hidden=!box.hidden
+    estimate.setAttribute('aria-expanded',String(!box.hidden))
+    if(!box.hidden)focusStep(box.querySelector('input'),box)
+  }
+}
+
 export function studio(root,api){
   const games=studioIds.map(id=>startGame(id))
   let dispose=null
   let index=initialStory()
+  let reading=location.hash.split('/')[2]==='brief'
   root.innerHTML=`<section class="st-desk" aria-labelledby="st-title">
     <header class="st-heading">
-      <div class="st-label">Behind the scenes</div>
-      <h1 id="st-title"></h1>
+      <div>
+        <div class="st-label">Courtney Ko &nbsp;·&nbsp; Behind the scenes</div>
+        <h1 id="st-title"></h1>
+      </div>
+      <div class="st-actions">
+        <div class="st-modes" role="group" aria-label="Project view">
+          <button type="button" data-mode="play" aria-controls="st-story">
+            <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M9 6h6c4-2 6 2 7 10 0 4-3 4-6 0H8c-3 4-6 4-6 0C3 8 5 4 9 6Z"/><path d="M5.5 11h4m-2-2v4m8-1h.1m2.3-2h.1"/></svg>Game
+          </button>
+          <button type="button" data-mode="brief" aria-controls="st-story">
+            <svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/><path d="M6 9h2m-2 4h2m8-4h2m-2 4h2"/></svg>Project brief
+          </button>
+        </div>
+        <a class="st-resume" href="../Courtney_Ko_Resume.pdf" target="_blank" rel="noopener" aria-label="Courtney Ko’s résumé (PDF, new tab)">Résumé <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
     <div class="st-book">
       <div class="st-tabs" role="tablist" aria-label="Choose a project">
@@ -168,6 +198,7 @@ export function studio(root,api){
   </section>`
   const sheet=root.querySelector('.st-pages')
   const tabs=[...root.querySelectorAll('[role="tab"]')]
+  const modes=[...root.querySelectorAll('[data-mode]')]
   const turns=root.querySelectorAll('[data-turn]')
   const count=stories.length
   function openPage(i,turn=false){
@@ -180,21 +211,27 @@ export function studio(root,api){
     sheet.setAttribute('aria-labelledby',tabs[index].id)
     sheet.dataset.case=s.id
     const heading=root.querySelector('#st-title')
+    document.title=s.name+' · '+(reading?'Project brief':'Behind the scenes')+' · Courtney Ko'
+    for(const button of modes)button.setAttribute('aria-pressed',String((button.dataset.mode==='brief')===reading))
     function show(step,focus=true){
       dispose?.()
       dispose=null
       const game=games[index]
       const result=step==='reveal'?report(game):null
-      game.revealed=!!result
-      sheet.dataset.step=result?'reveal':'play'
-      if(result){
+      sheet.dataset.step=reading?'brief':result?'reveal':'play'
+      if(reading){
+        heading.innerHTML='My <em>project briefs</em>'
+        showWork(sheet,s,api)
+      }else if(result){
         heading.innerHTML='How I <em>solved it</em>'
         reveal(sheet,s,result,game.note,api,()=>show('restart'))
-        api.earn('studio:'+s.id)
+        if(!game.revealed)api.earn('studio:'+s.id)
+        game.revealed=true
       }else{
         heading.innerHTML='How would <em>you solve it?</em>'
         if(step==='restart')games[index]=startGame(s.id)
         dispose=play(sheet,games[index],api,{
+          facts:facts(work[s.id]),
           reveal:()=>show('reveal'),
           restart:()=>show('restart','board')
         })
@@ -211,12 +248,18 @@ export function studio(root,api){
     turns[0].querySelector('span').textContent=stories[(index+count-1)%count].name
     turns[1].querySelector('span').textContent=stories[(index+1)%count].name
     root.querySelector('.st-count').textContent=`Project ${index+1} of ${count}`
-    history.replaceState(null,'','#studio/'+s.id)
+    history.replaceState(null,'','#studio/'+s.id+(reading?'/brief':''))
     try{sessionStorage.setItem(storyKey,s.id)}catch{}
     if(turn){
       tabs[index].focus({preventScroll:true})
       root.querySelector('.st-heading').scrollIntoView({block:'start'})
     }
+  }
+  for(const button of modes)button.onclick=()=>{
+    const next=button.dataset.mode==='brief'
+    if(next===reading)return
+    reading=next
+    openPage(index)
   }
   tabs.forEach((tab,i)=>tab.onclick=()=>{if(i!==index)openPage(i)})
   root.querySelector('.st-tabs').onkeydown=e=>{

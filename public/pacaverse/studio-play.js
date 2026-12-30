@@ -176,14 +176,17 @@ const boards={pearle:paris,nvidia:wiring,valley:floor,village:camera,sketchbook:
 
 // Only the board is repainted on a move. The message region, notebook, and
 // any personal note stay mounted. No play data leaves this Studio session.
-export function play(sheet,g,api,{reveal,restart}){
+export function play(sheet,g,api,{facts,reveal,restart}){
   const c=challenges[g.id]
   sheet.innerHTML=`<section class="st-brief gm-brief" aria-labelledby="st-question">
-      <div class="st-label">Your turn &nbsp;·&nbsp; ${c.kind}</div>
+      ${facts}
+      <div class="gm-kicker"><div class="st-label">Your turn &nbsp;·&nbsp; ${c.kind}</div>
+        <button type="button" class="gm-jump" aria-controls="gm-title">Play ${api.icon('down')}</button>
+      </div>
       <h2 id="st-question">${c.title}</h2>
       <p>${c.brief}</p>
       <div class="st-art" aria-hidden="true"></div>
-      <p class="st-goal"><strong>How to play</strong>${c.how}</p>
+      <p class="st-goal"><strong>How to play</strong> ${c.how}</p>
       <details class="gm-note" hidden>
         <summary>Add a note about your approach</summary>
         <label for="gm-note">What did you try?</label>
@@ -198,6 +201,12 @@ export function play(sheet,g,api,{reveal,restart}){
       <div class="gm-actions st-controls"></div>
     </section>`
   const panel=sheet.querySelector('.gm-panel'),field=panel.querySelector('.gm-field')
+  sheet.querySelector('.gm-jump').onclick=()=>{
+    const title=panel.querySelector('#gm-title')
+    title.tabIndex=-1
+    title.focus({preventScroll:true})
+    panel.scrollIntoView({block:'start'})
+  }
   const controls=panel.querySelector('.gm-actions'),progress=panel.querySelector('.gm-progress')
   const message=panel.querySelector('.gm-message'),pictureBox=sheet.querySelector('.st-art')
   const note=sheet.querySelector('.gm-note'),text=note.querySelector('textarea')
