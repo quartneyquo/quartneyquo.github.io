@@ -1,0 +1,88 @@
+/* Opaca’s pin book. The saved collection lives in the Souvenirs dialog. */
+.pin-page{--pin-size:min(13vw,clamp(78px,calc(25svh - 94px),146px))}
+.pin-book{
+ display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+ align-items:center;gap:clamp(24px,3.8vw,56px);padding-top:16px
+}
+.pin-model{position:sticky;top:14px;align-self:center;min-width:0}
+.pin-model .ks-portrait{margin:auto;max-width:min(38svh,370px)}
+.pin-model .ks-portrait:before{inset:-5%;opacity:.78}
+.pin-caption{margin:0 auto;max-width:350px}
+.pin-caption p{font-size:clamp(1.05rem,1.5vw,1.25rem);line-height:1.3;margin:12px auto 0}
+.pin-info{
+ display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;padding:14px 0 0;
+ min-height:104px;border-top:1px solid var(--hair);text-align:left
+}
+.pin-info:empty{border-color:transparent}
+.pin-info>.ks-pin{width:min(9vw,100px);flex:none;transform:rotate(-7deg)}
+.pin-info strong{display:block;font:400 clamp(1.35rem,2.2vw,1.9rem)/1.1 var(--serif);letter-spacing:-.03em}
+.pin-info a{
+ display:inline-flex;align-items:center;min-height:40px;color:var(--wine);font-size:.9rem;font-weight:600;
+ text-decoration:none;line-height:1.3;text-wrap:balance
+}
+.pin-info a:is(:hover,:focus-visible){text-decoration:underline}
+.pin-set+.pin-set{margin-top:clamp(14px,2svh,28px)}
+.pin-set h2{
+ display:flex;align-items:center;gap:16px;color:var(--wine);margin:0 0 10px;
+ font:italic 400 clamp(1.38rem,2.15vw,1.75rem)/1.1 var(--serif);letter-spacing:-.025em
+}
+.pin-set h2::before,.pin-set h2::after{content:"";background:var(--hair);height:1px;flex:1}
+.pin-set>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(8px,1.5svh,18px)}
+.pin-set button{
+ display:flex;flex-direction:column;align-items:center;line-height:1.18;
+ gap:3px;position:relative;min-width:0;border-radius:10px
+}
+.pin-set button>.ks-pin{
+ width:min(100%,var(--pin-size));transform-origin:50% 14%;
+ filter:drop-shadow(1px 3px 2px #5e3a2221)
+}
+.pin-set button>span{
+ font:400 clamp(1rem,1.6vw,1.24rem)/1.16 var(--serif);letter-spacing:-.016em;
+ text-wrap:balance
+}
+.pin-set button[aria-pressed=true]>span,.pin-set button:is(:hover,:focus-visible)>span{color:var(--wine)}
+.pin-set button[aria-pressed=true]>span{
+ text-decoration:underline;text-underline-offset:4px;text-decoration-color:#aa6b5a;text-decoration-thickness:1px
+}
+.pin-set button[aria-pressed=true]::after{
+ content:"";position:absolute;top:calc(var(--pin-size) - 22px);right:calc(50% - var(--pin-size)*.49);
+ width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px #fffaf1;
+ background:#506f5c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' fill='none' stroke='%23fffaf1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E") center/cover
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .pin-set button:hover>.ks-pin{animation:ks-swing .65s ease-out}
+}
+@media(max-height:785px) and (min-width:721px){
+ .pin-book{padding-top:10px}
+ .pin-set h2{margin-bottom:8px;font-size:1.45rem}
+ .pin-set button>span{font-size:1.05rem}
+ .pin-caption p{margin-top:5px}
+ .pin-info{margin-top:12px;padding-top:10px;min-height:90px}
+ .pin-info>.ks-pin{width:78px}
+}
+@media(max-width:720px){
+ .pin-page{--pin-size:min(20vw,104px)}
+ .pin-page h1{margin-top:4px}
+ .pin-book{display:block;padding:0 0 16px}
+ .pin-model{
+   z-index:2;top:var(--mast-h,55px);display:flex;align-items:center;gap:10px;padding-block:6px;
+   background:var(--paper) url(assets/paper.svg);background-blend-mode:multiply
+ }
+ .pin-model .ks-portrait{width:min(38%,156px);flex:none}
+ .pin-caption{flex:1;text-align:left}
+ .pin-caption p{font:400 .86rem/1.34 var(--sans);margin:0}
+ .pin-info{justify-content:flex-start;min-height:63px;margin-top:7px;padding:7px 0 0;gap:5px}
+ .pin-info>.ks-pin{width:clamp(39px,12vw,56px)}
+ .pin-info strong{font-size:clamp(1.08rem,4vw,1.35rem)}
+ .pin-info a{min-height:40px;font-size:.81rem}
+ .pin-set h2{margin-block:10px 8px;gap:10px}
+ .pin-set button{scroll-margin-top:calc(var(--mast-h,55px) + 180px)}
+ .pin-set button>span{font-size:clamp(.88rem,3.8vw,1.08rem)}
+ .pin-set button[aria-pressed=true]::after{width:16px;height:16px;top:calc(var(--pin-size) - 16px)}
+ .pin-set>div{row-gap:12px}
+ .pin-set+.pin-set{margin-top:16px}
+}
+@media(max-height:510px){
+ .pin-model{position:static}
+ .pin-set button{scroll-margin-top:var(--mast-h,55px)}
+}

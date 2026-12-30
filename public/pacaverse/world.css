@@ -24,8 +24,8 @@ body:has(.immersive-world) #mast nav a[aria-current]{color:#516b55}
 .world-place small{display:none}
 .world-place:is(:hover,.selected,:focus-visible) span{transform:translateY(-3px);background:#fffdf4;color:#42684e;box-shadow:0 2px 9px #76684c24}
 #world-paca{position:absolute;width:var(--paca-size,5.5%);height:auto;aspect-ratio:1;transform:translate(-50%,-95%);pointer-events:none;z-index:6;filter:drop-shadow(0 2px 3px #69584935)}
-#world-paca i{position:absolute;inset:0;background:url(assets/panchita.webp) center/contain no-repeat;transform:scaleX(var(--face,1))}
-#world-paca.moving i{inset:0 -50%;background:url(assets/gallop.webp) 0 0/200% 200%;animation:world-gallop .45s steps(1,end) infinite}
+#world-paca i{position:absolute;inset:0;background:var(--paca-still,url(assets/panchita.webp)) center/contain no-repeat;transform:scaleX(var(--face,1))}
+#world-paca.moving i{inset:0 -50%;background:var(--paca-run,url(assets/gallop.webp)) 0 0/200% 200%;animation:world-gallop .45s steps(1,end) infinite}
 @keyframes world-gallop{0%{background-position:0 0;translate:0 0}25%{background-position:100% 0;translate:0 -4%}50%{background-position:0 100%;translate:0 -1%}75%{background-position:100% 100%;translate:0 -3%}}
 #world-paca.loved:after{position:absolute;top:0;right:0;content:'♡';color:#a15d78;font-size:27px;animation:world-love .95s ease-out forwards}
 @keyframes world-love{to{translate:0 -35px;opacity:0}}
@@ -67,7 +67,7 @@ body:has(.immersive-world) #mast nav a[aria-current]{color:#516b55}
  .scene-nav button,.scene-tools button{padding:6px 8px;font-size:.73rem;min-height:34px}
  .scene-nav #world-prev,.scene-nav #world-next,.scene-nav #world-pet{padding:5px 10px;font-size:1.2rem}
 }
-@media(prefers-reduced-motion:reduce){.immersive-plane{animation:none}.world-place span{transition:none}#world-paca.moving i{animation:none;background:url(assets/panchita.webp) center/contain no-repeat;inset:0}}
+@media(prefers-reduced-motion:reduce){.immersive-plane{animation:none}.world-place span{transition:none}#world-paca.moving i{animation:none;background:var(--paca-still,url(assets/panchita.webp)) center/contain no-repeat;inset:0}}
 .atlas-journeys button{display:flex;flex-direction:column;text-align:left;justify-content:center;border:1px solid #d5d9ce;background:#f8f8f0;padding:12px 14px;border-radius:8px;min-height:64px;gap:4px}
 .atlas-journeys button:hover,.atlas-journeys button:focus-visible{background:#e9eee0}
 .atlas-journeys button small{display:block;font-size:.8rem;font-weight:400;color:#647963}

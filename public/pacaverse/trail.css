@@ -91,8 +91,8 @@
 .trail-keepsake{position:absolute;bottom:45px;right:17%;border:none;background:none;color:#ae9c72;opacity:.76;z-index:2;font-size:18px;padding:5px}
 .trail-stop.from-right .trail-keepsake{right:auto;left:17%}
 #trail-panchita{width:80px;height:80px;position:absolute;z-index:4;transform:translate(-50%,-91%);pointer-events:none;filter:drop-shadow(0 3px 3px #b5a78a50)}
-#trail-panchita i{display:block;width:100%;height:100%;background:url(assets/panchita.webp) center/contain no-repeat;transform:scaleX(var(--walk-dir,1))}
-#trail-panchita.is-walking i{background:url(assets/gallop.webp) 0 0/200% 200%;animation:trail-steps .45s steps(1,end) infinite}
+#trail-panchita i{display:block;width:100%;height:100%;background:var(--paca-still,url(assets/panchita.webp)) center/contain no-repeat;transform:scaleX(var(--walk-dir,1))}
+#trail-panchita.is-walking i{background:var(--paca-run,url(assets/gallop.webp)) 0 0/200% 200%;animation:trail-steps .45s steps(1,end) infinite}
 @keyframes trail-steps{0%{background-position:0 0;translate:0 0}25%{background-position:100% 0;translate:0 -5%}50%{background-position:0 100%;translate:0 -1%}75%{background-position:100% 100%;translate:0 -4%}}
 .paca-heart{display:none;position:absolute;top:-4px;left:70%;color:#a96579;font-size:26px}
 #trail-panchita.loved .paca-heart{display:block;animation:trail-heart 1.2s ease-out forwards}

@@ -37,6 +37,8 @@
 .mu-frames button{width:57px;aspect-ratio:1.43;display:grid;place-items:center;background:#f1e0cd;font:italic 18px var(--serif)}
 .mu-frames button[aria-pressed=true]{outline:2px solid var(--red);outline-offset:2px}
 .mu-frames img{width:100%;height:100%;object-fit:cover;aspect-ratio:1.43}
+.mu-player .mu-enlarge,.mu-full{touch-action:pan-y pinch-zoom}
+.mu-frames button{flex:0 1 64px;min-width:0;overflow:hidden}
 .mu-story h2{margin:10px 0 20px}
 .mu-story p{max-width:52ch}
 .mu-partner{padding:23px 0 18px;margin-top:24px;border-top:1px dashed #914a4357}

@@ -1,6 +1,6 @@
 // Public images and milestones from Courtney's portfolio. The interactive examples
 // below are local reconstructions. They never send visitor input to an AI service.
-const photos = {
+export const photos = {
   ucsd: ['jr-grad.jpg', 'Courtney in a blue UC San Diego graduation stole by the ocean', 'Graduation day in La Jolla'],
   tipbrightly: ['jr-panchita.webp', 'Panchita carrying a little bag of pencils', 'A little help from Panchita'],
   wells: ['jr-sf.jpeg', 'Courtney with the Golden Gate Bridge behind her', 'San Francisco Bay'],
@@ -9,7 +9,7 @@ const photos = {
   nvidia: ['jr-nvidia.jpeg', 'Courtney beside the NVIDIA sign at headquarters', 'A day at NVIDIA'],
   codex: ['05-Pacaverse.webp', 'A collection of Courtney’s Pacaverse projects', 'A few things I’ve built']
 };
-const memories = [
+export const memories = [
   ['ucsd','2018','UC San Diego','B.S. in Cognitive Science','Where it started',
     'I studied how people think and learn, then got to test those ideas in human-computer interaction. In 2020, I finished my master’s in psychology at San Francisco State.',
     'Watch someone use the thing you made. The moment they pause is worth a follow-up question.'],
@@ -48,9 +48,9 @@ function save(name,index) {
   try {sessionStorage.setItem('paca.journal.'+name,String(index));} catch{}
 }
 export function timeline(root,api) {
-  let current=memories.findIndex(t=>location.hash==='#timeline/'+t[0]);if(current<0)current=recall('time',memories.length);
+  let current=memories.findIndex(t=>location.hash==='#scrapbook/'+t[0]);if(current<0)current=recall('time',memories.length);
   root.innerHTML=`<section class="jr-page jr-time">
-    <header class="jr-intro"><h1>Time <em>machine</em></h1>
+    <a class="pv-return" href="#timeline">← Time machine</a><header class="jr-intro"><h1>Time <em>machine</em></h1>
     <p>My scrapbook, from a seaside graduation to the Pacaverse.</p></header>
     <div class="jr-years" role="group" aria-label="Choose a memory">${memories.map(([id,year,name],i)=>`<button type="button" data-step="${i}"><span>${year}</span><i></i>${name}</button>`).join('')}</div>
     <article class="jr-memory" aria-live="polite" aria-atomic="true"></article>
@@ -71,8 +71,8 @@ export function timeline(root,api) {
     root.querySelector('.jr-index').textContent=(current+1)+' of '+items.length;
     prev.textContent=current?'Previous':'Latest';
     next.textContent=current===items.length-1?'Start again':'Next memory';
-    history.replaceState(null,'','#timeline/'+id);save('time',current);
-    api.earn('time:'+id);
+    history.replaceState(null,'','#scrapbook/'+id);save('time',current);
+    root.querySelector('.pv-return').href='#timeline/'+id;api.earn('time:'+id);
   }
   items.forEach((b,i)=>b.onclick=()=>go(i));
   rail.onkeydown=e=>{

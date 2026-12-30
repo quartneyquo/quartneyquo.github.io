@@ -7,8 +7,13 @@ import {town} from './town.js?v=33'
 import {trail as originalTrail, artStyle} from './trail.js'
 import {world as pacaworld} from './world.js?v=33'
 import {woodland} from './woodland.js?v=nap'
-import {mount as museum} from './museum.js'
-import {timeline,studio} from './journal.js'
+import {mount as archive} from './museum.js?v=souvenirs'
+import {timeline as scrapbook,studio} from './journal.js?v=souvenirs'
+import {installKeepsakes} from './keepsakes.js?v=souvenirs'
+import {pins} from './pins.js?v=souvenirs'
+import {wardrobe} from './wardrobe.js?v=souvenirs'
+import {timeMachine as timeline} from './clock.js?v=souvenirs'
+import {hall as museum} from './hall.js?v=souvenirs'
 
 const $=s=>document.querySelector(s)
 const inner=$('#inner'),base=$('#base'),modal=$('#panel'),root=$('#view')
@@ -82,8 +87,9 @@ const awards=[
  ['Treasure hunter','Find all six keepsakes.',s=>s('treasure')===6],
  ['Four seasons','Walk through all four seasons.',s=>s('sky',true)>=4],
  ['Night owl','Walk after dark.',(_,st)=>st.has('sky:night')],
- ['Curator','Play all five museum recaps.',s=>s('museum')===5],
+ ['Curator','Explore all five exhibits or play their recaps.',s=>s('museum')===5],
  ['Time traveler','Open all seven memories.',s=>s('time')===7],
+ ['Pin collector','Collect all 16 souvenirs for Opaca.',()=>api.keeps.count()===16],
  ['Under the hood','Explore all three studio projects.',s=>s('studio')===3],
  ['Village regular','Complete all twelve app activities.',s=>s('demo')===12]
 ]
@@ -103,9 +109,12 @@ const count=(key,skipNight=false)=>groups[key].filter(t=>(!skipNight||t!=='night
 const totalStamps=()=>count('demo')+count('trail')+count('picnic')
 function score(){
  $('#tally').textContent=totalStamps()
+ $('#tally').hidden=totalStamps()===0
+ $('#passport').title='Passport stamps come from the portfolio trail, village and picnic.'
  $('#passport').setAttribute('aria-label',`Passport, ${totalStamps()} of 19 stamps`)
  world?.refresh?.()
  dressGuide(root,api)
+ if(api.keeps)pinsInTown()
  document.querySelectorAll('.building').forEach(b=>b.classList.toggle('done',has('demo:'+b.dataset.id)))
  document.querySelectorAll('.treasure').forEach(b=>b.hidden=has('treasure:'+b.dataset.id))
 }
@@ -156,7 +165,7 @@ function passport(){
  const stopArt=i=>trail[i]==='bakes'?'bakes-mark.webp':'stop-'+(i+1)+'.webp'
  const stop=(id,i)=>`<a class="pv-stamp ${has('trail:'+id)?'':'missing'}" href="../#${id}" aria-label="${labels[i]}, ${has('trail:'+id)?'collected':'visit portfolio stop'}"><i style="background-image:url(../portfolio/assets/${stopArt(i)})"></i>${labels[i]}</a>`
  panel('Opaca’s passport',`${totalStamps()} of 19 stamps  ·  ${wins.filter(Boolean).length} award${wins.filter(Boolean).length===1?'':'s'}`,`
- <div class="passport-pages">
+ <div class="passport-pages"><button type="button" class="passport-souvenirs"><span class="pass-buddy">${api.keeps.avatar(api.keeps.outfit())}</span><span><b>Opaca’s souvenirs</b><br>${api.keeps.count()} of 16 · Dress up &amp; make a postcard</span> →</button>
  ${picnicPage(api)}
  <h3>Portfolio trail <small>${count('trail')} / 6</small></h3>
  <div class="pv-stamps portfolio-stops">${trail.map(stop).join('')}</div>
@@ -166,15 +175,16 @@ function passport(){
  <details><summary>My keepsakes &amp; achievements</summary>
  <h3>Hidden keepsakes · ${count('treasure')}/6</h3>
  <div class="pv-places">${treasures.map(([k,n,,,hint])=>`<div class="pv-award ${has('treasure:'+k)?'won':''}">${icon('star')}<span>${has('treasure:'+k)?n:'Hidden'}<small>${hint}</small></span></div>`).join('')}</div>
- <h3>Field notes</h3><p>${count('museum')}/5 recaps played · ${count('time')}/7 memories · ${count('studio')}/3 studio projects · ${count('trail')}/6 portfolio stops</p>
+ <h3>Field notes</h3><p>${count('museum')}/5 exhibits explored · ${count('time')}/7 memories · ${count('studio')}/3 studio projects · ${count('trail')}/6 portfolio stops</p>
  <h3>Achievements</h3>${awards.map(([title,hint],i)=>`<div class="pv-award ${wins[i]?'won':''}">${icon(wins[i]?'medal':'star')}<span>${title}${wins[i]?' · earned':''}<small>${hint}</small></span></div>`).join('')}
  <h3>Full apps</h3><p class="pv-fine">Only the app names you open from the village or bring back to this passport appear here. Your activity inside separate sites stays private.</p>
  <div class="pv-apps">${launched.length?launched.map(h=>h.url?'<a href="'+h.url+'" target="_blank" rel="noopener noreferrer">'+h.title+'</a>':'<span>'+h.title+'</span>').join(''):'No apps opened yet.'}</div>
- </details><details><summary>Transfer stamps to another browser</summary><p class="pv-fine">${durable?'Your stamps stay in this browser.':'Storage is unavailable. Copy your code before you leave.'} Transfer them to another browser with a passport code. It includes only progress, never your app entries.</p>
+ </details><details><summary>Transfer stamps to another browser</summary><p class="pv-fine">${durable?'Your stamps stay in this browser.':'Storage is unavailable. Copy your code before you leave.'} The code carries stamps and achievements. Pins, outfits, notes and app entries stay here.</p>
  <textarea class="pv-backup" rows="2" aria-label="Passport code" spellcheck="false" maxlength="3500"></textarea>
  <div class="pv-inline"><button id="export">Copy my code</button><button id="import">Add stamps from code</button></div><p id="result" role="status"></p>
  </details></div>`, '<a href="../">← Courtney’s portfolio</a><a href="#village-world" id="return-street">Paca Village →</a>')
  bindPicnic(api)
+ inner.querySelector('.passport-souvenirs').onclick=()=>{close();api.keeps.open()}
  $('#return-street').onclick=close
  const field=$('.pv-backup'),status=$('#result')
  field.value='PAC1.'+btoa(JSON.stringify([...stamps]))
@@ -206,6 +216,15 @@ mast.after(shade)
 let world,cleanup,active
 const {door,launch}=createDoors(houses,{earn,enter,navigate:url=>location.assign(url)})
 const api={door,launch,garden,passport,compact,picnic:settings=>picnic(root,api,settings),earn,has,notice,score,icon,enter,modal,panel,close,inner,base,read,save,crop,houses,treasures,districts}
+api.keeps=installKeepsakes(api)
+function pinsInTown(){
+ const coat=root.querySelector('#world-paca>i,#trail-panchita>i')
+ if(coat)api.keeps.dressWalker(coat)
+}
+window.addEventListener('pv-keepsakes',pinsInTown)
+const resizeMast=()=>document.documentElement.style.setProperty('--mast-h',mast.offsetHeight+'px')
+new ResizeObserver(resizeMast).observe(mast)
+resizeMast()
 function goApp(id){
  if(!world?.visit){location.hash='apps/'+id;return}
  world.visit(id)
@@ -214,7 +233,7 @@ function route(){
  closeMenu()
  const [hash,app]=location.hash.slice(1).split('/')
  if(hash==='village'&&!app){location.replace('https://courtneyko.com/paca-village/');return}
- const pages={world:'Pacaverse','village-world':'Paca Village','village-clearing':'Paca Village',apps:'Mini-app Trail',village:'Paca Village',map:'Village Map',museum:'AI Valley Museum',timeline:'Time Machine',studio:'Behind the scenes'}
+ const pages={scrapbook:'Scrapbook',archive:'Event albums',world:'Pacaverse','village-world':'Paca Village','village-clearing':'Paca Village',apps:'Mini-app Trail',village:'Paca Village',map:'Village Map',museum:'AI Valley Museum',timeline:'Time Machine',wardrobe:'Opaca’s wardrobe',pins:'Opaca’s pins',studio:'Behind the scenes'}
  const next=hash==='village'?'apps':Object.hasOwn(pages,hash)?hash:'world'
  if(modal.open)close()
  if(active!==next||!["world","village-world","village-clearing","apps","map"].includes(next)){
@@ -222,11 +241,11 @@ function route(){
   world=null;cleanup=null;active=next
   root.replaceChildren();document.body.classList.toggle('in-game',active==='map')
   document.title=active==='world'?'Pacaverse · Courtney Ko':pages[active]+' · Pacaverse'
-  document.querySelectorAll('#mast nav a').forEach(a=>{if(a.dataset.view===active||((active==='map'||active==='village-world'||(active==='village-clearing'&&!compact.matches))&&a.dataset.view==='village'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+  document.querySelectorAll('#mast nav a').forEach(a=>{if(a.dataset.view===active||(active==='archive'&&a.dataset.view==='museum')||((active==='scrapbook'||active==='wardrobe'||active==='pins')&&a.dataset.view==='timeline')||((active==='map'||active==='village-world'||(active==='village-clearing'&&!compact.matches))&&a.dataset.view==='village'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
   if(active==='map'||active==='apps'){world=(active==='map'?town:originalTrail)(root,api);cleanup=world.dispose}
   else if(active==='village-world'){world=woodland(root,api);cleanup=world.dispose}
   else if(active==='world'||active==='village-clearing'){world=pacaworld(root,api,active==='village-clearing');cleanup=world.dispose}
-  else {cleanup=({museum,timeline,studio})[active](root,api)}
+  else {cleanup=({museum,timeline,wardrobe,pins,studio,archive,scrapbook})[active](root,api)}
   if(root.querySelector('.immersive-world')){
    const dispose=cleanup,restore=arrangeScene(root,api)
    cleanup=()=>{restore();dispose()}

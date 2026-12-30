@@ -1,0 +1,82 @@
+/* A spread in the souvenir book, with space around the painted silhouettes. */
+.wd-page{
+ --wine:#934b4d;--wd-size:min(22.5vw,clamp(142px,calc(50svh - 208px),250px));
+ width:min(1120px,94%);margin:auto;padding:16px 0 10px;text-align:center
+}
+.wd-top{display:flex;justify-content:space-between;align-items:center}
+.wd-top :is(a,button){
+ display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:600;font-size:.92rem;
+ color:var(--wine);text-decoration:none
+}
+.wd-top :is(a,button):hover{text-decoration:underline;text-underline-offset:5px}
+.wd-page h1{
+ margin:-44px auto 3px;width:fit-content;max-width:65%;
+ font:400 clamp(2.2rem,4.6vw,3rem)/1.14 var(--serif);letter-spacing:-.04em;text-wrap:balance
+}
+.wd-page em{color:var(--wine)}
+.wd-poses{display:flex;justify-content:center;gap:clamp(18px,3.4vw,40px)}
+.wd-poses button{
+ position:relative;font-size:.98rem;color:#704c44;font-weight:500;min-height:44px;padding:0 6px
+}
+.wd-poses button:is(:hover,[aria-pressed=true]){color:var(--wine)}
+.wd-poses button[aria-pressed=true]::after{
+ content:"";position:absolute;inset:auto 0 -5px;border-top:2px solid;border-radius:50%;
+ height:8px;transform:rotate(-2deg)
+}
+.wd-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px;
+ padding:16px 0;margin-top:14px;border-block:1px solid var(--hair);
+ overflow:clip;overflow-clip-margin:6px
+}
+.wd-grid a{display:flex;align-items:center;flex-direction:column;text-decoration:none}
+.wd-label{font:400 clamp(1.24rem,2.3vw,1.5rem)/1.2 var(--serif);letter-spacing:-.025em;margin-top:7px}
+.wd-date{color:#815750;font-size:.78rem;font-weight:500;letter-spacing:.07em}
+.wd-grid a:is(:hover,:focus-visible) .wd-label{color:var(--wine);text-decoration:underline;text-decoration-thickness:1px}
+.wd-stage{
+ position:relative;display:block;width:min(100%,var(--wd-size));aspect-ratio:1;
+ isolation:isolate;transition:transform .24s
+}
+.wd-stage::before{
+ content:"";position:absolute;inset:auto 13% 0;height:10%;z-index:-1;
+ background:radial-gradient(ellipse,#ad80594a,transparent 70%)
+}
+.wd-stage img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.wd-grid:not([data-pose=still]) img{opacity:0}
+.wd-stage::after{position:absolute;inset:0;pointer-events:none}
+.wd-grid[data-pose=run] .wd-stage::after{
+ content:"";inset:0 -50%;background:var(--run) 0 0/200% 200% no-repeat;animation:world-gallop .56s steps(1,end) infinite
+}
+.wd-grid[data-pose=run] a:nth-child(even) .wd-stage::after{animation-delay:-.17s}
+.wd-grid[data-pose=run] a:nth-child(3n) .wd-stage::after{animation-delay:-.33s}
+.wd-grid[data-pose=run] a:nth-child(5n) .wd-stage::after{animation-delay:-.45s}
+.wd-grid[data-pose=nap] .wd-stage{aspect-ratio:1/.78}
+.wd-grid[data-pose=nap] .wd-stage::after{
+ content:"";inset:auto -5% -11%;aspect-ratio:3/2;background:var(--nap) center/contain no-repeat
+}
+.wd-page p{font:italic 400 1.14rem/1.42 var(--serif);color:#755048;margin:14px auto 0;text-wrap:balance}
+@media(min-height:970px) and (min-width:721px){
+ .wd-page{padding-top:3vh}
+ .wd-page h1{font-size:clamp(2.5rem,4.6vw,3.75rem)}
+ .wd-grid{padding-block:24px;row-gap:24px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .wd-grid a:is(:hover,:focus-visible) .wd-stage{transform:translateY(-5px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .wd-grid[data-pose=run] .wd-stage::after{animation:none;background-position:100% 0}
+}
+@media(max-width:720px){
+ .wd-page{padding-top:3px;--wd-size:min(43vw,198px)}
+ .wd-page h1{font-size:clamp(1.9rem,8.6vw,2.75rem);margin:12px auto 2px;max-width:100%}
+ .wd-top :is(a,button),.wd-poses button{font-size:.88rem}
+ .wd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 6px;padding-block:20px}
+ .wd-label{font-size:clamp(1.15rem,5vw,1.45rem);margin-top:4px}
+ .wd-date{font-size:.73rem}
+}
+@media(max-height:785px) and (min-width:721px){
+ .wd-page{padding-top:10px;--wd-size:min(22.5vw,clamp(130px,calc(50svh - 183px),206px))}
+ .wd-page h1{font-size:2.5rem}
+ .wd-grid{margin-top:10px;padding-block:12px;row-gap:12px}
+ .wd-label{font-size:1.33rem}
+ .wd-page p{margin-top:8px}
+}

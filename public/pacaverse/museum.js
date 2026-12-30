@@ -3,9 +3,10 @@
    The map uses simplified, dissolved Natural Earth outlines from the QGIS
    world map dataset, plate carrée projection, 4 coordinate units per degree. */
 const base = "https://www.aivalley.io/events/";
-const shows = [
+export const shows = [
   {
     id:"dogs", name:"Dogathon", date:"Aug 22", kind:"Hackathon", city:"San Francisco",
+    headline:"The dogs came first",
     slug:"ai-valley-x-pet-zen-dog-a-thon",
     story:"Before anyone wrote a line of code, we introduced the builders to the dogs. Pet Zen and I worked with Copper’s Dream to bring adoptable pups to the hackathon.",
     partner:"Arcade.dev", note:"We asked teams to make something that could take action for a rescue. PetPilot used Arcade to send a volunteer’s concern straight to the right shelter team in Slack.",
@@ -16,13 +17,17 @@ const shows = [
       ["PawMatch","831917c9-f6e9-46ec-82a3-3a28c42ad122","Helps adopters arrange a first meeting."]
     ],
     frames:[
+      ["album/dogs-370","A brindle dog and a cream puppy touching noses.","The first introductions happened nose to nose."],
       ["03-Dogathon","A rescue dog in a blue harness on the grass.","Our first guests were the dogs from Copper’s Dream."],
+      ["album/dogs-039","A smiling guest kneels beside a tan dog on the lawn.","A few minutes together in the sunshine."],
       ["02-Dogathon-Community","Dogathon participants meeting outside in San Francisco.","Two hundred builders came together to help rescues with fostering, adoption and shelter care."],
+      ["album/dogs-017","Two builders working at a desk beside a whiteboard.","Back inside, teams got to work on tools for shelter volunteers."],
       ["mu-dogs","The illustrated Dogathon invitation.","By the end of the day, teams had submitted 30 projects. PetPilot took first place."]
     ]
   },
   {
     id:"love",name:"Build What You Love",date:"Feb 14",kind:"Hackathon",city:"San Francisco",
+    headline:"Roses and open laptops",
     slug:"build-what-you-love-women-in-tech-hackathon",
     story:"For Valentine’s Day, I designed a hackathon for women and nonbinary builders. First-timers could start with a workshop or a mentor, and people outside San Francisco could join online.",
     partner:"Replit & BEM", note:"Fifteen projects listed Replit in their toolkit. The winning team paired it with BEM to turn purchase orders and shipping labels into carbon estimates for individual products.",
@@ -34,23 +39,31 @@ const shows = [
     ],
     frames:[
       ["01-Build-What-You-Love","Builders gathered for a group photo beneath two Build What You Love signs.","Over 150 people joined us in San Francisco and online on Valentine’s Day."],
+      ["album/love-04","Guests choosing roses from the welcome table.","We set out roses and a heart-shaped box of candy at check-in."],
+      ["album/love-09","Rows of builders with laptops open on their knees.","There was room for first-time builders, too."],
       ["08-Valentines","Guests holding bouquets at a table of fresh flowers.","A break from building, with flowers to take home."],
+      ["album/love-25","A presenter showing the three prizes on a screen.","Even the prize slide got a few Valentine’s hearts."],
       ["mu-love","Pink and violet Build What You Love poster.","Teams submitted 49 projects. The top three tackled carbon emissions, climate planning and personal finance."]
     ]
   },
   {
     id:"brunch",name:"Female Founder Brunch",date:"Apr 12",kind:"Brunch",city:"San Francisco",
+    headline:"A table for 25",
     slug:"female-founder-brunch",
     story:"After our Valentine’s Day hackathon, we wanted a quieter place for women founders to talk about raising money. We set the table for 25.",
     partner:"The Tech Bros",note:"We teamed up with this accelerator for women in tech to bring early-stage investors and founders together over brunch. We kept the guest list small so they could talk through what it takes to go from seed to Series A.",
     frames:[
       ["06-Founder-Brunch","Two hosts raising a toast in front of the guests.","We opened with a toast to the women starting companies in the Bay Area."],
+      ["album/brunch-16","Guests talking as they arrive in the dining room.","The conversations started before we even sat down."],
       ["09-Founders-Table","Founders seated around a long table in a private dining room.","A Sunday morning, one long table and room to talk about fundraising."],
+      ["album/brunch-10","Two founders leaning in to talk over plates of food.","Over brunch we traded stories about raising a first round."],
+      ["album/brunch-36","A guest smiling and flashing a peace sign.","A little hello from across the table."],
       ["mu-brunch","Invitation to Female Founder Brunch with The Tech Bros.","The April brunch grew out of our February hackathon, two months earlier."]
     ]
   },
   {
     id:"commerce",name:"AI Commerce Gallery",date:"Oct 3",kind:"Hackathon",city:"San Francisco",
+    headline:"From gallery to stage",
     slug:"the-ai-commerce-gallery-hackathon-walt-disney-family-museum",
     story:"We spent a Saturday at The Walt Disney Family Museum asking how AI could help local shops. Teams built in the exhibition hall and presented in the museum theater.",
     partner:"ZooWork & BAND",note:"We co-hosted with ZooWork. Shelfie won both the ZooWork and BAND tracks. A shopkeeper films a shelf, ZooWork powers the store’s agent, and BAND lets it answer a shopper’s agent about what’s in stock.",
@@ -62,15 +75,23 @@ const shows = [
     ],
     frames:[
       ["04-AI-Commerce-Gallery","A full theater under blue lights at the AI Commerce Gallery.","The view from the stage at The Walt Disney Family Museum in San Francisco."],
+      ["album/commerce-091","Guests beside the AI Valley and ZooWork banners.","Our welcome table at the museum."],
+      ["album/commerce-199","Builders seated at long tables under the gallery lights.","For one Saturday, the exhibition hall became a workspace."],
+      ["album/commerce-359","Two people looking at a laptop in the gallery.","A closer look at a work in progress."],
+      ["album/commerce-374","Six people standing together in front of the red stage curtain.","One more group photo before the curtain closed."],
       ["mu-commerce","Watercolor invitation to the AI Commerce Gallery.","Forty-eight projects made it into the gallery. Shelfie won first place and two sponsor awards."]
     ]
   },
   {
     id:"berlin",name:"From Prompt to Premiere",date:"Oct 20",kind:"Film night",city:"Berlin",
+    headline:"Bay meets Berlin",
     slug:"bay-meets-berlin-ai-builders-after-hours",
     story:"I brought AI Valley to Berlin for an independent film night during NVIDIA GTC. AI Filmmakers Berlin opened the screening. The audience made the closing films.",
     partner:"GMI Cloud & Tavily",note:"After a live demo of how the two tools work together, we gave everyone 40 minutes to make a short video. At 8 p.m., it was their turn to take the screen.",
     frames:[
+      ["album/berlin-09","A presenter with a microphone beside a screen of film clips.","AI Filmmakers Berlin opened the evening."],
+      ["album/berlin-04","Three guests chatting by the refreshments.","Meeting the people behind the films."],
+      ["album/berlin-25","A speaker demonstrating Tavily to the audience.","A live demo before everyone got a turn behind the camera."],
       ["mu-berlin","A filmstrip connecting the Golden Gate Bridge and Brandenburg Gate.","The Berlin invitation joined two cities on one strip of film."],
       ["route","A map connecting San Francisco and Berlin.","We brought Bay Area builders and Berlin filmmakers together for a night of screenings."],
       ["bill","The schedule for the Berlin screening.","After the demo, the audience had 40 minutes to make a film before the final screening."]
@@ -87,20 +108,70 @@ const mapArt=(id)=>`<svg aria-hidden="true" viewBox="0 0 1440 720" preserveAspec
  <g fill="#9d4246" stroke="#fffaf1" stroke-width="6"><circle cx="230.32" cy="208.9" r="16"/><circle cx="773.62" cy="149.92" r="16"/></g></svg>`;
 const outbound=(url,copy)=>`<a class="mu-link" href="${url}" target="_blank" rel="noopener noreferrer">${copy} </a>`;
 const num=n=>String(n).padStart(2,'0');
-const photo=(frame)=>"assets/"+frame[0]+(frame[0].startsWith("mu-")?".jpg":".webp")
+export function photo([key],enlarged=false){
+  // Dogathon and Commerce have full-resolution originals for the lightbox.
+  const file=enlarged?key.replace(/^album\/(dogs|commerce)-/,'album/full/$1-'):key
+  return 'assets/'+file+(/^(mu-|album\/)/.test(key)?'.jpg':'.webp')
+}
 const frameArt = (f,suffix) => f[0]==="route" ? `<div class="mu-route" role="img" aria-label="${f[1]}">${mapArt(suffix)}<em>San Francisco &nbsp;→&nbsp; Berlin</em></div>` :
  f[0]==="bill" ? `<div class="mu-bill"><span class="mu-kicker">Berlin &nbsp; / &nbsp; Oct 20</span><strong>Tonight’s program</strong><span>6:45 &nbsp; AI Filmmakers Berlin</span><span>7:00 &nbsp; GMI Cloud × Tavily</span><span>7:20 &nbsp; Make a short film</span><span>8:00 &nbsp; Audience screening</span></div>` :
- `<img class="${f[0].startsWith('mu-')?'mu-poster':''}" alt="${f[1]}" src="${photo(f)}">`;
+ `<img class="${f[0].startsWith('mu-')?'mu-poster':''}" alt="${f[1]}" src="${photo(f,suffix==='light')}">`;
 export function mount(root,api) {
-  const duration=6000, cities=["San Francisco","Berlin"];
-  let current=shows.find(s=>location.hash==="#museum/"+s.id)||shows[0], frame=-1, time=0, playing=false, req=0, start=0, selectedCity=current.city;
-  const watched=new Set();
-  const earn=()=>{if(!watched.has(current.id)){watched.add(current.id);api.earn('museum:'+current.id)}};
+  const cities=["San Francisco","Berlin"];
+  let album;
   root.innerHTML=`<div class="mu-page">
-    <div class="mu-heading"><div><div class="mu-kicker">From Courtney’s archives &nbsp; / &nbsp; 2026</div><h1>AI Valley <em>Museum</em></h1></div>
+    <a class="pv-return" href="#museum">← Walk through the museum</a><div class="mu-heading"><div><div class="mu-kicker">From Courtney’s archives &nbsp; / &nbsp; 2026</div><h1>AI Valley <em>Museum</em></h1></div>
     <p>Five events in two cities. Pick an album to see who came, what we made and how our partners got involved.</p></div>
     <div class="mu-chooser" aria-label="Choose an event" role="group">${shows.map(s=>`<button data-album="${s.id}" type="button"><img alt="" src="${photo(s.frames[0])}"><span>${s.name}</span></button>`).join('')}</div>
     <label class="mu-select"><span class="mu-kicker">Album</span><select aria-label="Choose an event">${shows.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+    <div class="mu-recap"></div>
+    <section class="mu-atlas">
+      <div class="mu-map">${mapArt("world")}${cities.map((city,i)=>`<button type="button" data-pin="${i}"><span>${city}</span></button>`).join('')}</div>
+      <div><div class="mu-kicker">The event map</div><h2></h2><div class="mu-locations"></div></div>
+    </section>
+  </div>`;
+  const page=root.querySelector('.mu-page'),q=s=>page.querySelector(s),all=s=>[...page.querySelectorAll(s)];
+  const select=q('select');
+  function cityView(city) {
+    q('.mu-atlas h2').textContent=city;
+    all('[data-pin]').forEach((b,i)=>b.setAttribute('aria-pressed',cities[i]===city));
+    q('.mu-locations').innerHTML=shows.filter(s=>s.city===city).map(s=>`<button type="button" data-jump="${s.id}"><small>${s.date}</small><span>${s.name}</span></button>`).join('');
+  }
+  function show(s) {
+    album?.dispose();
+    history.replaceState(null,"","#archive/"+s.id);
+    select.value=s.id;
+    all('[data-album]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.album===s.id));
+    q('.pv-return').href='#museum/'+s.id;
+    q('.pv-return').textContent='← Back to '+s.name;
+    album=mountAlbum(q('.mu-recap'),api,s);
+    cityView(s.city);
+  }
+  select.onchange=()=>show(shows.find(s=>s.id===select.value));
+  page.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const d=b.dataset;
+    if(d.album||d.jump){
+      show(shows.find(s=>s.id===(d.album||d.jump)));
+      if(d.jump){q('.mu-enlarge').focus({preventScroll:true}); q('.mu-spread').scrollIntoView({block:"start"})}
+    }else if(d.pin!==undefined)cityView(cities[Number(d.pin)]);
+  };
+  show(shows.find(s=>location.hash==="#archive/"+s.id)||shows[0]);
+  return ()=>{album.dispose();page.onclick=null};
+}
+
+// The room and the archive share one player. Only the archive changes events.
+export function mountAlbum(page,api,current,{inRoom=false}={}) {
+  const duration=6000, total=current.frames.length*duration;
+  const url=base+current.slug;
+  let frame=-1, time=0, playing=false, req=0, start=0, watched=false;
+  function earn(){
+    if(!watched){watched=true;api.earn('museum:'+current.id)}
+  }
+  const winners=current.winners?`<div class="mu-winners">${current.winners.map(([name,id,desc],i)=>`<a href="${url}/projects/${id}" target="_blank" rel="noopener noreferrer"><span class="mu-place">${num(i+1)}</span><span><strong>${name}</strong><small>${desc}</small></span></a>`).join('')}</div>`:'';
+  const projects=outbound(url+'/projects','All '+current.count+' projects');
+  page.innerHTML=`
     <section class="mu-spread" aria-label="Event recap">
       <div class="mu-player">
         <button type="button" class="mu-enlarge" aria-label="Enlarge this image"><span class="mu-picture"></span><span class="mu-expand" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></button>
@@ -110,27 +181,33 @@ export function mount(root,api) {
           <time></time>
         </div>
         <div class="mu-caption"><span class="mu-index"></span><span class="mu-copy" aria-live="polite"></span></div>
-        <div class="mu-frames" aria-label="Select a frame" role="group"></div>
+        <div class="mu-frames" aria-label="Select a frame" role="group">
+          ${current.frames.map((f,i)=>`<button type="button" title="${f[1]}" data-frame="${i}" aria-label="View frame ${i+1}. ${f[1]}">${f[0]==='bill'?'8 pm':f[0]==='route'?'BER':'<img alt="" src="'+photo(f)+'">'}</button>`).join('')}
+        </div>
       </div>
-      <article class="mu-story" aria-live="polite"></article>
+      <article class="mu-story">
+        <div class="mu-kicker">${current.city} &nbsp; · &nbsp; ${inRoom?current.kind:current.date+', 2026'}</div>
+        <h2>${inRoom?current.headline:current.name}</h2><p>${current.story}</p>
+        <div class="mu-partner"><div class="mu-kicker">${current.winners||current.id==='berlin'?'Sponsor story':'Our co-host'}</div><h3>${current.partner}</h3><p>${current.note}</p></div>
+        ${outbound(url,"Original event page")}
+      </article>
     </section>
-    <div class="mu-prizes"></div>
-    <section class="mu-atlas">
-      <div class="mu-map">${mapArt("world")}${cities.map((city,i)=>`<button type="button" data-pin="${i}"><span>${city}</span></button>`).join('')}</div>
-      <div><div class="mu-kicker">The event map</div><h2></h2><div class="mu-locations"></div></div>
-    </section>
-    <dialog class="mu-dialog" aria-label="Event gallery"><button type="button" class="mu-close" aria-label="Close gallery">×</button><div class="mu-full"></div><div class="mu-light-controls"><button type="button" data-dir="-1" aria-label="Previous image">←</button><div aria-live="polite"></div><button type="button" data-dir="1" aria-label="Next image">→</button></div></dialog>
-  </div>`;
-  const page=root.querySelector('.mu-page'),q=s=>page.querySelector(s),all=s=>[...page.querySelectorAll(s)];
-  const seek=q('input'),toggle=q('.mu-play'),dialog=q('dialog'),select=q('select');
-  const total=()=>current.frames.length*duration;
+    ${!winners?'':inRoom?`<details class="mu-prizes"><summary>Winning projects ${api.icon('down')}</summary>${winners}${projects}</details>`:
+      `<div class="mu-prizes"><div class="mu-prize-title"><h2>Winning projects</h2>${projects}</div>${winners}</div>`}
+    <dialog class="mu-dialog" aria-label="Event gallery"><button type="button" class="mu-close" aria-label="Close gallery">×</button><div class="mu-full"></div><div class="mu-light-controls"><button type="button" data-dir="-1" aria-label="Previous image">←</button><div aria-live="polite"></div><button type="button" data-dir="1" aria-label="Next image">→</button></div></dialog>`;
+  const q=s=>page.querySelector(s),all=s=>[...page.querySelectorAll(s)];
+  const seek=q('input'),toggle=q('.mu-play'),dialog=q('dialog');
+  const prizes=q('details.mu-prizes');
+  if(prizes)prizes.ontoggle=()=>{
+    if(prizes.open)prizes.scrollIntoView({block:'nearest'});
+  };
   function light(){
     const f=current.frames[frame];
     q('.mu-full').innerHTML=frameArt(f,'light');
     q('.mu-light-controls div').textContent=f[2];
   }
   function draw(t) {
-    time=Math.min(total(),Math.max(0,t));
+    time=Math.min(total,Math.max(0,t));
     const i=Math.min(Math.floor(time/duration),current.frames.length-1);
     if(i!==frame){
       frame=i;
@@ -141,78 +218,67 @@ export function mount(root,api) {
       all('[data-frame]').forEach((b,k)=>b.setAttribute('aria-pressed',k===frame));
       if(dialog.open)light();
     }
-    const tLabel='0:'+num(Math.floor(time/1000))+' / 0:'+num(total()/1000);
+    const tLabel='0:'+num(Math.floor(time/1000))+' / 0:'+num(total/1000);
     seek.value=String(time);
     seek.setAttribute('aria-valuetext',tLabel);
     q('time').textContent=tLabel;
   }
   function label() {
-    toggle.innerHTML=(playing?'<svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M1 0H4V12H1ZM7 0H10V12H7Z"/></svg> Pause':'<svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M1 0L11 6 1 12Z"/></svg> '+(time===total()?'Replay':'Play recap'));
+    toggle.innerHTML=(playing?'<svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M1 0H4V12H1ZM7 0H10V12H7Z"/></svg> Pause':'<svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M1 0L11 6 1 12Z"/></svg> '+(time===total?'Replay':'Play recap'));
   }
   function pause(){playing=false;cancelAnimationFrame(req);label()}
   function tick(now) {
     if(!page.isConnected || !playing)return;
     draw(now-start);
-    if(time>=total())pause();else req=requestAnimationFrame(tick);
+    if(time>=total)pause();else req=requestAnimationFrame(tick);
   }
   function jump(i){
     pause();draw(((i+current.frames.length)%current.frames.length)*duration);label();earn();
   }
-  function cityView(city) {
-    selectedCity=city;
-    q('.mu-atlas h2').textContent=city;
-    all('[data-pin]').forEach((b,i)=>b.setAttribute('aria-pressed',cities[i]===city));
-    q('.mu-locations').innerHTML=shows.filter(s=>s.city===city).map(s=>`<button type="button" data-jump="${s.id}"><small>${s.date}</small><span>${s.name}</span></button>`).join('');
-  }
-  function album(s) {
-    pause();current=s;frame=-1;history.replaceState(null,"","#museum/"+s.id);select.value=s.id;
-    all('[data-album]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.album===s.id));
-    const url=base+s.slug;
-    q('.mu-story').innerHTML=`<div class="mu-kicker">${s.city} &nbsp; · &nbsp; ${s.date}, 2026</div><h2>${s.name}</h2><p>${s.story}</p>
-    <div class="mu-partner"><div class="mu-kicker">${s.winners||s.id==='berlin'?'Sponsor story':'Our co-host'}</div><h3>${s.partner}</h3><p>${s.note}</p></div>
-    ${outbound(url,"Original event page")}`;
-    q('.mu-prizes').innerHTML=s.winners?`<div class="mu-prize-title"><h2>Winning projects</h2>${outbound(url+'/projects','All '+s.count+' projects')}</div>
-    <div class="mu-winners">${s.winners.map(([name,id,desc],i)=>`<a href="${url}/projects/${id}" target="_blank" rel="noopener noreferrer"><span class="mu-place">${num(i+1)}</span><span><strong>${name} </strong><small>${desc}</small></span></a>`).join('')}</div>`:'';
-    q('.mu-frames').innerHTML=s.frames.map((f,i)=>`<button type="button" title="${f[1]}" data-frame="${i}" aria-label="View frame ${i+1}. ${f[1]}">${f[0]==='bill'?'8 pm':f[0]==='route'?'BER':'<img alt="" src="'+photo(f)+'">'}</button>`).join('');
-    seek.max=String(total());draw(0);label();cityView(s.city);
-  }
   toggle.onclick=()=>{
     if(playing){pause();return}
-    if(time>=total())draw(0);
+    if(time>=total)draw(0);
     playing=true;start=performance.now()-time;label();req=requestAnimationFrame(tick);earn();
   };
   seek.oninput=()=>{draw(Number(seek.value));start=performance.now()-time;label();earn()};
-  select.onchange=()=>{album(shows.find(s=>s.id===select.value))};
-  q('.mu-enlarge').onclick=()=>{pause();light();dialog.showModal()};
+  q('.mu-enlarge').onclick=e=>{
+    if(e.detail && swiped)return;
+    pause();light();dialog.showModal()
+  };
   q('.mu-close').onclick=()=>dialog.close();
-  dialog.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(frame+(e.key==='ArrowLeft'?-1:1))}};
-  // A deliberate single-finger swipe changes the enlarged image. Keep native
-  // vertical scrolling, pinch zoom and the gallery's arrow buttons available.
-  const full=q('.mu-full');
-  let swipe;
-  full.onpointerdown=e=>{
+  page.onkeydown=e=>{
+    if(e.target===seek||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();jump(frame+(e.key==='ArrowLeft'?-1:1));
+      if(e.target.matches('[data-frame]'))q('[aria-pressed="true"]').focus({preventScroll:true});
+    }
+  };
+  // Swiping either picture changes frames without also opening the lightbox.
+  let swipe,swiped=false;
+  page.onpointerdown=e=>{
+    swiped=false;
     swipe=null;
-    if(e.pointerType!=='touch'||!e.isPrimary||window.visualViewport?.scale>1)return;
+    if(!e.target.closest('.mu-enlarge,.mu-full')||e.pointerType!=='touch'||!e.isPrimary||window.visualViewport?.scale>1)return;
     swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
   };
-  full.onpointercancel=dialog.onclose=()=>{swipe=null};
-  full.onpointerup=e=>{
+  page.onpointercancel=dialog.onclose=()=>{swipe=null};
+  page.onpointerup=e=>{
     if(swipe?.id!==e.pointerId)return;
     const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
     swipe=null;
-    if(Math.abs(dx)>Math.max(44,Math.abs(dy)*1.5))jump(frame+(dx<0?1:-1));
+    if(Math.abs(dx)>Math.max(44,Math.abs(dy)*1.5)){swiped=true;jump(frame+(dx<0?1:-1))}
   };
   page.onclick=e=>{
     const b=e.target.closest('button');
     if(!b)return;
     const d=b.dataset;
-    if(d.album||d.jump){
-      album(shows.find(s=>s.id===(d.album||d.jump)));
-      if(d.jump){q('.mu-enlarge').focus({preventScroll:true}); q('.mu-spread').scrollIntoView({block:"start"})}
-    }else if(d.pin!==undefined)cityView(cities[Number(d.pin)]);
-    else if(d.frame!==undefined)jump(Number(d.frame));
+    if(d.frame!==undefined)jump(Number(d.frame));
     else if(d.dir)jump(frame+Number(d.dir));
   };
-  album(current);
-  return ()=>{cancelAnimationFrame(req);if(dialog.open)dialog.close();page.onclick=null};
+  seek.max=String(total);draw(0);label();
+  return {pause,dispose(){
+    cancelAnimationFrame(req);
+    if(dialog.open)dialog.close();
+    page.onclick=page.onkeydown=page.onpointerdown=page.onpointerup=page.onpointercancel=null;
+  }};
 }
