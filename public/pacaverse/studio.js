@@ -1,9 +1,9 @@
 // Stories use public project notes. The exercises are local examples and never
 // submit an order, contact a service or add stamps to the visitor’s real trail.
 import {icon as pin} from './pins.js?v=souvenirs'
-import {startGame,report} from './studio-cases.js?v=writeups'
-import {play} from './studio-play.js?v=writeups'
-import {work,brief,facts,studioMode} from './studio-work.js?v=writeups'
+import {startGame,report} from './studio-cases.js?v=programs'
+import {play} from './studio-play.js?v=programs'
+import {work,brief,facts,studioMode} from './studio-work.js?v=programs'
 
 const portfolio='../portfolio/assets/'
 const walkthrough='../project-previews/pacamoney.gif'
@@ -28,7 +28,7 @@ const stories=[
   },
   {
     id:'valley', name:'AI Valley', badge:pin('valley'),
-    more:'See the event album', exercise:arrivals, href:'#museum/love/album'
+    exercise:arrivals
   },
   {
     id:'village', name:'Paca Village', badge:'<img src="assets/jr-house.webp" alt="">',
@@ -74,12 +74,48 @@ function compare(sheet,review){
   sheet.querySelector('[data-retry]').onclick=restart
 }
 
+function bindPrograms(tools,review){
+  const menu=tools.querySelector('.st-program-index')
+  const links=[...menu.querySelectorAll('[data-program]')]
+  const pages=[...tools.querySelectorAll('.st-program-story')]
+  let current=null
+  function select(id,focus=true){
+    const previous=current
+    current=links.find(button=>button.dataset.program===id)
+    menu.hidden=!!current
+    for(const page of pages)page.hidden=page.id!==current?.getAttribute('aria-controls')
+    const page=current?pages.find(el=>!el.hidden):menu
+    const heading=page.querySelector('h2')
+    if(!review){
+      history.replaceState(null,'','#studio/valley/brief'+(current?'/'+current.dataset.program:''))
+      document.title=(current?heading.textContent+' · AI Valley':'AI Valley · Project writeup')+' · Courtney Ko'
+    }
+    if(focus){
+      focusStep(current?heading:previous||heading,tools)
+      if(!current&&previous)previous.scrollIntoView({block:'nearest'})
+    }
+  }
+  for(const link of links)link.onclick=()=>select(link.dataset.program)
+  for(const button of tools.querySelectorAll('[data-next]'))button.onclick=()=>select(button.dataset.next)
+  for(const button of tools.querySelectorAll('[data-index]'))button.onclick=()=>select(null)
+  const initial=!review&&location.hash.startsWith('#studio/valley/brief/')?location.hash.split('/')[3]:null
+  select(initial,false)
+  if(current&&matchMedia('(max-width:775px)').matches){
+    // The main router returns the viewport to the top after rendering.
+    requestAnimationFrame(()=>{
+      if(current&&tools.isConnected)tools.scrollIntoView({block:'start'})
+    })
+  }
+  return ()=>select(null)
+}
+
 function showWork(sheet,s,api,review=null){
   sheet.innerHTML=brief(s,api)
   if(review)compare(sheet,review)
   const original=sheet.querySelector('[data-original]')
   if(original)original.onclick=()=>notes(sheet,s,api)
   const tools=sheet.querySelector('.st-toolkit')
+  const showPrograms=s.id==='valley'?bindPrograms(tools,review):null
   const practice=sheet.querySelector('.st-practice')
   const tryButton=sheet.querySelector('[data-try]')
   const estimateLabel=sheet.querySelector('[data-estimate] span')
@@ -91,10 +127,14 @@ function showWork(sheet,s,api,review=null){
   }
   function returnToWriteup(jump=false){
     setSample(false)
-    if(jump)focusStep(tools.querySelector('h2'),tools)
+    if(jump)focusStep(tools.querySelector('.st-program-story:not([hidden]) h2')||tools.querySelector('h2'),tools)
     else focusStep(tryButton,tryButton)
   }
-  sheet.querySelector('[data-tools]').onclick=()=>returnToWriteup(true)
+  sheet.querySelector('[data-tools]').onclick=()=>{
+    if(!showPrograms)return returnToWriteup(true)
+    setSample(false)
+    showPrograms()
+  }
   tryButton.onclick=()=>{
     if(!practice.hidden)return returnToWriteup()
     if(!practice.firstElementChild){
@@ -201,7 +241,7 @@ export function studio(root,api){
     turns[0].querySelector('span').textContent=stories[(index+count-1)%count].name
     turns[1].querySelector('span').textContent=stories[(index+1)%count].name
     root.querySelector('.st-count').textContent=`Project ${index+1} of ${count}`
-    history.replaceState(null,'','#studio/'+s.id+(reading?'/brief':'/play'))
+    if(!reading||s.id!=='valley')history.replaceState(null,'','#studio/'+s.id+(reading?'/brief':'/play'))
     try{sessionStorage.setItem(storyKey,s.id)}catch{}
     if(turn){
       tabs[index].focus({preventScroll:true})
@@ -307,7 +347,7 @@ function paris(box){
 function orders(box){
   box.innerHTML=`<div class="gm-inbox" aria-hidden="true"><img src="assets/opaca-nvidia.webp" alt=""></div>
     <h3 id="st-try">Time saved on NFR orders</h3>
-    <p class="st-hint">Two hours by hand. Half an hour with my Python tool.</p>
+    <p class="st-hint">Two hours by hand. Half an hour with my Python script.</p>
     <div class="st-times"></div>`
   timeSaved(box.querySelector('.st-times'))
 }

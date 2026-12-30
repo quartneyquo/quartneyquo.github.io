@@ -35,15 +35,17 @@ export const trips: Trip[] = [
               {
                 type: 'text',
                 title: 'The Role',
-                text: 'I bring sponsors, mentors and engineers together for hands-on workshops and hackathons. At Build What You Love, I gave first-time builders a workshop and let experienced teams start building right away.',
+                text: 'I reached out to 50+ companies, negotiated sponsorship packages from $1K to $15K+ and secured over $50K in sponsorship revenue. I worked with partners to design challenges, technical workshops and demos where builders could try their products.',
               },
               {
                 type: 'bullets',
                 title: 'Highlights',
                 items: [
-                  'Organized Build What You Love for women and nonbinary builders, with 500+ registrations and 150+ participants',
-                  'Used Luma for registration and the AI Valley project gallery for submissions',
-                  'Of 49 projects submitted, 19 listed Replit, one of our sponsors',
+                  'Independently produced From Prompt to Premiere in Berlin for 34 guests, from securing sponsors and booking the venue to running the screening',
+                  'Co-hosted Dogathon with Pet Zen for 200 builders and the AI Commerce Gallery with ZooWork at The Walt Disney Family Museum',
+                  'Ran Fix My Agent with PostHog and GMI Cloud so developers could work through production failures with engineers',
+                  'Designed Build What You Love for women and nonbinary builders, then partnered with The Tech Bros on a 25-seat Female Founder Brunch',
+                  'Managed registration in Luma and used the AI Valley project gallery to see which partner tools teams listed. At Build What You Love, 19 of 49 projects named Replit.',
                 ],
               },
               {
@@ -51,7 +53,7 @@ export const trips: Trip[] = [
                 title: 'Community Stats',
                 items: [
                   { label: 'Members', value: '15,000+' },
-                  { label: 'WIT Hackathon', value: '150+' },
+                  { label: 'Sponsorships', value: '$50K+' },
                   { label: 'Events', value: '70+' },
                   { label: 'Hackathons', value: '20+' },
                 ],
@@ -60,7 +62,7 @@ export const trips: Trip[] = [
                 type: 'links',
                 title: 'Links',
                 items: [
-                  { label: 'Read the project brief →', href: '/pacaverse/#studio/valley/brief' },
+                  { label: 'Explore six events →', href: '/pacaverse/#studio/valley/brief' },
                   { label: 'Visit AI Valley →', href: 'https://aivalley.io' },
                 ],
               },
@@ -72,7 +74,7 @@ export const trips: Trip[] = [
             locationLabel: 'Santa Clara, CA',
             tag: 'Work',
             timeLabel: 'Oct 2025 – Aug 2026',
-            blurb: 'My self-service Python tool cut processing time for NFR orders from two hours to 30 minutes.',
+            blurb: 'My Python script cut NFR order processing time from two hours to 30 minutes.',
             content: [
               {
                 type: 'text',
@@ -84,7 +86,7 @@ export const trips: Trip[] = [
                 title: 'What I worked on',
                 items: [
                   'Worked with sales, operations and systems teams to identify the steps that repeated on every NFR order',
-                  'Automated those steps with Python, saving 90 minutes per order',
+                  'Wrote a Python script to automate those steps, using Claude Code first and then Codex',
                   'Enabled at least three teammates to process NFR orders on their own',
                 ],
               },
@@ -92,9 +94,9 @@ export const trips: Trip[] = [
                 type: 'metrics',
                 title: 'Tools and results',
                 items: [
-                  { label: 'NFR automation', value: 'Python' },
-                  { label: 'CRM', value: 'Salesforce' },
-                  { label: 'ERP', value: 'SAP' },
+                  { label: 'NFR automation', value: 'Python script' },
+                  { label: 'Started with', value: 'Claude Code' },
+                  { label: 'Switched to', value: 'Codex' },
                   { label: 'Time saved', value: '75%' },
                 ],
               },
@@ -150,7 +152,7 @@ export const trips: Trip[] = [
               {
                 type: 'text',
                 title: 'What It Was',
-                text: 'Pearle pulled places and activities out of social media captions. I used the OpenAI API to draft an itinerary and the Google Places API to add location details.',
+                text: 'I built Pearle in Replit. It turned places and activities from social media captions into a shared itinerary, with location details from the Google Places API.',
               },
               {
                 type: 'bullets',
@@ -1042,7 +1044,7 @@ export const trips: Trip[] = [
               {
                 type: 'text',
                 title: 'What I Built',
-                text: 'I used the OpenAI API to draft a plan and the Google Places API to add location details. In React and TypeScript, I built a way for friends to vote on or replace a single stop without losing the rest of the day.',
+                text: 'I built Pearle in Replit and used the Google Places API to add location details. I built the editor in React and TypeScript so friends could vote on or replace a stop without losing the rest of the day.',
               },
               {
                 type: 'metrics',

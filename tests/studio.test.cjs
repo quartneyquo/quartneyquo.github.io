@@ -3,12 +3,15 @@ const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const path = require('node:path')
 
-let games, projects
+let games, projects, programs
 const studio = name => readFileSync(path.join(__dirname, '../public/pacaverse/', name))
+const moduleURL = source => 'data:text/javascript;base64,'+Buffer.from(source).toString('base64')
 before(async () => {
   // The site serves native ES modules. The repository also runs on Node 20.
-  games = await import('data:text/javascript;base64,'+studio('studio-cases.js').toString('base64'))
-  projects = await import('data:text/javascript;base64,'+studio('studio-work.js').toString('base64'))
+  games = await import(moduleURL(studio('studio-cases.js')))
+  const eventsURL=moduleURL(studio('studio-events.js'))
+  programs = (await import(eventsURL)).programs
+  projects = await import(moduleURL(studio('studio-work.js').toString().replace(/\.\/studio-events\.js\?v=[\w-]+/,eventsURL)))
 })
 
 test('Behind the scenes opens on the writeup unless the link explicitly offers a game', () => {
@@ -32,12 +35,15 @@ test('all five writeups include the problem, approach, tools, results and demo w
     // No earn callback or player data is needed to read a project.
     const html = projects.brief(story,{icon:()=>''})
     for(const text of [job.role,job.result,job.shortTools])assert.ok(text && summary.includes(text))
-    for(const text of [job.title,job.period,job.problem,job.scope,job.role,job.decisionTitle,job.decision,job.demo,job.shortTools]){
+    const detail=id==='valley'?['Inside six events']:[job.decisionTitle,job.decision,job.shortTools]
+    for(const text of [job.title,job.period,job.problem,job.scope,job.role,...detail,job.demo]){
       assert.ok(text && html.includes(text),id+' is missing '+text)
     }
-    assert.match(html,/The problem.*What I did.*Results.*Tools I used/s)
+    assert.match(html,/The problem.*What I did.*Tools I used/s)
+    assert.match(html,/aria-label="Results"/)
     assert.equal(html.match(/data-try/g)?.length,1)
-    assert.match(html,/data-tools aria-controls="st-tools"/)
+    const target=id==='valley'?'st-events-title':'st-tools'
+    assert.ok(html.includes('data-tools aria-controls="'+target+'"') && html.includes('id="'+target+'"'))
     assert.match(html,/aria-controls="st-sample".*id="st-sample"/s)
     assert.ok(job.tools.length>=2)
     assert.ok(job.stats.length>=2)
@@ -54,7 +60,9 @@ test('all five writeups include the problem, approach, tools, results and demo w
 test('project briefs link to the original work and separate personal tools from sponsor use', () => {
   const render = id=>projects.brief({id,detail:id==='pearle',more:'Open',href:'#museum/love/album'},{icon:()=>''})
   assert.match(render('pearle'),/data-original/)
-  assert.match(render('pearle'),/OpenAI API.*Google Places API/s)
+  assert.match(render('pearle'),/built Pearle in Replit.*Google Places API/s)
+  assert.match(projects.work.pearle.shortTools,/^Replit/)
+  assert.doesNotMatch(render('pearle')+projects.facts(projects.work.pearle),/OpenAI/i)
   assert.match(render('valley'),/#museum\/love\/album/)
   assert.match(render('valley'),/19 of 49 projects named Replit/)
   assert.doesNotMatch(projects.work.valley.shortTools,/Replit/)
@@ -62,8 +70,37 @@ test('project briefs link to the original work and separate personal tools from 
   assert.match(render('nvidia'),/75%.*less time per NFR order/s)
   assert.match(render('nvidia'),/Python.*NFR order processing.*SAP & Salesforce.*broader operations role/s)
   assert.match(render('nvidia'),/two hours to 30 minutes, saving 90 minutes per order/)
-  assert.equal(projects.work.nvidia.shortTools,'Python for NFR automation')
+  assert.match(render('nvidia'),/wrote a Python script.*Claude Code, then switched to Codex/s)
+  assert.match(projects.work.nvidia.shortTools,/Python.*Claude Code, then Codex/)
   assert.equal(projects.work.nvidia.period,'Oct 2025 – Aug 2026')
+})
+
+test('AI Valley combines operating scope with six event stories, five albums and three galleries', () => {
+  const html=projects.brief({id:'valley'},{icon:()=>''})
+  assert.match(html,/\$50K\+.*sponsorship revenue.*15K\+.*127.*The problem.*50\+ companies/s)
+  assert.match(html,/independently produced.*Berlin.*34 guests/s)
+  assert.equal((html.match(/data-program="/g)||[]).length,6)
+  assert.equal((html.match(/#museum\/\w+\/album/g)||[]).length,5)
+  assert.equal(Object.values(programs).reduce((sum,e)=>sum+e.projects,0),127)
+  assert.equal(Object.values(programs).filter(e=>e.projects).length,3)
+  for (const [id,e] of Object.entries(programs)){
+    assert.ok(html.includes('data-program="'+id+'"'))
+    assert.ok(html.includes('id="st-program-'+id+'"'))
+    assert.ok(html.includes(e.story)&&html.includes(e.outcome)&&html.includes(e.highlight))
+    if(id!=='clinic')assert.ok(html.includes('#museum/'+id+'/album'))
+    const url='https://www.aivalley.io/events/'+e.slug+(e.projects?'/projects':'')
+    assert.ok(html.includes('href="'+url+'"'))
+    for(const file of [e.photo,'..'+e.poster])assert.ok(studio(file).length>0)
+  }
+})
+
+test('portfolio and Pacaverse credit Replit for Pearle and Claude Code then Codex for NVIDIA', () => {
+  for(const filename of ['src/pages/index.tsx','src/data/trips.ts','src/components/PortfolioHomepage.tsx','public/pacaverse/clock.js','public/pacaverse/journal.js','public/pacaverse/studio-cases.js']){
+    const text=readFileSync(path.join(__dirname,'..',filename),'utf8')
+    assert.doesNotMatch(text,/OpenAI API/i,filename)
+    assert.match(text,/Pearle in Replit/,filename)
+    assert.match(text,/Python script[\s\S]{0,275}Claude Code[^.]{0,55}Codex/,filename)
+  }
 })
 
 test('NFR feedback identifies the simulated field that went wrong and labels the slips fictional', () => {

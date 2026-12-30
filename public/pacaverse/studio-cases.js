@@ -250,7 +250,7 @@ export function report(g){
         comparison:[g.done
           ?`When ${places[g.closed].name} sold out, you switched to ${places[g.slots[0]].name} and kept lunch and the cruise.`
           :'You hit a scheduling conflict. Check the museum’s morning tickets and the boat’s sunset departure.',
-          'In Pearle, friends could change a single stop without asking the group to vote again on the whole day.']
+          'I built Pearle in Replit so friends could change a single stop without asking everyone to vote on the whole day again.']
       }
     }
     case 'nvidia':{
@@ -260,7 +260,7 @@ export function report(g){
         'One set of connections runs on all four slips. Check the first order before reusing those connections.'
       return {
         summary:`${g.processed} of ${slips.length} sample NFR orders · ${g.runs} ${g.runs===1?'run':'runs'}`,
-        comparison:[feedback,'The slips and fields are fictional. At NVIDIA, I automated the repeatable steps in NFR orders with Python.']
+        comparison:[feedback,'The slips and fields are fictional. At NVIDIA, I wrote a Python script for NFR orders using Claude Code first, then Codex.']
       }
     }
     case 'valley':{
@@ -268,7 +268,7 @@ export function report(g){
       return {
         summary:`${g.path.length-1} steps · ${order.length} of 3 stations open`,
         comparison:[order.length?`You opened the ${order[0].name.toLowerCase()} first. ${order[0].detail}`:'You ran out of steps before anyone could get started.',
-          'Opaca has to visit one station at a time. At Build What You Love, I planned for all three groups to start at once.']
+          'For Build What You Love, I made the workshop optional and opened the event to remote teams. It’s one of six programs you can explore below.']
       }
     }
     case 'village':return {

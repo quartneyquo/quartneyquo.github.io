@@ -694,7 +694,7 @@
  }
  .st-jump-tools span{font-weight:400;color:#483b35}
  .st-jump-tools strong{font-weight:600}
- .st-toolkit,.st-practice{scroll-margin-top:8px}
+ .st-toolkit,.st-practice,.gm-panel{scroll-margin-top:calc(var(--mast-h,55px) + 8px)}
  .st-toolkit{padding-top:18px;border-top:1px dashed #b69878a8;background:linear-gradient(#cbab731a,transparent 22%)}
  .st-case h2{font-size:clamp(1.875rem,8vw,2.35rem)}
  .st-case .st-label{font-size:.72rem}
@@ -719,4 +719,64 @@
  .st-impact{gap:4px}
  .st-impact dd{font-size:.78rem;overflow-wrap:anywhere}
  .st-impact div+div{padding-left:3%}
+}
+
+/* The AI Valley spread pairs the COO role with a page of event photos. */
+.st-program-tools{font-size:.95em}
+.st-program-tools strong{font-weight:600}
+.st-program-tools p+p{margin-top:6px}
+.st-program-index .st-compare-top{margin-bottom:16px}
+.st-program-index .st-compare-top p{margin-top:5px;font-size:.91rem;color:var(--soft)}
+.st-program-list button{
+ width:100%;display:grid;grid-template-columns:clamp(60px,6.3vw,78px) minmax(0,1fr) auto;
+ text-align:left;align-items:center;gap:17px;border-top:1px dashed var(--line);
+ padding:clamp(10px,1.45svh,16px) 0;line-height:1.29;color:var(--st-ink);
+ scroll-margin-block:calc(var(--mast-h,55px) + 8px) 12px
+}
+.st-program-list img{
+ width:100%;height:auto;aspect-ratio:1.28;object-fit:cover;transform:rotate(-3deg);
+ background:#fffcf8;border:3px solid #fffcf8;box-shadow:0 1px 4px #5b432b4a
+}
+.st-program-list button:nth-child(even) img{transform:rotate(3deg)}
+.st-program-list button:hover img,.st-program-list button:focus-visible img{transform:rotate(0) scale(1.06)}
+.st-program-list strong{display:block;font-weight:600;text-wrap:pretty}
+.st-program-list small{display:block;font-size:.91rem;color:#59453f;font-weight:400;margin-top:4px;text-wrap:pretty}
+.st-program-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--st-ink);font-size:.935rem}
+.st-program-nav span{color:var(--soft);font:italic 1.05rem var(--serif)}
+.st-program-story{display:grid;gap:13px;align-content:center}
+.st-program-story h2{font-size:clamp(1.85rem,2.8vw,2.44rem);letter-spacing:-.04em}
+.st-event-photo{
+ justify-self:center;width:96%;height:clamp(138px,20svh,213px);transform:rotate(-1.4deg);
+ border:6px solid #fff;box-shadow:0 2px 7px #5b432b42;background:#fff;object-fit:cover;margin:0 0 9px
+}
+#st-program-clinic .st-event-photo{width:auto;max-width:100%;object-fit:contain}
+.st-program-story .st-demo{justify-self:start}
+.st-program-story .st-show-work>a:only-child{justify-content:start}
+@media(prefers-reduced-motion:no-preference){
+ .st-program-list img{transition:transform .18s ease}
+}
+@media(max-width:1000px){
+ .st-program-list button{gap:12px}
+ .st-program-story .st-label{font-size:.72rem}
+ .st-program-list small,.st-program-index .st-compare-top p{font-size:.875rem}
+ .st-program-index .st-compare-top img{flex:none}
+}
+@media(max-width:775px){
+ .st-desk [data-case="valley"] .st-jump-tools{border-top:0;margin-top:-16px}
+ .st-toolkit .st-program-index .st-compare-top{margin:2px 0 16px}
+ .st-program-story .st-show-work{flex-direction:row;align-items:center;justify-content:flex-start}
+ .st-program-story .st-show-work a{min-height:44px}
+ .st-program-nav{font-size:.87rem}
+ .st-program-nav button{gap:2px}
+ .st-program-story{gap:12px}
+}
+@media(max-width:375px){
+ .st-program-list button{gap:9px;grid-template-columns:48px minmax(0,1fr) 14px}
+ .st-program-list strong{font-size:.94rem}
+ .st-program-list small{font-size:.83rem}
+ .st-program-nav{font-size:.815rem}
+ .st-program-nav span{font-size:.95rem}
+ .st-program-story .st-show-work{gap:4px 10px}
+ .st-program-story .st-show-work a{font-size:.81rem}
+ .st-program-story .st-action{padding-inline:10px}
 }

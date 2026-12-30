@@ -49,7 +49,7 @@ placeBook();
 compactTrail.addEventListener('change',()=>{placeBook();schedule()});
 const stampNotice=$('#stamp-note');
 let noticeTimer;
-const hints=['Browse the photos or explore four AI Valley events.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
+const hints=['Browse the photos or read the stories behind my AI Valley events.','Move the slider to see how much time a batch saves.','Plan a sample day in Seoul or San Francisco.','Pick a treat at the Bakes by Paca counter.','Pick a house to meet one of my side projects.','Open a photo from my album.'];
 const collected = new Set();
 const stampKey='panchita-stamps-v2';
 const passportKey='pacaverse.stamps.v1';

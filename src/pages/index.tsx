@@ -259,13 +259,13 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">01 &nbsp; / &nbsp; Chief operating officer</div>
               <h2>AI Valley</h2>
-              <p>I lead partnerships, technical programs and community growth. In San Francisco, I co-hosted Dogathon, where 200 builders created 30 projects for animal rescues. In Berlin, I brought filmmakers and developers together to make and screen AI shorts during GTC.</p>
+              <p>I lead developer marketing and partnerships at AI Valley. I secured $50K+ in sponsorships and brought partners into workshops, challenges and live demos. In San Francisco, I co-hosted Dogathon for 200 builders. In Berlin, I independently produced a film night where the audience made the closing shorts.</p>
               <div className="stats"><div><strong>15K+</strong>members</div><div><strong>70+</strong>events</div><div><strong>20+</strong>hackathons</div></div>
               <button className="event-index" data-open="events" aria-haspopup="dialog">
                 <span className="posters" aria-hidden="true">
-                  {eventStories.map(({ poster }) => <img key={poster} src={poster} width="48" height="48" loading="lazy" alt="" />)}
+                  {eventStories.slice(0, 4).map(({ poster }) => <img key={poster} src={poster} width="48" height="48" loading="lazy" alt="" />)}
                 </span>
-                <span className="link out">Explore four events</span>
+                <span className="link out">Explore six events</span>
               </button>
             </div>
           </article>
@@ -274,7 +274,7 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">02 &nbsp; / &nbsp; Business analyst</div>
               <h2>NVIDIA</h2>
-              <p>I built a self-service Python tool for NFR orders. My teammates could process an order on their own in 30 minutes, down from two hours.</p>
+              <p>I wrote a Python script to automate NFR orders. I started with Claude Code, then switched to Codex. My teammates could process an order on their own in 30 minutes, down from two hours.</p>
               <p>In my software operations role, I also managed orders in SAP and Salesforce.</p>
               <div className="stats"><div><strong>75%</strong>less time per order</div><div><strong>3+</strong>teammates using it</div></div>
               <button className="link out" data-open="workflow">See how I automated NFR orders</button>
@@ -318,7 +318,7 @@ export default function Portfolio() {
             <div className="copy">
               <div className="eyebrow">03 &nbsp; / &nbsp; Founder &amp; product lead</div>
               <h2>Pearle</h2>
-              <p>I built Pearle to turn friends’ saved posts into a shared travel plan. I used the OpenAI API to draft itineraries and the Google Places API to add location details. Friends could vote on a stop or swap it without losing the rest of their day.</p>
+              <p>I built Pearle in Replit to turn friends’ saved posts into a shared travel plan. I used the Google Places API for location details. Friends could vote on a stop or swap it without losing the rest of their day.</p>
               <div className="stats"><div><strong>10 weeks</strong>to launch</div><div><strong>3,900+</strong>itineraries generated</div></div>
               <button className="link out" data-open="planning">How Pearle turned posts into trips</button>
             </div>
@@ -479,7 +479,7 @@ export default function Portfolio() {
           <button className="close" aria-label="Close events">×</button>
         </div>
         <h2 id="events-title">Inside AI Valley</h2>
-        {eventStories.map(({ page: [name, slug], poster, location, date, story, projects }) => {
+        {eventStories.map(({ id, name, slug, poster, location, date, story, outcome, projects }) => {
           const href = 'https://www.aivalley.io/events/' + slug;
           return (
             <section key={slug} className="event-story">
@@ -488,21 +488,25 @@ export default function Portfolio() {
                 <div className="eyebrow">{location} &nbsp;·&nbsp; {date}</div>
                 <h3>{name}</h3>
               </div>
-              <p>{story}</p>
+              <p>{story} {outcome}</p>
               <div className="event-links">
                 <a className="link out" href={href} target="_blank" rel="noopener" aria-label={name + ' event page'}>Event page</a>
-                {projects && <a className="link out" href={href + '/projects'} target="_blank" rel="noopener">See {projects} projects</a>}
+                {id !== 'clinic' && <a className="link out" href={'/pacaverse/#museum/' + id + '/album'} aria-label={name + ' album'}>Event album</a>}
+                {projects > 0 && <a className="link out" href={href + '/projects'} target="_blank" rel="noopener">See {projects} projects</a>}
               </div>
             </section>
           );
         })}
-        <a className="link out" target="_blank" rel="noopener" href="https://aivalley.io/events">All AI Valley events</a>
+        <div className="event-links">
+          <a className="link out" href="/pacaverse/#studio/valley/brief">Behind the scenes at AI Valley</a>
+          <a className="link out" target="_blank" rel="noopener" href="https://aivalley.io/events">All AI Valley events</a>
+        </div>
       </dialog>
       <dialog id="workflow" aria-labelledby="flow-title">
         <button className="close" aria-label="Close story">×</button>
         <div className="eyebrow">NVIDIA &nbsp; / &nbsp; Business analyst</div>
         <h2 id="flow-title">Automating NFR orders</h2>
-        <p>Processing an NFR order by hand took two hours. I built a self-service Python tool to automate the repetitive work.</p>
+        <p>I worked with sales, operations and systems teams to identify the steps we repeated on every NFR order. I automated those steps with a Python script I wrote using Claude Code first, then Codex.</p>
         <p>At least three teammates could use it to process NFR orders on their own. Each order took 30 minutes, saving an hour and a half.</p>
         <button id="calculate" className="link">Try the time calculator</button>
         <a className="link out" href="/pacaverse/#studio/nvidia/brief">Read the project brief</a>
@@ -516,7 +520,7 @@ export default function Portfolio() {
         <p>When I interviewed travelers, I kept hearing about trips scattered across group chats and Instagram saves. Friends had already picked places they loved. They needed a way to turn those picks into a plan.</p>
         <img loading="lazy" src="/pearle-travel-assistant.png" alt="Pearle interface for adding destinations, dates, and preferences" />
         <h3>How a caption became a stop</h3>
-        <p>I built a custom NLP pipeline that used language models to extract travel details from social media posts. A caption about a café in Seoul, for example, became a stop on the group’s itinerary. Anyone could move it to another day or swap it out without regenerating the whole trip.</p>
+        <p>I built the planner in Replit. Pearle picked out places and activities from social posts and used the Google Places API to add location details. A caption about a café in Seoul could become a stop friends could move or replace without changing the rest of the day.</p>
         <p>I shipped the first version in ten weeks and refined it with feedback from 25+ travelers. Pearle generated 3,900+ itineraries in private beta.</p>
         <button className="link" id="try-from-story">Try a sample itinerary</button>
         <a className="link out" href="/pacaverse/#studio/pearle/brief">Read the project brief</a>

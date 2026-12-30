@@ -1,4 +1,4 @@
-import { memories, photos } from './journal.js?v=writeups'
+import { memories, photos } from './journal.js?v=programs'
 
 export const stops = [...memories, ['future','2027','The future','','A door to tomorrow']]
 const objects = {
@@ -15,9 +15,9 @@ const shortStories = {
   ucsd:'At UC San Diego, I studied how people think and learn. Watching someone try a design taught me to pay attention to the moment they pause.',
   tipbrightly:'How do you leave a tip when you have no cash? At TipBrightly I worked on a way to thank someone with just a QR code and a phone.',
   wells:'What happens after you tap your card at the hotel desk? I worked on the software behind that moment for more than 7,500 hotels.',
-  pearle:'I’m the friend who plans the trip. I built Pearle to turn everyone’s saved places into an itinerary we could edit together. It took third place at my first hackathon!',
-  valley:'Three months after my first hackathon, I was helping organize one. At AI Valley I got to decide who would be in the room, from first-time builders to rescue dogs.',
-  nvidia:'I automated NFR orders with Python. An order that took two hours by hand took 30 minutes with my tool.',
+  pearle:'I built Pearle in Replit to turn everyone’s saved places into a trip we could edit together. It took third place at my first hackathon!',
+  valley:'As COO of AI Valley, I secured $50K+ in sponsorships. I co-hosted Dogathon in San Francisco and produced a film night in Berlin.',
+  nvidia:'I wrote a Python script for NFR orders using Claude Code, then Codex. It cut processing time from two hours to 30 minutes.',
   codex:'Cooking, practicing Chinese, planning my week. By the time I became a Codex Ambassador, I’d turned my everyday routines into a little village of apps.',
   future:'The next page is still blank. Opaca found a little moon key in the observatory. Want to leave a note for your future self?'
 }

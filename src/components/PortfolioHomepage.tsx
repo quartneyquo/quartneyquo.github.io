@@ -44,32 +44,25 @@ const CONTACT_LINK = 'https://www.linkedin.com/in/courtney-ko-720b63103/';
 const caseStudies: CaseStudy[] = [
   {
     id: 'nvidia',
-    eyebrow: 'NVIDIA · Automation Systems',
-    title: 'Self-serve automation for enterprise operations workflows.',
-    summary:
-      'Owned workflow diagnosis, self-serve tooling, and Python automation that turned repetitive operations into faster self-serve systems.',
-    problem:
-      'Manual enterprise operations workflows were slow, repetitive, and dependent on specialized knowledge spread across systems and stakeholders.',
-    role:
-      'Business Analyst, Automation & Systems. I identified workflow bottlenecks, translated operational pain points into scoped tooling, and built Python-powered automation flows.',
+    eyebrow: 'NVIDIA · Software operations',
+    title: 'A Python script for NFR orders',
+    summary: 'I cut the time to process an NFR order from two hours to 30 minutes.',
+    problem: 'The order details changed each time, but teammates repeated the same steps by hand.',
+    role: 'Software Operations Business Analyst on the Enterprise Monetization Systems team.',
     process: [
-      'Mapped manual request workflows to isolate repeated decisions and fragile handoffs.',
-      'Partnered with stakeholders to define a self-serve workflow that non-specialists could use independently.',
-      'Prototyped automation paths, validated outputs, and tightened the experience around speed, trust, and consistency.',
+      'I worked with sales, operations and systems teams to identify what repeated on every NFR order.',
+      'I started writing the Python script with Claude Code, then switched to Codex.',
     ],
     built: [
-      'Self-serve UI for recurring operations requests.',
-      'Python workflows that transform unstructured request data into structured inputs.',
-      'AI-powered summarization workflows for faster review and resolution.',
+      'A self-service script that uses each order’s details to run the repeated steps.',
     ],
     metrics: [
-      { value: '2h → 30m', label: 'workflow processing time' },
-      { value: '3+', label: 'team members enabled to self-serve' },
-      { value: 'AI', label: 'summaries for faster review workflows' },
+      { value: '2h → 30m', label: 'per NFR order' },
+      { value: '3+', label: 'teammates used the script' },
+      { value: '75%', label: 'less processing time' },
     ],
-    tools: ['Python', 'Internal platforms', 'AI summarization', 'Workflow automation', 'Self-serve tooling'],
-    outcome:
-      'Reduced repetitive work, improved process consistency, and gave the team a faster operating model without exposing sensitive internal details.',
+    tools: ['Python', 'Claude Code', 'Codex'],
+    outcome: 'Teammates could process NFR orders independently, saving 90 minutes per order.',
     accent: 'from-[#3D2540] to-[#AD8690]',
     roleFit: 'Technical PM · AI Automation',
     visual: 'automation',
@@ -77,31 +70,25 @@ const caseStudies: CaseStudy[] = [
   {
     id: 'pearle',
     eyebrow: 'Pearle · AI Travel Platform',
-    title: 'An AI group travel planner that transformed messy inspiration into itineraries.',
-    summary:
-      'Founded, scoped, and shipped a 0 to 1 AI travel product with LLM-powered itinerary generation and collaborative planning flows.',
-    problem:
-      'Group travel planning starts with scattered inspiration, screenshots, social posts, and conflicting preferences. Turning that into a shared plan is tedious.',
-    role:
-      'Founder and Product Lead. I owned product vision, roadmap, MVP scope, user flows, research loops, and launch priorities.',
+    title: 'From saved posts to a shared itinerary',
+    summary: 'I built Pearle in Replit so friends could plan a trip together.',
+    problem: 'Everyone shared ideas, but one friend still had to find each place and fit it into a schedule.',
+    role: 'Founder and product lead. I interviewed travelers, set the roadmap and built the first version.',
     process: [
-      'Interviewed beta users to understand how groups collect, compare, and commit to travel ideas.',
-      'Defined the core itinerary generation loop and prioritized the fastest path to a usable MVP.',
-      'Iterated on private beta feedback to improve clarity, collaboration, and generated itinerary quality.',
+      'I turned travel ideas in social posts into stops on a day-by-day itinerary.',
+      'I used feedback from 25+ travelers to improve the planner.',
     ],
     built: [
-      'LLM-powered itinerary generation experience.',
-      'Structured data pipeline for turning travel inspiration into editable plans.',
-      'Collaborative planning flows for groups comparing options.',
+      'A trip planner in Replit with location details from the Google Places API.',
+      'A React and TypeScript editor where friends could vote on a single activity or swap it out.',
     ],
     metrics: [
-      { value: '10w', label: 'MVP delivery timeline' },
-      { value: '3.9K+', label: 'itineraries generated' },
-      { value: '25+', label: 'private beta users' },
+      { value: '10 weeks', label: 'to first release' },
+      { value: '3,900+', label: 'itineraries generated' },
+      { value: '25+', label: 'travelers gave feedback' },
     ],
-    tools: ['LLM APIs', 'NLP pipelines', 'Product strategy', 'User research', 'Prototyping', 'Roadmapping'],
-    outcome:
-      'Validated demand for AI-assisted group travel planning and turned a broad consumer problem into a focused, testable product experience.',
+    tools: ['Replit', 'Google Places API', 'React', 'TypeScript'],
+    outcome: 'Friends could change lunch without losing their dinner plans.',
     image: '/pearle.jpeg',
     accent: 'from-[#2B1B2E] to-[#9F8AFF]',
     roleFit: 'Founder · AI Product',
@@ -110,31 +97,26 @@ const caseStudies: CaseStudy[] = [
   {
     id: 'ai-valley',
     eyebrow: 'AI Valley · Community & Ecosystem',
-    title: 'Technical programs that connect AI builders and partners.',
-    summary:
-      'Owned programming, partnerships, and operating systems for a technical AI ecosystem in San Francisco.',
-    problem:
-      'Builders need opportunities to try AI tools with peers. Partners need hands-on settings where developers can explore their products and APIs.',
-    role:
-      'COO and community builder. I owned programming design, partnerships, event operations, and the systems behind community-led growth.',
+    title: 'Developer partnerships at AI Valley',
+    summary: 'I lead developer marketing and partnerships for a community of 15,000+ builders.',
+    problem: 'Partners wanted to see what developers could build with their tools.',
+    role: 'As COO, I lead sponsor outreach, program design and event production.',
     process: [
-      'Designed programming around what builders actually need: hands-on API adoption, hackathons, demos, and founder relationships.',
-      'Coordinated sponsors, partners, organizers, and builders so events created value on every side.',
-      'Built repeatable operating rhythms for events, outreach, activation, and community momentum.',
+      'I contacted 50+ companies and negotiated sponsorships from $1K to $15K+.',
+      'I worked with partners on technical challenges, workshops and cloud credits for builders.',
     ],
     built: [
-      'Technical hackathons, workshops, and founder events.',
-      'Partner experiences with AI infrastructure and ecosystem companies.',
-      'San Francisco all-women AI hackathon with 500+ registrations.',
+      'I independently produced From Prompt to Premiere in Berlin for 34 guests.',
+      'I co-hosted Dogathon and AI Commerce Gallery and designed Build What You Love.',
+      'I ran Fix My Agent with PostHog and GMI Cloud and co-hosted a brunch for women founders and investors.',
     ],
     metrics: [
-      { value: '15K+', label: 'engineers and founders connected' },
-      { value: '500+', label: 'hackathon registrations' },
-      { value: '70+', label: 'events hosted' },
+      { value: '15K+', label: 'community members' },
+      { value: '$50K+', label: 'sponsorship revenue' },
+      { value: '70+', label: 'AI Valley events' },
     ],
-    tools: ['Community-led growth', 'Event strategy', 'Partnerships', 'DevRel', 'Operations', 'AI APIs'],
-    outcome:
-      'Connected 15K+ engineers and founders through an ecosystem of technical events, partner experiences, and community programming.',
+    tools: ['Luma', 'AI Valley project gallery'],
+    outcome: 'Teams published 127 projects across three hackathons. At Build What You Love, 19 of 49 projects named Replit.',
     image: '/witpic.jpeg',
     accent: 'from-[#774050] to-[#C8AAAF]',
     roleFit: 'PMM · Community Growth',
@@ -153,7 +135,7 @@ const toolkit = [
   { title: 'AI Automation', items: ['Workflow optimization', 'AI summaries', 'LLM APIs', 'Internal tools'] },
   { title: 'Research & UX', items: ['User interviews', 'Journey mapping', 'Prototyping', 'Figma'] },
   { title: 'Technical Fluency', items: ['Python', 'SQL', 'APIs', 'Data workflows', 'Internal systems'] },
-  { title: 'Builder Tools', items: ['Claude Code', 'Replit', 'Rapid prototypes', 'Prompt systems'] },
+  { title: 'Builder Tools', items: ['Claude Code', 'Codex', 'Replit', 'Rapid prototypes'] },
   { title: 'Community Growth', items: ['Event strategy', 'Partnerships', 'DevRel', 'Founder ecosystems'] },
 ];
 
@@ -184,16 +166,16 @@ function SystemMockup({ study }: { study: CaseStudy }) {
         <div className="relative rounded-2xl border border-white/20 bg-white/12 p-4 shadow-soft backdrop-blur">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[0.16em] text-white/60 sm:tracking-[0.2em]">Self-Serve Operations Console</div>
-              <div className="mt-1 text-base font-black sm:text-lg">Enterprise Workflow Automation</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.16em] text-white/60 sm:tracking-[0.2em]">NVIDIA · Software operations</div>
+              <div className="mt-1 text-base font-black sm:text-lg">NFR order automation</div>
             </div>
-            <div className="w-fit rounded-full bg-white px-3 py-1 text-[10px] font-black text-plum-900">Live flow</div>
+            <div className="w-fit rounded-full bg-white px-3 py-1 text-[10px] font-black text-plum-900">Python</div>
           </div>
 
           <div className="grid gap-3">
             {[
-              ['Request intake', 'Normalize fields', 'Structured output'],
-              ['Case context', 'AI summary pass', 'Review brief'],
+              ['Manual order', 'Repeated steps', '2 hours'],
+              ['NFR order', 'Python script', '30 minutes'],
             ].map((row) => (
               <div key={row.join('-')} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
                 {row.map((item, i) => (
@@ -219,9 +201,9 @@ function SystemMockup({ study }: { study: CaseStudy }) {
         </div>
 
         <div className="relative mt-4 rounded-2xl border border-white/20 bg-plum-900/20 p-4">
-          <div className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/60">Operator view</div>
+          <div className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/60">How I built it</div>
           <div className="space-y-2">
-            {['Validate request data', 'Generate structured inputs', 'Summarize review context'].map((item, i) => (
+            {study.process.map((item, i) => (
               <div key={item} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-black text-plum-900">{i + 1}</span>
                 <span className="text-xs font-semibold text-white/78">{item}</span>
@@ -504,7 +486,7 @@ export default function Home() {
           <span id="case-studies" className="journey-alias" />
           <p className="editorial-eyebrow">Community &amp; partnerships</p>
           <h2>AI Valley</h2>
-          <p>I bring AI partners and builders together through hackathons, workshops, and founder events — owning partner coordination, programming, and the operations behind each gathering.</p>
+          <p>I secured $50K+ in sponsorships and led developer programs in San Francisco and Berlin, from Dogathon to From Prompt to Premiere.</p>
           <div className="journey-inline-metrics"><div><strong>15K+</strong><span>builders connected</span></div><div><strong>70+</strong><span>events hosted</span></div></div>
           <div className="project-links"><a href="https://aivalley.io/events" className="editorial-link">View events <CalendarDays size={16} /></a></div>
           <EventGallery />
@@ -514,8 +496,8 @@ export default function Home() {
         <JourneyStop id="nvidia-lab" tile={2} title="NVIDIA Lab" placement="experience">
           <p className="editorial-eyebrow">Automation &amp; systems</p>
           <h2>NVIDIA</h2>
-          <p>Enterprise automation and cross-functional execution. A self-serve workflow that went from two hours to 30 minutes.</p>
-          <div className="journey-inline-metrics"><div><strong>2h → 30m</strong><span>workflow processing time</span></div><div><strong>3+</strong><span>team members enabled to self-serve</span></div></div>
+          <p>I automated NFR orders with a Python script. I used Claude Code first, then Codex.</p>
+          <div className="journey-inline-metrics"><div><strong>2h → 30m</strong><span>per NFR order</span></div><div><strong>3+</strong><span>team members enabled to self-serve</span></div></div>
           <img className="journey-photo nvidia-photo" src="/nowplaying.jpeg" alt="Courtney at NVIDIA headquarters" width="768" height="1024" loading="lazy" />
           <JourneyDisclosure id="nvidia" title="NVIDIA"><CaseStudySection study={orderedCaseStudies[1]} index={1} /></JourneyDisclosure>
         </JourneyStop>
@@ -523,7 +505,7 @@ export default function Home() {
         <JourneyStop id="pearle-port" tile={3} title="Pearle Port" placement="experience">
           <p className="editorial-eyebrow">Founder &amp; AI product</p>
           <h2>Pearle</h2>
-          <p>An AI travel product, from concept to private beta. LLM-powered itinerary generation and collaborative planning for groups.</p>
+          <p>I built Pearle in Replit so friends could turn saved posts into a trip they could edit together.</p>
           <div className="journey-inline-metrics"><div><strong>3.9K+</strong><span>itineraries generated</span></div><div><strong>10w</strong><span>MVP delivery timeline</span></div></div>
           <img className="journey-photo pearle-photo" src="/pearle-travel-assistant.png" alt="Pearle AI group travel assistant with destination suggestions, chat input, and trip-planning progress" width="800" height="584" loading="lazy" />
           <JourneyDisclosure id="pearle" title="Pearle"><CaseStudySection study={orderedCaseStudies[2]} index={2} /></JourneyDisclosure>

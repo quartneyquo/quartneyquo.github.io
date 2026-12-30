@@ -19,13 +19,13 @@ export const memories = [
     'I worked with designers and engineers on the software that makes a hotel card payment possible. We rolled it out across more than 7,500 hotels. I also helped standardize over 100 pieces of API documentation.',
     'Try following the setup guide from scratch. A missing instruction can slow down every team that uses it.'],
   ['pearle','Mar 2025','Pearle','Founder & product lead','Out of the group chat',
-    'I’m usually the friend who plans the trip. Other travelers told me they had the same problem I did. Everyone had a list of places saved on their phone, and nobody had a plan. I built Pearle to turn those saves into an itinerary we could all edit. It placed third at my first hackathon.',
+    'I’m usually the friend who plans the trip. Everyone had a list of places saved on their phone, and nobody had a plan. I built Pearle in Replit to turn those saves into an itinerary we could all edit. It placed third at my first hackathon.',
     'A group needs to change its mind about lunch without losing the rest of the day. Make every stop editable.'],
   ['valley','Sep 2025','AI Valley','Chief operating officer','The other side of the mic',
-    'Three months after my first hackathon, I was helping organize one. At AI Valley, I lead partnerships and technical programs. For Dogathon, we invited rescue dogs into the room. By the end of the day, 200 builders had made 30 projects for animal rescues.',
+    'Three months after my first hackathon, I was helping organize one. As COO of AI Valley, I secured $50K+ in sponsorships. In San Francisco, I co-hosted Dogathon for 200 builders. In Berlin, I produced a film night where the audience made the closing shorts.',
     'Let people meet the community they’re building for before you start the clock.'],
   ['nvidia','Oct 2025','NVIDIA','Software operations business analyst','Automating NFR orders',
-    'I built a Python tool to automate NFR orders. My teammates could process one on their own in 30 minutes, down from two hours.',
+    'I wrote a Python script to automate NFR orders, starting with Claude Code and then switching to Codex. My teammates could process an order in 30 minutes, down from two hours.',
     'Look for the work you repeat on every order. How much time would you get back if you only had to set it up once?'],
   ['codex','Nov 2026','Codex','Codex Ambassador','From builder to ambassador',
     'I became a Codex Ambassador in November 2026. By then I’d built a whole collection of little apps around things I do every day, like saving recipes, practicing Chinese and planning my week. Panchita ties them together.',
@@ -81,4 +81,4 @@ export function timeline(root,api) {
 }
 
 // Older cached entry points still import the Studio from this module.
-export {studio} from './studio.js?v=writeups'
+export {studio} from './studio.js?v=programs'
