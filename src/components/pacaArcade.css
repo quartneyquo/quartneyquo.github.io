@@ -40,6 +40,7 @@
 .arcade-loading { color:var(--arcade-muted); font-size:13px; padding:12px 0; }
 @media(max-width:760px) { .arcade-header,.paca-arcade main,.arcade-footer { width:calc(100% - 36px); } .arcade-header { min-height:70px; } .arcade-wordmark { font-size:18px; } .arcade-intro { grid-template-columns:1fr; gap:0; padding:38px 0 24px; } .arcade-intro h1 { font-size:56px; } .arcade-building { max-width:310px; margin-top:-15px; } .arcade-shelf-title { align-items:flex-start; } .arcade-shelf-title h2 { max-width:200px; font-size:24px; } .arcade-shelf-title > span { padding-top:6px; font-size:10px; } .arcade-games { grid-template-columns:1fr; } .arcade-game-copy { padding:22px; } .arcade-game-copy h3 { font-size:28px; } .arcade-footer { flex-wrap:wrap; gap:10px; } .arcade-player-toolbar { align-items:flex-start; flex-direction:column; } .arcade-player-actions { width:100%; justify-content:space-between; } .arcade-player h1 { font-size:26px; } .arcade-game-frame { height:1100px; border-radius:6px; } }
 
+.arcade-game-art--alpaca-rush > img { object-position:right center; }
 .arcade-game-art--snoopy-solitaire { background:radial-gradient(ellipse at 30% 70%,#e4d3a95e,transparent 60%),#f3ead6; }
 .arcade-game-art--snoopy-solitaire > img { object-fit:contain; padding:14px; }
 
